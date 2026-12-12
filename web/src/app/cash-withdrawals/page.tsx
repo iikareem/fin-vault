@@ -94,7 +94,7 @@ function PeriodMonthPicker({
 
   return (
     <div className="w-full space-y-2">
-      <section className="surface rounded-[1.5rem] px-2 py-3">
+      <section className="surface rounded-card px-2 py-3">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -137,7 +137,7 @@ function PeriodMonthPicker({
         ) : null}
       </section>
       <select
-        className="field w-full !rounded-[1.15rem] text-sm"
+        className="field w-full !rounded-control text-sm"
         value={value}
         onChange={(e) => {
           if (e.target.value) onChange(e.target.value);
@@ -244,16 +244,16 @@ function CashWithdrawalsInner() {
       </div>
 
       {error ? (
-        <p className="mt-3 rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-800">
+        <p className="mt-3 rounded-control bg-neg-soft px-4 py-3 text-sm text-neg">
           {error}
         </p>
       ) : null}
 
       {data ? (
-        <section className="surface mt-4 rounded-[1.5rem] p-4">
+        <section className="surface mt-4 rounded-card p-4">
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--muted)]">
+              <p className="text-caption font-medium uppercase tracking-wide text-[var(--muted)]">
                 {t("cashWithdrawalsPeriodTotal")}
               </p>
               <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--foreground)]">
@@ -268,7 +268,7 @@ function CashWithdrawalsInner() {
                   })}
             </p>
           </div>
-          <div className="mt-5 border-t border-[var(--surface-border)] pt-4">
+          <div className="mt-5 border-t border-line pt-4">
             <p className="mb-3 text-xs font-semibold text-[var(--muted)]">
               {t("cashWithdrawalsDailyChart")}
             </p>
@@ -288,7 +288,7 @@ function CashWithdrawalsInner() {
 
       <Link
         href="/add?mode=withdraw"
-        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-[var(--cta-bg)] text-base font-semibold text-[var(--cta-fg)] shadow-sm"
+        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] shadow-sm"
       >
         💵 {t("cashWithdraw")}
       </Link>
@@ -305,7 +305,7 @@ function CashWithdrawalsInner() {
             return (
               <li
                 key={item.id}
-                className="surface overflow-hidden rounded-[1.35rem] p-3.5"
+                className="surface overflow-hidden rounded-card p-3.5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">

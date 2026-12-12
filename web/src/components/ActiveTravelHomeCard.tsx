@@ -125,26 +125,27 @@ export function ActiveTravelHomeCard({
       onClick={(event) =>
         cachedPageNavigate(`/travels/${trip.id}`, event)
       }
-      className="group relative mt-4 block overflow-hidden rounded-[1.5rem] bg-[var(--wallet-b)] p-4 text-white shadow-[var(--surface-shadow)] transition hover:opacity-95 active:scale-[0.99]"
+      className="group relative mt-4 block overflow-hidden rounded-card p-4 text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
+      style={{ background: "var(--wallet-b)" }}
     >
       <span
         className="pointer-events-none absolute -end-10 -top-12 h-36 w-36 rounded-full bg-white/10"
         aria-hidden
       />
       <span className="relative flex items-center justify-between gap-3">
-        <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white ring-1 ring-white/20">
+        <span className="rounded-full bg-white/20 px-2.5 py-1 text-caption font-bold uppercase tracking-wide text-white ring-1 ring-white/25">
           {trip.status === "upcoming"
             ? t("travelsUpcoming")
             : t("travelsActive")}
         </span>
-        <span className="text-xs font-semibold text-white/75">{timing}</span>
+        <span className="text-caption font-semibold text-white/85">{timing}</span>
       </span>
 
       <span className="relative mt-3 block">
-        <span className="block truncate text-lg font-bold leading-tight">
+        <span className="block truncate text-xl font-extrabold leading-tight">
           ✈️ {trip.name}
         </span>
-        <span className="mt-1 block text-xs font-medium text-white/70">
+        <span className="mt-1 block text-body-sm font-medium text-white/80">
           {range}
         </span>
       </span>
@@ -152,7 +153,7 @@ export function ActiveTravelHomeCard({
       {trip.status === "active" ? (
         <span className="relative mt-4 grid grid-cols-2 gap-3">
           <span>
-            <span className="block text-[10px] font-semibold uppercase tracking-wide text-white/60">
+            <span className="block text-caption font-semibold uppercase tracking-wide text-white/75">
               {t("travelsSpent")}
             </span>
             <span className="mt-0.5 block text-lg font-bold tabular-nums">
@@ -165,7 +166,7 @@ export function ActiveTravelHomeCard({
             </span>
           </span>
           <span>
-            <span className="block text-[10px] font-semibold uppercase tracking-wide text-white/60">
+            <span className="block text-caption font-semibold uppercase tracking-wide text-white/75">
               {trip.softLimit != null
                 ? t("travelsRemaining")
                 : t("travelsLimit")}
@@ -186,7 +187,7 @@ export function ActiveTravelHomeCard({
         </span>
       ) : trip.softLimit != null ? (
         <span className="relative mt-4 block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wide text-white/60">
+          <span className="block text-caption font-semibold uppercase tracking-wide text-white/75">
             {t("travelsLimit")}
           </span>
           <span className="mt-0.5 block text-lg font-bold tabular-nums">
@@ -215,14 +216,14 @@ export function ActiveTravelHomeCard({
         </span>
       ) : null}
 
-      <span className="relative mt-3 flex items-center justify-between border-t border-white/15 pt-3 text-sm font-semibold">
+      <span className="relative mt-3.5 flex items-center justify-between border-t border-white/20 pt-3 text-body-sm font-bold">
         <span>
           {trip.status === "active"
             ? t("travelsAddSpend")
             : t("travelsViewTrip")}
         </span>
         <span
-          className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+          className="grid h-8 w-8 place-items-center rounded-full bg-white/20 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
           aria-hidden
         >
           →

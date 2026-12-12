@@ -200,13 +200,13 @@ export function CategoryPicker({
 
   return (
     <div className="space-y-2">
-      <p className="font-medium">{groupLabel ?? t("forWhat")}</p>
+      <p className="text-caption font-semibold text-muted">{groupLabel ?? t("forWhat")}</p>
 
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full min-h-12 items-center gap-2 rounded-2xl bg-[var(--panel-soft)] px-3 py-2.5 text-start ring-1 ring-[var(--input-border)]"
+        className="flex w-full min-h-14 items-center gap-2.5 rounded-control bg-[var(--input-bg)] px-3.5 py-2.5 text-start ring-1 ring-[var(--input-border)]"
       >
         <CatIcon
           emoji={selected?.emoji || group?.emoji}
@@ -215,13 +215,13 @@ export function CategoryPicker({
         <span className="min-w-0 flex-1 truncate font-semibold" dir="auto">
           {selectedLabel}
         </span>
-        <span className="shrink-0 text-sm font-bold text-[var(--muted)]">
+        <span className="shrink-0 rounded-full bg-panel px-3 py-1 text-body-sm font-bold text-[var(--accent-b-text)]">
           {open ? t("catDone") : t("catChange")}
         </span>
       </button>
 
       {open ? (
-        <div className="space-y-2.5 rounded-2xl bg-[var(--panel-soft)] p-2.5 ring-1 ring-[var(--input-border)]">
+        <div className="space-y-2.5 rounded-card bg-panel p-2.5 ring-1 ring-[var(--input-border)]">
           <input
             type="search"
             value={query}
@@ -253,7 +253,7 @@ export function CategoryPicker({
                       onClick={() => pickLeaf(c.id)}
                       className={`flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-start ${
                         active
-                          ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                          ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                           : "bg-[var(--surface-bg)] text-[var(--foreground)]"
                       }`}
                     >
@@ -283,7 +283,7 @@ export function CategoryPicker({
                   </p>
                 ) : (
                   <div
-                    className="grid max-h-48 grid-cols-3 gap-1.5 overflow-y-auto overscroll-contain sm:grid-cols-4"
+                    className="grid max-h-56 grid-cols-3 gap-1.5 overflow-y-auto overscroll-contain sm:grid-cols-4"
                     role="listbox"
                     aria-label={groupLabel ?? t("forWhat")}
                   >
@@ -299,7 +299,7 @@ export function CategoryPicker({
                           onClick={() => pickGroup(p.id)}
                           className={`flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-center ${
                             active
-                              ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
+                              ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)] shadow-sm"
                               : "bg-[var(--surface-bg)] text-[var(--foreground)]"
                           }`}
                         >
@@ -308,7 +308,7 @@ export function CategoryPicker({
                             color={p.color}
                             active={active}
                           />
-                          <span className="line-clamp-2 text-[0.7rem] font-bold leading-tight">
+                          <span className="line-clamp-2 text-caption font-bold leading-tight">
                             {catText(p)}
                           </span>
                         </button>
@@ -347,7 +347,7 @@ export function CategoryPicker({
                           onClick={() => pickLeaf(c.id)}
                           className={`flex min-h-11 items-center gap-2 rounded-xl px-2.5 py-2 text-start ${
                             active
-                              ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                              ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                               : "bg-[var(--surface-bg)] text-[var(--foreground)]"
                           }`}
                         >

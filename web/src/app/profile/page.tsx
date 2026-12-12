@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { IconTile } from "@/components/ui";
+import type { Tone } from "@/lib/tx-tone";
 import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
 import { useBooks } from "@/components/BooksProvider";
@@ -32,20 +34,16 @@ type Section = {
   tone: "info" | "good" | "warn";
 };
 
-function StatusDot({ tone }: { tone: Section["tone"] }) {
-  const color =
-    tone === "warn"
-      ? "bg-amber-500"
-      : tone === "good"
-        ? "bg-emerald-500"
-        : "bg-[var(--accent-b)]";
-  return (
-    <span
-      className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${color}`}
-      aria-hidden
-    />
-  );
-}
+const SECTION_ICON: Record<string, { icon: string; tone: Tone }> = {
+  "/profile/appearance": { icon: "🎨", tone: "violet" },
+  "/profile/money": { icon: "💵", tone: "green" },
+  "/profile/privacy": { icon: "🔒", tone: "sky" },
+  "/profile/habits": { icon: "⚡", tone: "amber" },
+  "/profile/categories": { icon: "🏷️", tone: "violet" },
+  "/profile/security": { icon: "🔑", tone: "amber" },
+  "/profile/activity": { icon: "📊", tone: "green" },
+  "/profile/account": { icon: "👤", tone: "neutral" },
+};
 
 export default function ProfilePage() {
   const { t, locale } = useI18n();
@@ -126,13 +124,13 @@ export default function ProfilePage() {
   return (
     <PageShell>
       <header>
-        <h1 className="text-[1.65rem] font-bold leading-tight tracking-tight text-[var(--foreground)]">
+        <h1 className="text-[1.65rem] font-extrabold leading-tight tracking-tight text-fg">
           {t("profileTitle")}
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">{t("profileHint")}</p>
       </header>
 
-      <section className="surface mt-4 flex items-center gap-3.5 rounded-[1.5rem] px-4 py-4">
+      <section className="surface mt-4 flex items-center gap-3.5 rounded-card px-4 py-4">
         <span
           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-xl font-bold"
           style={{
@@ -158,7 +156,7 @@ export default function ProfilePage() {
       <IosHomeScreenTip />
 
       <section className="mt-5">
-        <h2 className="mb-2.5 text-base font-bold text-[var(--foreground)]">
+        <h2 className="mb-2.5 text-section text-fg">
           {t("settingsTitle")}
         </h2>
         <ul className="space-y-2.5">
@@ -166,21 +164,26 @@ export default function ProfilePage() {
             <li key={section.href}>
               <Link
                 href={section.href}
-                className="surface flex min-h-[4.5rem] items-start gap-3 rounded-[1.35rem] px-4 py-3.5 transition hover:bg-[var(--panel-soft)] active:scale-[0.99]"
+                className="surface flex min-h-[4.5rem] items-center gap-3 rounded-card px-4 py-3.5 transition hover:bg-[var(--panel-soft)] active:scale-[0.99]"
               >
-                <StatusDot tone={section.tone} />
+                <IconTile
+                  tone={SECTION_ICON[section.href]?.tone ?? "neutral"}
+                  size={40}
+                >
+                  {SECTION_ICON[section.href]?.icon ?? "•"}
+                </IconTile>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-semibold text-[var(--foreground)]">
+                      <span className="block truncate text-body font-bold text-[var(--foreground)]">
                         {t(section.titleKey)}
                       </span>
-                      <span className="mt-0.5 block text-xs leading-snug text-[var(--muted)]">
+                      <span className="mt-0.5 block text-caption text-muted">
                         {section.summary || t(section.hintKey)}
                       </span>
                     </span>
                     <span
-                      className="shrink-0 pt-0.5 text-lg text-[var(--muted)] opacity-60"
+                      className="shrink-0 text-lg text-muted opacity-60 rtl:-scale-x-100"
                       aria-hidden
                     >
                       →

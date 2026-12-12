@@ -230,7 +230,7 @@ export function MonthSoftLimitCard({
     if (variant === "strip") {
       return (
         <section
-          className="surface overflow-hidden rounded-[1.25rem] px-4 py-3.5"
+          className="surface overflow-hidden rounded-card px-4 py-4"
           aria-busy="true"
           aria-label={t("monthLimitThisMonth")}
         >
@@ -250,20 +250,20 @@ export function MonthSoftLimitCard({
     }
     return (
       <section
-        className="surface overflow-hidden rounded-[1.75rem] p-3.5"
+        className="surface overflow-hidden rounded-card p-3.5"
         aria-busy="true"
         aria-label={t("monthLimitTitle")}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--accent-a-text)]">
+            <p className="text-caption font-semibold uppercase tracking-wide text-[var(--accent-a-text)]">
               {t("monthLimitTitle")}
             </p>
             <span className="mt-1.5 inline-flex rounded-full bg-[var(--panel-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)]">
               …
             </span>
           </div>
-          <span className="shrink-0 rounded-2xl bg-[var(--panel-soft)] px-3 py-2 text-sm font-semibold text-[var(--muted)]">
+          <span className="shrink-0 rounded-control bg-[var(--panel-soft)] px-3 py-2 text-sm font-semibold text-[var(--muted)]">
             …
           </span>
         </div>
@@ -288,7 +288,7 @@ export function MonthSoftLimitCard({
 
   const sweepNotice =
     sweptAmount > 0 ? (
-      <p className="text-xs leading-snug text-[var(--accent-a-text)]">
+      <p className="rounded-tile bg-pos-soft px-2.5 py-1.5 text-caption font-medium text-pos">
         {fill(t("monthSaveSweptNotice"), {
           amount: moneyVisible
             ? new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
@@ -303,7 +303,7 @@ export function MonthSoftLimitCard({
 
   if (editing) {
     return (
-      <section className="surface overflow-hidden rounded-[1.75rem] p-4">
+      <section className="surface overflow-hidden rounded-card p-4">
         <form onSubmit={onSave} className="space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -318,7 +318,7 @@ export function MonthSoftLimitCard({
                 setEditing(false);
                 setError("");
               }}
-              className="shrink-0 rounded-2xl border border-[var(--input-border)] bg-[var(--surface-bg)] px-3 py-2 text-sm font-semibold text-[var(--foreground)]"
+              className="shrink-0 rounded-control border border-[var(--input-border)] bg-[var(--surface-bg)] px-3 py-2 text-sm font-semibold text-[var(--foreground)]"
             >
               {t("monthLimitCancel")}
             </button>
@@ -353,14 +353,14 @@ export function MonthSoftLimitCard({
           </label>
 
           {error ? (
-            <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+            <p className="text-sm text-neg">{error}</p>
           ) : null}
 
           <div className="flex flex-wrap gap-2">
             <button
               type="submit"
               disabled={busy}
-              className="rounded-2xl bg-[var(--cta-bg)] px-4 py-2.5 text-base font-semibold text-[var(--cta-fg)] disabled:opacity-60"
+              className="rounded-control bg-[var(--accent-b)] px-4 py-2.5 text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
             >
               {busy ? t("monthLimitSaving") : t("monthLimitSave")}
             </button>
@@ -369,7 +369,7 @@ export function MonthSoftLimitCard({
                 type="button"
                 disabled={removing || busy}
                 onClick={onRemove}
-                className="rounded-2xl border border-amber-500/40 bg-[var(--soft-amber)] px-4 py-2.5 text-base font-semibold text-amber-950 dark:text-amber-200 disabled:opacity-60"
+                className="rounded-control border border-[color-mix(in_srgb,var(--warn)_35%,transparent)] bg-[var(--soft-amber)] px-4 py-2.5 text-base font-semibold text-fg disabled:opacity-60"
               >
                 {confirmRemove
                   ? t("monthLimitRemoveConfirm")
@@ -395,14 +395,14 @@ export function MonthSoftLimitCard({
     tone === "good"
       ? "bg-[var(--soft-emerald)] text-[var(--accent-a-text)]"
       : tone === "warn"
-        ? "bg-[var(--soft-amber)] text-amber-950 dark:text-amber-200"
+        ? "bg-[var(--soft-amber)] text-fg"
         : "bg-[var(--panel-soft)] text-[var(--muted)]";
 
   const toneHero =
     tone === "good"
       ? "text-[var(--accent-a-text)]"
       : tone === "warn"
-        ? "text-amber-900 dark:text-amber-200"
+        ? "text-warn"
         : "text-[var(--foreground)]";
 
   let statusLabel = "";
@@ -435,7 +435,7 @@ export function MonthSoftLimitCard({
       tone === "good"
         ? "text-[var(--accent-a-text)]"
         : tone === "warn"
-          ? "text-amber-800 dark:text-amber-300"
+          ? "bg-warn-soft text-warn"
           : "text-[var(--accent-b-text)]";
     const overSpend =
       allowance && incomeKnown && allowance.overAllowance
@@ -449,22 +449,24 @@ export function MonthSoftLimitCard({
       save && !save.met ? Math.max(0, save.remaining) : null;
 
     return (
-      <section className="surface overflow-hidden rounded-[1.25rem] px-4 py-3.5">
+      <section className="surface overflow-hidden rounded-card px-4 py-4">
         <button
           type="button"
           onClick={openEdit}
           className="flex w-full flex-col gap-2.5 text-start"
         >
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-[var(--foreground)]">
+            <p className="text-section text-fg">
               {t("monthLimitThisMonth")}
             </p>
             {hasPlan && verdict ? (
-              <span className={`text-xs font-semibold ${statusTone}`}>
+              <span
+                className={`rounded-full px-2.5 py-1 text-caption font-bold ${statusTone}`}
+              >
                 {statusLabel}
               </span>
             ) : (
-              <span className="text-xs font-semibold text-[var(--accent-b-text)]">
+              <span className="text-body-sm font-bold text-[var(--accent-b-text)]">
                 {t("monthLimitSet")}
               </span>
             )}
@@ -474,7 +476,7 @@ export function MonthSoftLimitCard({
             <>
               {(leftToSpend != null || overSpend != null || leftToSave != null) && (
                 <div>
-                  <p className="text-[11px] font-medium text-[var(--muted)]">
+                  <p className="text-caption font-medium text-muted">
                     {overSpend != null
                       ? t("monthLimitOverSpend")
                       : leftToSpend != null
@@ -482,10 +484,8 @@ export function MonthSoftLimitCard({
                         : t("monthLimitSaveLeft")}
                   </p>
                   <p
-                    className={`mt-0.5 text-xl font-bold tabular-nums leading-none ${
-                      overSpend != null
-                        ? "text-amber-800 dark:text-amber-300"
-                        : "text-[var(--foreground)]"
+                    className={`mt-1 text-2xl font-extrabold tabular-nums leading-none tracking-tight ${
+                      overSpend != null ? "text-warn" : "text-fg"
                     }`}
                   >
                     <PrivateMoney
@@ -510,7 +510,7 @@ export function MonthSoftLimitCard({
                 tone="save"
                 size="sm"
               />
-              <div className="flex items-baseline justify-between gap-2 text-xs font-medium text-[var(--muted)]">
+              <div className="flex items-baseline justify-between gap-2 text-caption font-medium text-muted">
                 <p className="min-w-0 tabular-nums">
                   {t("monthLimitSavedSoFar")}{" "}
                   <span className="text-[var(--foreground)]">
@@ -540,7 +540,7 @@ export function MonthSoftLimitCard({
               </div>
             </>
           ) : (
-            <p className="text-xs leading-snug text-[var(--muted)]">
+            <p className="text-body-sm leading-snug text-muted">
               {t("monthLimitEmptyHint")}
             </p>
           )}
@@ -550,7 +550,7 @@ export function MonthSoftLimitCard({
   }
 
   return (
-    <section className="surface overflow-hidden rounded-[1.75rem] p-3.5">
+    <section className="surface overflow-hidden rounded-card p-3.5">
       <button
         type="button"
         onClick={openEdit}
@@ -558,7 +558,7 @@ export function MonthSoftLimitCard({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--accent-a-text)]">
+            <p className="text-caption font-semibold uppercase tracking-wide text-[var(--accent-a-text)]">
               {t("monthLimitTitle")}
             </p>
             {hasPlan && verdict ? (
@@ -569,7 +569,7 @@ export function MonthSoftLimitCard({
               </span>
             ) : null}
           </div>
-          <span className="shrink-0 rounded-2xl bg-[var(--accent-a)] px-3 py-2 text-sm font-semibold text-[var(--accent-a-fg)]">
+          <span className="shrink-0 rounded-control bg-[var(--accent-a)] px-3 py-2 text-sm font-semibold text-[var(--accent-a-fg)]">
             {hasPlan ? t("monthLimitEdit") : t("monthLimitSet")}
           </span>
         </div>
@@ -667,7 +667,7 @@ export function MonthSoftLimitCard({
                   {allowance.overAllowance ? (
                     <>
                       {t("monthLimitOverSpend")}{" "}
-                      <span className="tabular-nums text-amber-800 dark:text-amber-300">
+                      <span className="tabular-nums text-warn">
                         <PrivateMoney
                           amount={Math.max(0, -allowance.remaining)}
                           currency={currency}

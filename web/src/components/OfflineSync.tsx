@@ -148,7 +148,7 @@ export function OfflineSync() {
     <div
       role="status"
       aria-live="polite"
-      className="mx-3 mt-2 rounded-xl border border-[color-mix(in_srgb,var(--foreground)_12%,transparent)] bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] px-3 py-2 text-center text-sm text-[var(--muted)]"
+      className="mx-3 mt-2 rounded-tile border border-[color-mix(in_srgb,var(--foreground)_12%,transparent)] bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] px-3 py-2 text-center text-sm text-[var(--muted)]"
     >
       <p>{label}</p>
       {syncing || justDone ? (

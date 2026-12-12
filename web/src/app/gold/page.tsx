@@ -86,9 +86,9 @@ function gainLossClass(value: number, onDark = false) {
     if (value < 0) return "text-[#fecaca]";
     return "text-white/80";
   }
-  if (value > 0) return "text-emerald-800";
-  if (value < 0) return "text-red-800";
-  return "text-stone-600";
+  if (value > 0) return "text-pos";
+  if (value < 0) return "text-neg";
+  return "text-muted";
 }
 
 function roundMoney(n: number) {
@@ -408,7 +408,7 @@ export default function GoldPage() {
   if (active?.kind === "HOUSE" && !personal) {
     return (
       <PageShell>
-        <p className="text-stone-600">{t("goldHint")}</p>
+        <p className="text-muted">{t("goldHint")}</p>
         <BottomNav />
       </PageShell>
     );
@@ -439,9 +439,9 @@ export default function GoldPage() {
           {t("goldHint")}
         </p>
       </header>
-      {error ? <p className="mt-3 text-red-700">{error}</p> : null}
+      {error ? <p className="mt-3 text-neg">{error}</p> : null}
 
-      <section className="mt-4 overflow-hidden rounded-[1.75rem] bg-amber-900 p-5 text-white shadow-lg">
+      <section className="mt-4 overflow-hidden rounded-card bg-amber-900 p-5 text-white shadow-lg">
         <p className="text-sm opacity-85">{t("goldTotalValue")}</p>
         <p className="mt-1 text-[clamp(1.5rem,7.5vw,2.35rem)] font-bold leading-tight tracking-tight">
           {data ? (
@@ -460,8 +460,8 @@ export default function GoldPage() {
 
         {(data?.totalPaid != null || avgBuy != null) && (
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-2xl bg-white/12 px-3 py-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-white/70">
+            <div className="rounded-control bg-white/12 px-3 py-3">
+              <p className="text-caption font-medium uppercase tracking-wide text-white/70">
                 {t("goldTotalPaid")}
               </p>
               <p className="mt-1 text-base font-bold tabular-nums">
@@ -476,8 +476,8 @@ export default function GoldPage() {
                 )}
               </p>
             </div>
-            <div className="rounded-2xl bg-white/12 px-3 py-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-white/70">
+            <div className="rounded-control bg-white/12 px-3 py-3">
+              <p className="text-caption font-medium uppercase tracking-wide text-white/70">
                 {t("goldAvgBuy")}
               </p>
               <p className="mt-1 text-base font-bold tabular-nums">
@@ -487,7 +487,7 @@ export default function GoldPage() {
                   "—"
                 )}
               </p>
-              <p className="mt-0.5 text-[10px] text-white/65">
+              <p className="mt-0.5 text-caption text-white/65">
                 {t("goldAvgBuyHint")}
               </p>
             </div>
@@ -517,12 +517,12 @@ export default function GoldPage() {
         ) : null}
       </section>
 
-      <section className="surface mt-4 rounded-[1.5rem] p-4">
+      <section className="surface mt-4 rounded-card p-4">
         <h2 className="text-sm font-semibold text-[var(--foreground)]">
           {t("goldLivePrices")}
         </h2>
         {quotes?.error && !quotes.prices.length ? (
-          <p className="mt-2 text-sm text-red-700">{t("goldNoPrice")}</p>
+          <p className="mt-2 text-sm text-neg">{t("goldNoPrice")}</p>
         ) : null}
         {quotes?.stale && quotes.prices.length ? (
           <Hint>{t("goldStale")}</Hint>
@@ -533,7 +533,7 @@ export default function GoldPage() {
             return (
               <div
                 key={k}
-                className="rounded-2xl bg-[var(--soft-amber)] px-2.5 py-3 text-center"
+                className="rounded-control bg-[var(--soft-amber)] px-2.5 py-3 text-center"
               >
                 <p className="text-xs font-medium text-[var(--muted)]">
                   {karatLabel(k, t)}
@@ -545,7 +545,7 @@ export default function GoldPage() {
                     "…"
                   )}
                 </p>
-                <p className="mt-0.5 text-[10px] text-[var(--muted)]">
+                <p className="mt-0.5 text-caption text-[var(--muted)]">
                   {t("goldPerGram")}
                 </p>
               </div>
@@ -559,7 +559,7 @@ export default function GoldPage() {
         ) : null}
       </section>
 
-      <section className="surface mt-4 rounded-[1.5rem] p-4">
+      <section className="surface mt-4 rounded-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-[var(--foreground)]">
@@ -569,7 +569,7 @@ export default function GoldPage() {
               {t("goldChartHint")}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+          <span className="shrink-0 rounded-full bg-pos-soft px-2 py-0.5 text-caption font-bold uppercase tracking-wide text-pos">
             {t("goldChartLive")}
           </span>
         </div>
@@ -626,8 +626,8 @@ export default function GoldPage() {
 
         {(chart?.avgBuyCost != null || chart?.liveEgpPerGram != null) && (
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <div className="rounded-2xl bg-[var(--soft-amber)] px-3 py-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--muted)]">
+            <div className="rounded-control bg-[var(--soft-amber)] px-3 py-3">
+              <p className="text-caption font-medium uppercase tracking-wide text-[var(--muted)]">
                 {t("goldAvgBuy")}
               </p>
               <p className="mt-1 text-base font-bold tabular-nums text-[var(--foreground)]">
@@ -641,12 +641,12 @@ export default function GoldPage() {
                   "—"
                 )}
               </p>
-              <p className="mt-0.5 text-[10px] text-[var(--muted)]">
+              <p className="mt-0.5 text-caption text-[var(--muted)]">
                 {karatLabel(chartKarat, t)} · {t("goldPerGram")}
               </p>
             </div>
-            <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--muted)]">
+            <div className="rounded-control bg-[var(--panel-soft)] px-3 py-3">
+              <p className="text-caption font-medium uppercase tracking-wide text-[var(--muted)]">
                 {t("goldLivePerGramShort")}
               </p>
               <p className="mt-1 text-base font-bold tabular-nums text-[var(--foreground)]">
@@ -662,7 +662,7 @@ export default function GoldPage() {
               </p>
               {chart?.vsBuy.absolute != null && chart.vsBuy.pct != null ? (
                 <p
-                  className={`mt-0.5 text-[11px] font-semibold tabular-nums ${gainLossClass(chart.vsBuy.absolute)}`}
+                  className={`mt-0.5 text-caption font-semibold tabular-nums ${gainLossClass(chart.vsBuy.absolute)}`}
                 >
                   <Money
                     amount={chart.vsBuy.absolute}
@@ -676,7 +676,7 @@ export default function GoldPage() {
                   </span>
                 </p>
               ) : (
-                <p className="mt-0.5 text-[10px] text-[var(--muted)]">
+                <p className="mt-0.5 text-caption text-[var(--muted)]">
                   {t("goldPerGram")}
                 </p>
               )}
@@ -696,9 +696,9 @@ export default function GoldPage() {
               return (
                 <li
                   key={b.id}
-                  className="flex items-start gap-2.5 rounded-2xl bg-[var(--panel-soft)] px-3 py-2.5"
+                  className="flex items-start gap-2.5 rounded-control bg-[var(--panel-soft)] px-3 py-2.5"
                 >
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-amber-700 bg-amber-50 text-[11px] font-bold text-amber-900">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[color-mix(in_srgb,var(--warn)_35%,transparent)] bg-warn-soft text-caption font-bold text-warn">
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -753,16 +753,16 @@ export default function GoldPage() {
           </p>
         )}
 
-        <ul className="mt-3 space-y-1 text-[11px] text-[var(--muted)]">
+        <ul className="mt-3 space-y-1 text-caption text-[var(--muted)]">
           <li className="flex items-center gap-2">
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border-2 border-amber-700 bg-amber-50 text-[9px] font-bold text-amber-900">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border-2 border-[color-mix(in_srgb,var(--warn)_35%,transparent)] bg-warn-soft text-caption font-bold text-warn">
               1
             </span>
             {t("goldChartLegendBuy")}
           </li>
           <li className="flex items-center gap-2">
             <span
-              className="inline-block h-0.5 w-4 border-t-2 border-dashed border-amber-800"
+              className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[color-mix(in_srgb,var(--warn)_35%,transparent)]"
               aria-hidden
             />
             {t("goldChartLegendAvg")}
@@ -773,7 +773,7 @@ export default function GoldPage() {
       <button
         type="button"
         onClick={() => setShowAdd((v) => !v)}
-        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-amber-900 text-base font-semibold text-white shadow-sm"
+        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] shadow-sm"
       >
         {showAdd ? t("goalsCancel") : `＋ ${t("goldAdd")}`}
       </button>
@@ -781,7 +781,7 @@ export default function GoldPage() {
       {showAdd ? (
         <form
           onSubmit={onAdd}
-          className="surface mt-3 space-y-3 rounded-[1.5rem] p-4"
+          className="surface mt-3 space-y-3 rounded-card p-4"
         >
           <label className="block">
             <span className="mb-1 block font-medium">{t("goldGrams")}</span>
@@ -791,7 +791,7 @@ export default function GoldPage() {
               required
               value={grams}
               onChange={(e) => setGrams(e.target.value)}
-              className="field amount-input w-full rounded-2xl px-4 py-4 text-2xl"
+              className="field amount-input w-full rounded-control px-4 py-4 text-2xl"
               placeholder="8"
             />
             <Hint>{t("goldGramsHint")}</Hint>
@@ -804,9 +804,9 @@ export default function GoldPage() {
                   key={k}
                   type="button"
                   onClick={() => setKarat(k)}
-                  className={`rounded-2xl px-2 py-3 text-lg font-bold ${
+                  className={`rounded-control px-2 py-3 text-lg font-bold ${
                     karat === k
-                      ? "bg-amber-800 text-white shadow"
+                      ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)] shadow"
                       : "bg-[var(--panel-soft)] text-[var(--foreground)]"
                   }`}
                 >
@@ -871,7 +871,7 @@ export default function GoldPage() {
                   dir="ltr"
                   value={paidAmount}
                   onChange={(e) => setPaidAmount(e.target.value)}
-                  className="field amount-input w-full rounded-2xl px-4 py-4 text-2xl"
+                  className="field amount-input w-full rounded-control px-4 py-4 text-2xl"
                   placeholder="50000"
                 />
                 {addPaidPreview.perGram != null ? (
@@ -898,11 +898,11 @@ export default function GoldPage() {
                   dir="ltr"
                   value={paidPerGram}
                   onChange={(e) => setPaidPerGram(e.target.value)}
-                  className="field amount-input w-full rounded-2xl px-4 py-4 text-2xl"
+                  className="field amount-input w-full rounded-control px-4 py-4 text-2xl"
                   placeholder="6250"
                 />
                 {addPaidPreview.total != null ? (
-                  <p className="mt-2 rounded-2xl bg-[var(--soft-amber)] px-3 py-2.5 text-sm font-semibold tabular-nums text-amber-950 dark:text-amber-100">
+                  <p className="mt-2 rounded-control bg-[var(--soft-amber)] px-3 py-2.5 text-sm font-semibold tabular-nums text-fg">
                     {t("goldPaidCalculated")}:{" "}
                     <Money
                       amount={addPaidPreview.total}
@@ -959,14 +959,14 @@ export default function GoldPage() {
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="field w-full rounded-2xl px-4 py-3 text-lg"
+              className="field w-full rounded-control px-4 py-3 text-lg"
               dir="auto"
             />
           </label>
           <button
             type="submit"
             disabled={busy || !personal}
-            className="flex min-h-12 w-full items-center justify-center rounded-2xl bg-amber-800 text-base font-semibold text-white disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
           >
             {busy ? t("saving") : t("save")}
           </button>
@@ -1005,12 +1005,12 @@ export default function GoldPage() {
                 gain == null
                   ? "bg-[var(--panel-soft)] text-[var(--muted)]"
                   : gain >= 0
-                    ? "bg-[var(--soft-emerald)] text-emerald-900 dark:text-emerald-200"
-                    : "bg-[var(--soft-red)] text-red-800 dark:text-red-300";
+                    ? "bg-[var(--soft-emerald)] text-pos"
+                    : "bg-[var(--soft-red)] text-neg";
               return (
                 <li
                   key={h.id}
-                  className="surface overflow-hidden rounded-[1.35rem] px-4 py-3.5"
+                  className="surface overflow-hidden rounded-card px-4 py-3.5"
                 >
                   <div className="flex items-start gap-3">
                     <span
@@ -1052,8 +1052,8 @@ export default function GoldPage() {
                       </div>
 
                       <div className="mt-3 grid grid-cols-2 gap-2">
-                        <div className="rounded-2xl bg-[var(--soft-amber)] px-3 py-2.5">
-                          <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--muted)]">
+                        <div className="rounded-control bg-[var(--soft-amber)] px-3 py-2.5">
+                          <p className="text-caption font-medium uppercase tracking-wide text-[var(--muted)]">
                             {t("goldAcquiredOn")}
                           </p>
                           <p
@@ -1066,8 +1066,8 @@ export default function GoldPage() {
                             {acquiredLabel || "—"}
                           </p>
                         </div>
-                        <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-2.5">
-                          <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--muted)]">
+                        <div className="rounded-control bg-[var(--panel-soft)] px-3 py-2.5">
+                          <p className="text-caption font-medium uppercase tracking-wide text-[var(--muted)]">
                             {t("goldPaid")}
                           </p>
                           <p className="mt-0.5 text-sm font-bold tabular-nums">
@@ -1082,8 +1082,8 @@ export default function GoldPage() {
                             )}
                           </p>
                         </div>
-                        <div className="col-span-2 rounded-2xl bg-[var(--panel-soft)] px-3 py-2.5">
-                          <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--muted)]">
+                        <div className="col-span-2 rounded-control bg-[var(--panel-soft)] px-3 py-2.5">
+                          <p className="text-caption font-medium uppercase tracking-wide text-[var(--muted)]">
                             {t("goldCurrent")}
                           </p>
                           <p className="mt-0.5 text-sm font-bold tabular-nums">
@@ -1102,8 +1102,8 @@ export default function GoldPage() {
 
                       {(paidPerGram != null || h.egpPerGram != null) && (
                         <div className="mt-2 grid grid-cols-2 gap-2">
-                          <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-2">
-                            <p className="text-[10px] font-medium text-[var(--muted)]">
+                          <div className="rounded-control bg-[var(--panel-soft)] px-3 py-2">
+                            <p className="text-caption font-medium text-[var(--muted)]">
                               {t("goldCostPerGram")}
                             </p>
                             <p className="mt-0.5 text-xs font-semibold tabular-nums">
@@ -1118,8 +1118,8 @@ export default function GoldPage() {
                               )}
                             </p>
                           </div>
-                          <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-2">
-                            <p className="text-[10px] font-medium text-[var(--muted)]">
+                          <div className="rounded-control bg-[var(--panel-soft)] px-3 py-2">
+                            <p className="text-caption font-medium text-[var(--muted)]">
                               {t("goldLivePerGramShort")}
                             </p>
                             <p className="mt-0.5 text-xs font-semibold tabular-nums">
@@ -1139,7 +1139,7 @@ export default function GoldPage() {
 
                       {gain != null ? (
                         <div
-                          className={`mt-2.5 flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 ${gainTone}`}
+                          className={`mt-2.5 flex items-center justify-between gap-2 rounded-control px-3 py-2.5 ${gainTone}`}
                         >
                           <span className="text-xs font-semibold">
                             {gain >= 0 ? t("goldGain") : t("goldLoss")}
@@ -1181,7 +1181,7 @@ export default function GoldPage() {
                           type="button"
                           disabled={!!deletingId}
                           onClick={() => onDelete(h.id)}
-                          className="text-xs font-semibold text-red-700 disabled:opacity-60"
+                          className="text-xs font-semibold text-neg disabled:opacity-60"
                         >
                           {deletingId === h.id ? t("saving") : t("goldDelete")}
                         </button>
@@ -1206,7 +1206,7 @@ export default function GoldPage() {
             type="button"
             disabled={busy || !personal}
             onClick={() => void saveEdit()}
-            className="flex min-h-12 w-full items-center justify-center rounded-2xl bg-amber-800 text-base font-semibold text-white disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
           >
             {busy ? t("saving") : t("goldEditSave")}
           </button>
@@ -1222,7 +1222,7 @@ export default function GoldPage() {
                 required
                 value={editGrams}
                 onChange={(e) => setEditGrams(e.target.value)}
-                className="field amount-input w-full rounded-2xl px-4 py-4 text-2xl"
+                className="field amount-input w-full rounded-control px-4 py-4 text-2xl"
               />
               <Hint>{t("goldGramsHint")}</Hint>
             </label>
@@ -1234,9 +1234,9 @@ export default function GoldPage() {
                     key={k}
                     type="button"
                     onClick={() => setEditKarat(k)}
-                    className={`rounded-2xl px-2 py-3 text-lg font-bold ${
+                    className={`rounded-control px-2 py-3 text-lg font-bold ${
                       editKarat === k
-                        ? "bg-amber-800 text-white shadow"
+                        ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)] shadow"
                         : "bg-[var(--panel-soft)] text-[var(--foreground)]"
                     }`}
                   >
@@ -1302,7 +1302,7 @@ export default function GoldPage() {
                     dir="ltr"
                     value={editPaidAmount}
                     onChange={(e) => setEditPaidAmount(e.target.value)}
-                    className="field amount-input w-full rounded-2xl px-4 py-4 text-2xl"
+                    className="field amount-input w-full rounded-control px-4 py-4 text-2xl"
                     placeholder="50000"
                   />
                   {editPaidPreview.perGram != null ? (
@@ -1329,11 +1329,11 @@ export default function GoldPage() {
                     dir="ltr"
                     value={editPaidPerGram}
                     onChange={(e) => setEditPaidPerGram(e.target.value)}
-                    className="field amount-input w-full rounded-2xl px-4 py-4 text-2xl"
+                    className="field amount-input w-full rounded-control px-4 py-4 text-2xl"
                     placeholder="6250"
                   />
                   {editPaidPreview.total != null ? (
-                    <p className="mt-2 rounded-2xl bg-[var(--soft-amber)] px-3 py-2.5 text-sm font-semibold tabular-nums text-amber-950 dark:text-amber-100">
+                    <p className="mt-2 rounded-control bg-[var(--soft-amber)] px-3 py-2.5 text-sm font-semibold tabular-nums text-fg">
                       {t("goldPaidCalculated")}:{" "}
                       <Money
                         amount={editPaidPreview.total}
@@ -1392,7 +1392,7 @@ export default function GoldPage() {
               <input
                 value={editNote}
                 onChange={(e) => setEditNote(e.target.value)}
-                className="field w-full rounded-2xl px-4 py-3 text-lg"
+                className="field w-full rounded-control px-4 py-3 text-lg"
                 dir="auto"
               />
             </label>

@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { IconTile } from "@/components/ui";
+import type { Tone } from "@/lib/tx-tone";
 import { api, money } from "@/lib/api";
 import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
@@ -63,18 +65,21 @@ type ToolRow = {
   showChevronOnly?: boolean;
 };
 
-function StatusDot({ tone }: { tone: ToolRow["dotTone"] }) {
-  const color =
-    tone === "warn"
-      ? "bg-amber-500"
-      : tone === "good"
-        ? "bg-emerald-500"
-        : "bg-sky-600";
+const TOOL_ICON: Record<string, { icon: string; tone: Tone }> = {
+  goals: { icon: "🎯", tone: "green" },
+  bills: { icon: "🗓️", tone: "violet" },
+  gold: { icon: "🪙", tone: "amber" },
+  outside: { icon: "🤝", tone: "sky" },
+  travels: { icon: "✈️", tone: "sky" },
+};
+
+/** Tool emoji on a tinted tile; turns amber when the row needs attention. */
+function ToolIcon({ toolKey, tone }: { toolKey: string; tone: ToolRow["dotTone"] }) {
+  const meta = TOOL_ICON[toolKey] ?? { icon: "•", tone: "neutral" as Tone };
   return (
-    <span
-      className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${color}`}
-      aria-hidden
-    />
+    <IconTile tone={tone === "warn" ? "amber" : meta.tone} size={40}>
+      {meta.icon}
+    </IconTile>
   );
 }
 
@@ -307,17 +312,17 @@ export default function ToolsPage() {
       </header>
 
       {error ? (
-        <p className="mt-3 rounded-2xl bg-[var(--soft-red)] px-4 py-3 text-sm text-red-800 dark:text-red-300">
+        <p className="mt-3 rounded-control bg-neg-soft px-4 py-3 text-sm text-neg">
           {error}
         </p>
       ) : null}
 
       {attentionParts.length > 0 ? (
-        <section className="mt-4 rounded-[1.25rem] bg-[var(--soft-amber)] px-4 py-3.5">
-          <p className="text-sm font-semibold text-amber-950 dark:text-amber-200">
+        <section className="mt-4 rounded-card bg-warn-soft px-4 py-3.5 ring-1 ring-[color-mix(in_srgb,var(--warn)_30%,transparent)]">
+          <p className="text-sm font-bold text-warn">
             {t("attentionTitle")}
           </p>
-          <p className="mt-1 text-sm leading-snug text-amber-900/90 dark:text-amber-200/90">
+          <p className="mt-1 text-sm leading-snug text-fg">
             {attentionParts.join(" · ")}
           </p>
         </section>
@@ -327,9 +332,9 @@ export default function ToolsPage() {
         {rows.map((row) => {
           const amountClass =
             row.amountTone === "warn"
-              ? "text-amber-800 dark:text-amber-300"
+              ? "text-warn"
               : row.amountTone === "good"
-                ? "text-emerald-800 dark:text-emerald-300"
+                ? "text-pos"
                 : "text-[var(--foreground)]";
 
           return (
@@ -341,29 +346,29 @@ export default function ToolsPage() {
                     ? (event) => cachedPageNavigate(row.href, event)
                     : undefined
                 }
-                className="surface flex min-h-[4.5rem] items-start gap-3 rounded-[1.35rem] px-4 py-3.5 transition hover:bg-[var(--panel-soft)] active:scale-[0.99]"
+                className="surface flex min-h-[4.5rem] items-center gap-3 rounded-card px-4 py-3.5 transition hover:bg-[var(--panel-soft)] active:scale-[0.99]"
               >
-                <StatusDot tone={row.dotTone} />
+                <ToolIcon toolKey={row.key} tone={row.dotTone} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-semibold text-[var(--foreground)]">
+                      <span className="block truncate text-body font-bold text-fg">
                         {row.title}
                       </span>
-                      <span className="mt-0.5 block text-xs leading-snug text-[var(--muted)]">
+                      <span className="mt-0.5 block text-caption text-muted">
                         {row.hint}
                       </span>
                     </span>
                     {row.showChevronOnly ? (
                       <span
-                        className="shrink-0 pt-0.5 text-lg text-[var(--muted)] opacity-60"
+                        className="shrink-0 text-lg text-muted opacity-60 rtl:-scale-x-100"
                         aria-hidden
                       >
                         →
                       </span>
                     ) : (
                       <span
-                        className={`shrink-0 pt-0.5 text-base font-bold tabular-nums ${amountClass}`}
+                        className={`shrink-0 text-body font-extrabold tabular-nums ${amountClass}`}
                       >
                         {row.amount != null ? (
                           <PrivateMoney
@@ -388,7 +393,7 @@ export default function ToolsPage() {
       <button
         type="button"
         onClick={() => setMoneyVisible((v) => !v)}
-        className="mt-4 w-full rounded-2xl border border-[var(--input-border)] bg-[var(--surface-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--muted)]"
+        className="mt-4 w-full rounded-control border border-[var(--input-border)] bg-[var(--surface-bg)] px-4 py-3 text-body-sm font-semibold text-muted"
       >
         {moneyVisible ? t("tapToHideMoney") : t("tapToShowMoney")}
       </button>

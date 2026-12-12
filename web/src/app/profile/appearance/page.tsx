@@ -64,14 +64,14 @@ export default function AppearanceSettingsPage() {
   return (
     <SettingsPage title={t("themeSection")} hint={t("themeSectionHint")}>
       {error ? (
-        <p className="rounded-2xl bg-[var(--soft-red)] px-4 py-3 text-sm text-red-800">
+        <p className="rounded-control bg-[var(--soft-red)] px-4 py-3 text-sm text-neg">
           {error}
         </p>
       ) : null}
 
       <SettingsCard>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[15px] font-semibold">{t("themePref")}</span>
+          <span className="text-body font-bold">{t("themePref")}</span>
           <span className="text-xs font-semibold text-[var(--accent-b-text)]">
             {fill(t("settingsCurrentTheme"), {
               name: t(THEME_LABEL[theme]),
@@ -89,9 +89,9 @@ export default function AppearanceSettingsPage() {
                 disabled={themeBusy}
                 onClick={() => onTheme(opt.id)}
                 aria-pressed={active}
-                className={`overflow-hidden rounded-[1.15rem] text-start ring-2 transition active:scale-[0.99] ${
+                className={`overflow-hidden rounded-control text-start ring-2 transition active:scale-[0.99] ${
                   active
-                    ? "ring-[var(--cta-bg)]"
+                    ? "ring-[var(--accent-b)]"
                     : "ring-transparent hover:ring-[var(--input-border)]"
                 }`}
               >
@@ -109,7 +109,7 @@ export default function AppearanceSettingsPage() {
                     style={{ backgroundColor: b }}
                   />
                   {opt.dark ? (
-                    <span className="absolute end-2 top-2 rounded-full bg-black/35 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute end-2 top-2 rounded-full bg-black/35 px-1.5 py-0.5 text-caption font-bold text-white">
                       {t("themeDark")}
                     </span>
                   ) : null}
@@ -117,7 +117,7 @@ export default function AppearanceSettingsPage() {
                 <span
                   className={`block px-3 py-2.5 text-sm font-bold leading-tight ${
                     active
-                      ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                      ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                       : "bg-[var(--surface-bg)] text-[var(--foreground)]"
                   }`}
                 >
@@ -131,7 +131,7 @@ export default function AppearanceSettingsPage() {
       </SettingsCard>
 
       <SettingsCard>
-        <span className="block text-[15px] font-semibold">
+        <span className="block text-body font-bold">
           {t("languagePref")}
         </span>
         <div className="grid grid-cols-2 gap-2">
@@ -149,9 +149,9 @@ export default function AppearanceSettingsPage() {
                 disabled={localeBusy}
                 onClick={() => void onLocale(opt.id)}
                 aria-pressed={active}
-                className={`min-h-12 rounded-[1.15rem] px-3 text-base font-bold transition active:scale-[0.99] disabled:opacity-60 ${
+                className={`min-h-12 rounded-control px-3 text-base font-bold transition active:scale-[0.99] disabled:opacity-60 ${
                   active
-                    ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                    ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                     : "bg-[var(--panel-soft)] text-[var(--foreground)] ring-1 ring-[var(--input-border)]"
                 }`}
               >

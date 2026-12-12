@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Badge, EmptyState, IconTile } from "@/components/ui";
+import { txTone, type Tone } from "@/lib/tx-tone";
 import { api, parseAmount } from "@/lib/api";
 import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
@@ -12,6 +14,7 @@ import { useBooks } from "@/components/BooksProvider";
 import {
   labelFor,
   categoryLabel,
+  categoryParts,
   personLabel,
   fill,
   type MessageKey,
@@ -127,19 +130,38 @@ function walletLabel(
 }
 
 function toneDotClass(kind: "in" | "out" | "track" | "claim" | "gift") {
-  if (kind === "in") return "bg-emerald-500";
-  if (kind === "out") return "bg-rose-500";
-  if (kind === "claim") return "bg-amber-500";
-  if (kind === "gift") return "bg-teal-500";
-  return "bg-stone-400";
+  if (kind === "in") return "bg-pos";
+  if (kind === "out") return "bg-neg";
+  if (kind === "claim") return "bg-warn";
+  if (kind === "gift") return "bg-[var(--accent-a)]";
+  return "bg-muted";
 }
 
 function amountClass(kind: "in" | "out" | "track" | "claim" | "gift") {
-  if (kind === "in") return "text-emerald-700 dark:text-emerald-300";
-  if (kind === "out") return "text-rose-700 dark:text-rose-300";
-  if (kind === "claim") return "text-amber-900 dark:text-amber-200";
-  if (kind === "gift") return "text-teal-900 dark:text-teal-200";
-  return "text-[var(--foreground)]";
+  if (kind === "in") return "text-pos";
+  if (kind === "out") return "text-neg";
+  if (kind === "claim") return "text-warn";
+  if (kind === "gift") return "text-[var(--accent-a-text)]";
+  return "text-muted";
+}
+
+/** Category emoji on a tinted tile; falls back to the old colored dot. */
+function RowIcon({
+  emoji,
+  tone,
+  kind,
+}: {
+  emoji: string | null;
+  tone: Tone;
+  kind: "in" | "out" | "track" | "claim" | "gift";
+}) {
+  return (
+    <IconTile tone={tone} size={40}>
+      {emoji ?? (
+        <span className={`h-2.5 w-2.5 rounded-full ${toneDotClass(kind)}`} />
+      )}
+    </IconTile>
+  );
 }
 
 function HistoryInner() {
@@ -360,8 +382,8 @@ function HistoryInner() {
   })();
 
   const ctaStyle = {
-    background: "var(--cta-bg)",
-    color: "var(--cta-fg)",
+    background: "var(--accent-b)",
+    color: "var(--accent-b-fg)",
   };
 
   return (
@@ -376,18 +398,18 @@ function HistoryInner() {
       ) : null}
 
       <div className={backTo ? "mt-2" : ""}>
-        <h1 className="text-[1.65rem] font-bold leading-tight tracking-tight text-[var(--foreground)]">
+        <h1 className="text-[1.65rem] font-extrabold leading-tight tracking-tight text-fg">
           {t("eachDay")}
         </h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">{t("daysHint")}</p>
+        <p className="mt-1 text-body-sm text-muted">{t("daysHint")}</p>
       </div>
 
-      <section className="surface mt-4 rounded-[1.5rem] px-2.5 py-3.5">
+      <section className="surface mt-4 rounded-card px-2.5 py-3.5">
         <div className="flex items-center gap-1">
           <button
             type="button"
             aria-label={t("pickDayHint")}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl text-[var(--foreground)] transition hover:bg-[var(--panel-soft)]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-xl text-fg transition hover:opacity-80 rtl:-scale-x-100"
             onClick={() => goDay(shiftDay(day, -1))}
           >
             ‹
@@ -397,11 +419,11 @@ function HistoryInner() {
             className="min-w-0 flex-1 py-1 text-center"
             onClick={() => setDatePickerOpen((v) => !v)}
           >
-            <p className="truncate text-base font-bold tabular-nums text-[var(--foreground)]">
+            <p className="truncate text-section tabular-nums text-fg">
               {isToday ? t("today") : isYesterday ? t("yesterday") : dayLabel}
             </p>
             {isToday || isYesterday ? (
-              <p className="mt-0.5 truncate text-xs font-medium text-[var(--muted)]">
+              <p className="mt-0.5 truncate text-caption font-medium text-muted">
                 {dayLabel}
               </p>
             ) : null}
@@ -409,7 +431,7 @@ function HistoryInner() {
           <button
             type="button"
             aria-label={t("pickDayHint")}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl text-[var(--foreground)] transition hover:bg-[var(--panel-soft)]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-xl text-fg transition hover:opacity-80 rtl:-scale-x-100"
             onClick={() => goDay(shiftDay(day, 1))}
           >
             ›
@@ -432,22 +454,22 @@ function HistoryInner() {
                 type="button"
                 onClick={() => goDay(d)}
                 aria-current={selected ? "date" : undefined}
-                className={`flex min-w-[2.85rem] flex-1 flex-col items-center rounded-2xl px-1.5 py-2 transition active:scale-[0.98] ${
+                className={`flex min-w-[2.85rem] flex-1 flex-col items-center rounded-control px-1.5 py-2 transition active:scale-[0.98] ${
                   selected
-                    ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
+                    ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)] shadow-[0_6px_16px_color-mix(in_srgb,var(--accent-b)_30%,transparent)]"
                     : todayChip
                       ? "bg-[var(--accent-b-soft)] text-[var(--accent-b-text)] ring-1 ring-[var(--accent-b)]"
                       : "bg-[var(--panel-soft)] text-[var(--foreground)]"
                 }`}
               >
                 <span
-                  className={`text-[10px] font-semibold uppercase tracking-wide ${
-                    selected ? "opacity-80" : "text-[var(--muted)]"
+                  className={`text-caption font-semibold uppercase ${
+                    selected ? "opacity-85" : "text-muted"
                   }`}
                 >
                   {weekday}
                 </span>
-                <span className="mt-0.5 text-sm font-bold tabular-nums">
+                <span className="mt-0.5 text-body font-extrabold tabular-nums">
                   {dd}
                 </span>
               </button>
@@ -461,7 +483,7 @@ function HistoryInner() {
             onClick={() => {
               if (!isToday) goDay(cal.today);
             }}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+            className={`rounded-full px-3.5 py-1.5 text-body-sm font-bold transition ${
               isToday
                 ? "pointer-events-none bg-[var(--panel-soft)] text-[var(--muted)]"
                 : "bg-[var(--accent-b-soft)] text-[var(--accent-b-text)]"
@@ -485,26 +507,32 @@ function HistoryInner() {
       </section>
 
       {hideAggregates ? (
-        <p className="surface mt-4 rounded-2xl px-4 py-3 text-sm text-[var(--muted)]">
+        <p className="surface mt-4 rounded-card px-4 py-3 text-sm text-muted">
           {t("aggregatesAdminOnly")}
         </p>
       ) : (
         <div className="mt-4">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="surface rounded-[1.35rem] px-3.5 py-3.5">
-              <p className="text-xs font-medium text-[var(--muted)]">{t("in")}</p>
-              <p className="mt-1 truncate text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+            <div className="surface rounded-card px-4 py-3.5">
+              <p className="flex items-center gap-1.5 text-caption font-semibold text-muted">
+                <span className="h-2 w-2 rounded-full bg-pos" aria-hidden />
+                {t("in")}
+              </p>
+              <p className="mt-1 truncate text-2xl font-extrabold tracking-tight tabular-nums text-pos">
                 <Money amount={income} currency={currency} locale={locale} />
               </p>
             </div>
-            <div className="surface rounded-[1.35rem] px-3.5 py-3.5">
-              <p className="text-xs font-medium text-[var(--muted)]">{t("out")}</p>
-              <p className="mt-1 truncate text-xl font-bold tabular-nums text-rose-700 dark:text-rose-300">
+            <div className="surface rounded-card px-4 py-3.5">
+              <p className="flex items-center gap-1.5 text-caption font-semibold text-muted">
+                <span className="h-2 w-2 rounded-full bg-neg" aria-hidden />
+                {t("out")}
+              </p>
+              <p className="mt-1 truncate text-2xl font-extrabold tracking-tight tabular-nums text-neg">
                 <Money amount={expense} currency={currency} locale={locale} />
               </p>
             </div>
           </div>
-          <p className="mt-2 text-center text-[11px] font-medium text-[var(--muted)]">
+          <p className="mt-2 text-center text-caption font-medium text-muted">
             {fill(isToday ? t("dayMovesToday") : t("dayMoves"), {
               n: String(moveCount),
             })}
@@ -517,26 +545,24 @@ function HistoryInner() {
           {t("offlineNeedsNetwork")}
         </p>
       ) : error ? (
-        <p className="mt-3 text-base text-red-700">{error}</p>
+        <p className="mt-3 text-base font-medium text-neg">{error}</p>
       ) : null}
 
       <div className="mt-5 flex items-baseline justify-between gap-3">
-        <h2 className="text-base font-bold text-[var(--foreground)]">
+        <h2 className="text-section text-fg">
           {t("movesTitle")}
         </h2>
         {!empty && canEditHouse ? (
-          <p className="text-xs font-medium text-[var(--muted)]">
+          <p className="text-caption font-medium text-muted">
             {t("tapRowToEdit")}
           </p>
         ) : null}
       </div>
 
       {empty ? (
-        <div className="mt-8 text-center">
-          <p className="text-base text-[var(--muted)]">{t("nothingThisDay")}</p>
-        </div>
+        <EmptyState className="mt-4" icon="🗓️" title={t("nothingThisDay")} />
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-3 space-y-2.5">
           {log?.txs.map((tx) => {
             const editing = openId === tx.id;
             const editable = canEditHouse && tx.type !== "REIMBURSEMENT";
@@ -550,16 +576,22 @@ function HistoryInner() {
             const tripName = tx.travel?.name?.trim() || null;
             const walletOrTrack =
               tx.type === "TRACK" ? t("trackOnlyBadge") : wallet;
+            const cat = categoryParts(tx.category, locale, t);
+            const tone = txTone({
+              type: tx.type,
+              categoryName: tx.category.name,
+              fromSavings: !!tx.account && isSavingsWallet(tx.account),
+            });
             return (
               <li
                 key={tx.id}
-                className={`surface overflow-hidden rounded-[1.35rem] transition ${
+                className={`surface overflow-hidden rounded-card transition ${
                   editing ? "ring-2 ring-[var(--accent-b)]" : ""
                 }`}
               >
                 <button
                   type="button"
-                  className="w-full px-3.5 py-3 text-start"
+                  className="w-full px-3.5 py-3.5 text-start"
                   onClick={() =>
                     editable
                       ? startEdit(
@@ -572,29 +604,29 @@ function HistoryInner() {
                   }
                 >
                   <div className="flex items-start gap-3">
-                    <span
-                      className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${toneDotClass(kind)}`}
-                      aria-hidden
-                    />
+                    <RowIcon emoji={cat.emoji} tone={tone} kind={kind} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                             <p
-                              className="min-w-0 truncate text-base font-bold text-[var(--foreground)]"
+                              className="min-w-0 truncate text-body font-bold text-fg"
                               dir="auto"
                             >
-                              {categoryLabel(tx.category, locale, t)}
+                              {cat.label}
                             </p>
                             {walletOrTrack ? (
-                              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg bg-[var(--panel-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--muted)] ring-1 ring-[var(--surface-border)]">
+                              <Badge
+                                tone={tone === "amber" ? "amber" : "neutral"}
+                                className="shrink-0 whitespace-nowrap"
+                              >
                                 {walletOrTrack}
-                              </span>
+                              </Badge>
                             ) : null}
                             {tripName ? (
-                              <span className="inline-flex max-w-full items-center truncate rounded-lg bg-sky-800/10 px-2 py-0.5 text-[11px] font-semibold text-sky-900 ring-1 ring-sky-800/15 dark:text-sky-200">
-                                {fill(t("travelsDayOnTrip"), { name: tripName })}
-                              </span>
+                              <Badge tone="sky">
+                                ✈️ {fill(t("travelsDayOnTrip"), { name: tripName })}
+                              </Badge>
                             ) : null}
                           </div>
                           {(() => {
@@ -608,7 +640,7 @@ function HistoryInner() {
                             if (meta.length === 0) return null;
                             return (
                               <p
-                                className="mt-0.5 truncate text-sm text-[var(--muted)]"
+                                className="mt-0.5 truncate text-body-sm text-muted"
                                 dir="auto"
                               >
                                 {meta.join(" · ")}
@@ -620,7 +652,7 @@ function HistoryInner() {
                           </div>
                         </div>
                         <span
-                          className={`shrink-0 text-base font-bold tabular-nums ${amountClass(kind)}`}
+                          className={`shrink-0 text-body font-extrabold tabular-nums ${amountClass(kind)}`}
                         >
                           <Money
                             amount={tx.amount}
@@ -640,7 +672,7 @@ function HistoryInner() {
                   </div>
                 </button>
                 {editing ? (
-                  <div className="border-t border-[var(--surface-border)] px-3.5 pb-3.5">
+                  <div className="border-t border-line px-3.5 pb-3.5">
                     <EditFields
                       amount={amount}
                       note={note}
@@ -679,13 +711,13 @@ function HistoryInner() {
             return (
               <li
                 key={c.id}
-                className={`surface overflow-hidden rounded-[1.35rem] transition ${
-                  editing ? "ring-2 ring-amber-400" : ""
+                className={`surface overflow-hidden rounded-card transition ${
+                  editing ? "ring-2 ring-[var(--warn)]" : ""
                 }`}
               >
                 <button
                   type="button"
-                  className="w-full px-3.5 py-3 text-start"
+                  className="w-full px-3.5 py-3.5 text-start"
                   onClick={() =>
                     mine && c.remaining > 0.001
                       ? startEdit(c.id, c.amount, c.note, c.categoryId)
@@ -693,9 +725,10 @@ function HistoryInner() {
                   }
                 >
                   <div className="flex items-start gap-3">
-                    <span
-                      className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${toneDotClass("claim")}`}
-                      aria-hidden
+                    <RowIcon
+                      emoji={categoryParts(c.category, locale, t).emoji}
+                      tone="amber"
+                      kind="claim"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
@@ -707,7 +740,7 @@ function HistoryInner() {
                             {categoryLabel(c.category, locale, t)}
                           </p>
                           <p
-                            className="mt-0.5 truncate text-sm text-[var(--muted)]"
+                            className="mt-0.5 truncate text-body-sm text-muted"
                             dir="auto"
                           >
                             {[
@@ -736,7 +769,7 @@ function HistoryInner() {
                   </div>
                 </button>
                 {editing ? (
-                  <div className="border-t border-[var(--surface-border)] px-3.5 pb-3.5">
+                  <div className="border-t border-line px-3.5 pb-3.5">
                     <EditFields
                       amount={amount}
                       note={note}
@@ -767,22 +800,19 @@ function HistoryInner() {
             return (
               <li
                 key={g.id}
-                className={`surface overflow-hidden rounded-[1.35rem] transition ${
-                  editing ? "ring-2 ring-teal-400" : ""
+                className={`surface overflow-hidden rounded-card transition ${
+                  editing ? "ring-2 ring-[var(--accent-a)]" : ""
                 }`}
               >
                 <button
                   type="button"
-                  className="w-full px-3.5 py-3 text-start"
+                  className="w-full px-3.5 py-3.5 text-start"
                   onClick={() =>
                     mine ? startEdit(g.id, g.amount, g.note) : undefined
                   }
                 >
                   <div className="flex items-start gap-3">
-                    <span
-                      className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${toneDotClass("gift")}`}
-                      aria-hidden
-                    />
+                    <RowIcon emoji="🤲" tone="green" kind="gift" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -793,7 +823,7 @@ function HistoryInner() {
                             {labelFor(g.type.name, t)}
                           </p>
                           <p
-                            className="mt-0.5 truncate text-sm text-[var(--muted)]"
+                            className="mt-0.5 truncate text-body-sm text-muted"
                             dir="auto"
                           >
                             {[
@@ -821,7 +851,7 @@ function HistoryInner() {
                   </div>
                 </button>
                 {editing ? (
-                  <div className="border-t border-[var(--surface-border)] px-3.5 pb-3.5">
+                  <div className="border-t border-line px-3.5 pb-3.5">
                     <EditFields
                       amount={amount}
                       note={note}
@@ -893,13 +923,13 @@ function EditFields({
   return (
     <div className="mt-3 space-y-3 pt-3">
       <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+        <span className="mb-1.5 block text-caption font-semibold text-muted">
           {t("amount")}
         </span>
         <input
           inputMode="decimal"
           dir="ltr"
-          className="amount-input field !rounded-2xl text-2xl font-bold"
+          className="amount-input field !rounded-card !text-center !text-3xl !font-extrabold"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           aria-label={t("amount")}
@@ -915,11 +945,11 @@ function EditFields({
       ) : null}
 
       <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+        <span className="mb-1.5 block text-caption font-semibold text-muted">
           {t("noteOptional")}
         </span>
         <input
-          className="field !rounded-2xl text-base"
+          className="field text-base"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder={t("noteOptional")}
@@ -931,7 +961,7 @@ function EditFields({
           type="button"
           disabled={busy}
           onClick={onDelete}
-          className="flex min-h-12 flex-1 items-center justify-center rounded-[1.25rem] bg-[var(--panel-soft)] text-base font-semibold text-rose-700 ring-1 ring-[var(--input-border)] disabled:opacity-60 dark:text-rose-300"
+          className="flex min-h-12 flex-1 items-center justify-center rounded-control bg-neg-soft text-base font-bold text-neg ring-1 ring-[color-mix(in_srgb,var(--neg)_25%,transparent)] disabled:opacity-60"
         >
           {confirm ? t("confirmDelete") : t("deleteItem")}
         </button>
@@ -939,7 +969,7 @@ function EditFields({
           type="button"
           disabled={busy}
           onClick={onSave}
-          className="flex min-h-12 flex-[1.35] items-center justify-center rounded-[1.25rem] text-base font-bold disabled:opacity-60"
+          className="flex min-h-12 flex-[1.35] items-center justify-center rounded-control text-base font-bold disabled:opacity-60"
           style={ctaStyle}
         >
           {busy ? t("saving") : t("save")}

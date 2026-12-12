@@ -3,7 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, money, parseAmount, todayISO } from "@/lib/api";
-import { fill, labelFor, categoryLabel, personLabel } from "@/lib/i18n";
+import {
+  fill,
+  labelFor,
+  categoryLabel,
+  categoryParts,
+  personLabel,
+} from "@/lib/i18n";
+import { txTone } from "@/lib/tx-tone";
+import { Badge, IconTile, ListGroup, SectionHeader } from "@/components/ui";
 import { useCalendarClock } from "@/hooks/useCalendarClock";
 import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
@@ -560,9 +568,9 @@ export default function HomePage() {
           </Link>
         </div>
       )}
-      {error ? <p className="mt-2 text-red-700">{error}</p> : null}
+      {error ? <p className="mt-2 text-neg">{error}</p> : null}
       {offlineMode ? (
-        <section className="mt-3 rounded-[1.75rem] border border-[color-mix(in_srgb,var(--foreground)_12%,transparent)] bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] p-4">
+        <section className="mt-3 rounded-card border border-line bg-panel p-4">
           <p className="text-base font-semibold text-[var(--foreground)]">
             {t("offlineHomeTitle")}
           </p>
@@ -572,7 +580,7 @@ export default function HomePage() {
           <Link
             href="/add?type=expense"
             onClick={(e) => offlineAwareNavigate("/add?type=expense", e)}
-            className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-emerald-800 px-3 text-sm font-semibold text-white"
+            className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] px-3 text-sm font-bold text-[var(--accent-b-fg)]"
           >
             {t("homeSpend")}
           </Link>
@@ -584,11 +592,19 @@ export default function HomePage() {
 
       {!isHouse ? (
         <section
-          className="mt-4 rounded-[1.75rem] p-5 shadow-lg"
+          className="relative mt-4 overflow-hidden rounded-hero p-5 shadow-lg"
           style={{ color: "#fff", background: "var(--wallet-b)" }}
         >
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-medium opacity-90">{t("yourMoneyNow")}</p>
+          <span
+            className="pointer-events-none absolute -end-12 -top-14 h-40 w-40 rounded-full bg-white/10"
+            aria-hidden
+          />
+          <span
+            className="pointer-events-none absolute -bottom-16 -start-10 h-36 w-36 rounded-full bg-white/[0.06]"
+            aria-hidden
+          />
+          <div className="relative flex items-start justify-between gap-3">
+            <p className="text-body-sm font-semibold opacity-90">{t("yourMoneyNow")}</p>
             <button
               type="button"
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition hover:opacity-95 active:scale-[0.98]"
@@ -632,7 +648,7 @@ export default function HomePage() {
               )}
             </button>
           </div>
-          <p className="mt-1 text-[clamp(1.6rem,7.5vw,2.35rem)] font-bold leading-tight tracking-tight">
+          <p className="hero-amount relative mt-1 leading-tight">
             {accounts.length ? (
               <PrivateMoney
                 amount={cashTotal}
@@ -644,13 +660,13 @@ export default function HomePage() {
               "…"
             )}
           </p>
-          <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+          <div className="relative mt-4 grid grid-cols-2 gap-2.5">
             <div
-              className="rounded-2xl px-3 py-2.5"
+              className="rounded-control px-3 py-2.5 backdrop-blur-sm"
               style={{ background: "rgba(255,255,255,0.18)" }}
             >
-              <p className="text-xs opacity-90">{t("currentWallet")}</p>
-              <p className="mt-0.5 text-lg font-semibold leading-tight">
+              <p className="text-caption opacity-90">{t("currentWallet")}</p>
+              <p className="mt-0.5 text-lg font-bold leading-tight tabular-nums">
                 {accounts.length ? (
                   <PrivateMoney
                     amount={currentWallet?.balance ?? 0}
@@ -664,11 +680,11 @@ export default function HomePage() {
               </p>
             </div>
             <div
-              className="rounded-2xl px-3 py-2.5"
+              className="rounded-control px-3 py-2.5 backdrop-blur-sm"
               style={{ background: "rgba(255,255,255,0.18)" }}
             >
-              <p className="text-xs opacity-90">{t("savingsWallet")}</p>
-              <p className="mt-0.5 text-lg font-semibold leading-tight">
+              <p className="text-caption opacity-90">{t("savingsWallet")}</p>
+              <p className="mt-0.5 text-lg font-bold leading-tight tabular-nums">
                 {accounts.length ? (
                   <PrivateMoney
                     amount={savingsWallet?.balance ?? 0}
@@ -686,13 +702,13 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setMonthCashflowOpen(true)}
-                  className="rounded-2xl px-3 py-2.5 text-start transition hover:opacity-95 active:scale-[0.98]"
+                  className="rounded-control px-3 py-2.5 text-start backdrop-blur-sm transition hover:opacity-95 active:scale-[0.98]"
                   style={{ background: "rgba(255,255,255,0.18)" }}
                   aria-haspopup="dialog"
                   aria-expanded={monthCashflowOpen}
                 >
-                  <p className="text-xs opacity-90">{t("spentThisMonth")}</p>
-                  <p className="mt-0.5 text-lg font-semibold leading-tight">
+                  <p className="text-caption opacity-90">{t("spentThisMonth")}</p>
+                  <p className="mt-0.5 text-lg font-bold leading-tight tabular-nums">
                     {summary ? (
                       <PrivateMoney
                         amount={summary.monthExpense}
@@ -708,13 +724,13 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setMonthCashflowOpen(true)}
-                  className="rounded-2xl px-3 py-2.5 text-start transition hover:opacity-95 active:scale-[0.98]"
+                  className="rounded-control px-3 py-2.5 text-start backdrop-blur-sm transition hover:opacity-95 active:scale-[0.98]"
                   style={{ background: "rgba(255,255,255,0.18)" }}
                   aria-haspopup="dialog"
                   aria-expanded={monthCashflowOpen}
                 >
-                  <p className="text-xs opacity-90">{t("monthIn")}</p>
-                  <p className="mt-0.5 text-lg font-semibold leading-tight">
+                  <p className="text-caption opacity-90">{t("monthIn")}</p>
+                  <p className="mt-0.5 text-lg font-bold leading-tight tabular-nums">
                     {summary ? (
                       <PrivateMoney
                         amount={summary.monthIncome}
@@ -732,18 +748,18 @@ export default function HomePage() {
           </div>
           <Link
             href="/net"
-            className="mt-3 flex min-h-11 items-center justify-between gap-3 rounded-2xl px-3 py-2.5 transition hover:opacity-95 active:scale-[0.99]"
+            className="relative mt-2.5 flex min-h-11 items-center justify-between gap-3 rounded-control px-3 py-2.5 backdrop-blur-sm transition hover:opacity-95 active:scale-[0.99]"
             style={{ background: "rgba(255,255,255,0.14)" }}
           >
             <span className="min-w-0 text-start">
               <span className="block text-sm font-semibold leading-snug">
                 {t("homeNetWorth")}
               </span>
-              <span className="mt-0.5 block text-xs font-medium leading-snug opacity-80">
+              <span className="mt-0.5 block text-caption font-medium opacity-80">
                 {t("homeNetSeeFull")}
               </span>
             </span>
-            <span className="shrink-0 text-base opacity-80" aria-hidden>
+            <span className="shrink-0 text-base opacity-80 rtl:-scale-x-100" aria-hidden>
               →
             </span>
           </Link>
@@ -889,41 +905,44 @@ export default function HomePage() {
         <div className="mt-4 space-y-2.5">
           <Link
             href="/add?type=expense"
-            className="flex min-h-14 items-center justify-between gap-3 rounded-[1.15rem] px-4 py-3.5 shadow-md transition hover:opacity-95 active:scale-[0.99]"
+            className="flex min-h-14 items-center justify-between gap-3 rounded-card px-4 py-3.5 shadow-md transition hover:opacity-95 active:scale-[0.99]"
             style={{ background: "var(--accent-b)", color: "var(--accent-b-fg)" }}
           >
             <span className="min-w-0 text-start">
-              <span className="block text-base font-semibold leading-snug">
+              <span className="block text-body font-bold leading-snug">
                 {t("homeSpend")}
               </span>
-              <span className="mt-0.5 block text-xs font-medium leading-snug opacity-80">
+              <span className="mt-0.5 block text-caption font-medium opacity-80">
                 {t("homeSpendLogHint")}
               </span>
             </span>
-            <span className="shrink-0 text-lg opacity-80" aria-hidden>
+            <span
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 text-base rtl:-scale-x-100"
+              aria-hidden
+            >
               →
             </span>
           </Link>
           <div className="grid grid-cols-2 gap-2.5">
             <Link
               href="/add?type=income"
-              className="rounded-[1.15rem] bg-[var(--soft-emerald)] px-3.5 py-3.5 transition hover:opacity-95 active:scale-[0.99]"
+              className="rounded-card bg-[var(--soft-emerald)] px-4 py-3.5 ring-1 ring-[color-mix(in_srgb,var(--accent-a-text)_14%,transparent)] transition hover:opacity-95 active:scale-[0.99]"
             >
-              <span className="block text-sm font-semibold text-[var(--accent-a-text)]">
+              <span className="block text-body font-bold text-[var(--accent-a-text)]">
                 {t("homeIncome")}
               </span>
-              <span className="mt-1 block text-[11px] font-medium leading-snug text-[var(--accent-a-text)] opacity-80">
+              <span className="mt-0.5 block text-caption font-medium text-[var(--accent-a-text)] opacity-80">
                 {t("homeIncomeAddHint")}
               </span>
             </Link>
             <Link
               href={personalTransferHref}
-              className="rounded-[1.15rem] bg-[var(--soft-sky)] px-3.5 py-3.5 transition hover:opacity-95 active:scale-[0.99]"
+              className="rounded-card bg-[var(--soft-sky)] px-4 py-3.5 ring-1 ring-[color-mix(in_srgb,var(--accent-b-text)_14%,transparent)] transition hover:opacity-95 active:scale-[0.99]"
             >
-              <span className="block text-sm font-semibold text-[var(--accent-b-text)]">
+              <span className="block text-body font-bold text-[var(--accent-b-text)]">
                 {t("homeMove")}
               </span>
-              <span className="mt-1 block text-[11px] font-medium leading-snug text-[var(--accent-b-text)] opacity-80">
+              <span className="mt-0.5 block text-caption font-medium text-[var(--accent-b-text)] opacity-80">
                 {moveHint}
               </span>
             </Link>
@@ -1866,18 +1885,11 @@ export default function HomePage() {
           </>
         ) : (
           <section className="mt-6">
-            <div className="flex items-center justify-between gap-3 px-0.5">
-              <h2 className="text-[15px] font-semibold text-[var(--foreground)]">
-                {t("latest")}
-              </h2>
-              <Link
-                href="/history"
-                className="text-xs font-medium text-[var(--accent-b-text)]"
-              >
-                {t("latestSeeAll")}
-              </Link>
-            </div>
-            <ul className="mt-2.5 space-y-2">
+            <SectionHeader
+              title={t("latest")}
+              action={{ label: t("latestSeeAll"), href: "/history" }}
+            />
+            <ListGroup className="mt-2.5">
               {txs.map((tx) => {
                 const isIn = tx.type === "INCOME";
                 const isTrack = tx.type === "TRACK";
@@ -1900,60 +1912,49 @@ export default function HomePage() {
                     ? labelFor(tx.account.name, t)
                     : null;
                 const meta = [dateLabel, walletLabel].filter(Boolean).join(" · ");
+                const cat = categoryParts(tx.category, locale, t);
+                const tone = txTone({
+                  type: tx.type,
+                  categoryName: tx.category.name,
+                  fromSavings: !!tx.account && isSavingsWallet(tx.account),
+                });
                 return (
-                  <li
-                    key={tx.id}
-                    className="flex items-center gap-3 rounded-2xl bg-[var(--surface-bg)] px-3.5 py-3 ring-1 ring-[var(--surface-border)]"
-                  >
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                        isIn
-                          ? "bg-[var(--soft-emerald)]"
-                          : isTrack
-                            ? "bg-[var(--panel-soft)]"
-                            : "bg-[var(--soft-red)]"
-                      }`}
-                      aria-hidden
-                    >
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          isIn
-                            ? "bg-emerald-600"
-                            : isTrack
-                              ? "bg-[var(--muted)]"
-                              : "bg-red-600"
-                        }`}
-                      />
-                    </span>
+                  <li key={tx.id} className="flex items-center gap-3 px-3.5 py-3">
+                    <IconTile tone={tone} size={40}>
+                      {cat.emoji ?? (
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            isIn ? "bg-pos" : isTrack ? "bg-muted" : "bg-neg"
+                          }`}
+                        />
+                      )}
+                    </IconTile>
                     <div className="min-w-0 flex-1 text-start" dir="auto">
-                      <p className="truncate text-sm font-semibold text-[var(--foreground)]">
-                        {categoryLabel(tx.category, locale, t)}
+                      <p className="truncate text-body font-semibold text-fg">
+                        {cat.label}
                         {isTrack ? (
-                          <span className="ms-1.5 text-xs font-normal text-[var(--muted)]">
+                          <span className="ms-1.5 text-caption font-normal text-muted">
                             ({t("trackOnlyBadge")})
                           </span>
                         ) : null}
                       </p>
                       {tx.travel?.name ? (
-                        <span className="mt-0.5 inline-flex max-w-full items-center truncate rounded-lg bg-sky-800/10 px-2 py-0.5 text-[11px] font-semibold text-sky-900 ring-1 ring-sky-800/15 dark:text-sky-200">
+                        <Badge tone="sky" className="mt-1">
+                          ✈️{" "}
                           {fill(t("travelsDayOnTrip"), {
                             name: tx.travel.name,
                           })}
-                        </span>
+                        </Badge>
                       ) : null}
                       {meta ? (
-                        <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
+                        <p className="mt-0.5 truncate text-caption text-muted">
                           {meta}
                         </p>
                       ) : null}
                     </div>
                     <span
-                      className={`shrink-0 text-sm font-semibold tabular-nums ${
-                        isIn
-                          ? "text-emerald-800 dark:text-emerald-300"
-                          : isTrack
-                            ? "text-[var(--muted)]"
-                            : "text-red-800 dark:text-red-300"
+                      className={`shrink-0 text-body font-bold tabular-nums ${
+                        isIn ? "text-pos" : isTrack ? "text-muted" : "text-neg"
                       }`}
                     >
                       <PrivateMoney
@@ -1969,7 +1970,7 @@ export default function HomePage() {
                   </li>
                 );
               })}
-            </ul>
+            </ListGroup>
           </section>
         )
       ) : null}
@@ -1983,7 +1984,7 @@ export default function HomePage() {
             <Link
               href="/analytics"
               onClick={() => setMonthCashflowOpen(false)}
-              className="flex min-h-12 w-full items-center justify-center rounded-2xl bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)]"
+              className="flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)]"
             >
               {t("homeMonthOpenCharts")}
             </Link>
@@ -1997,7 +1998,7 @@ export default function HomePage() {
               className={`mt-1.5 text-[clamp(1.5rem,6.5vw,2rem)] font-bold leading-none tabular-nums ${
                 monthNet >= 0
                   ? "text-[var(--accent-a-text)]"
-                  : "text-red-700 dark:text-red-300"
+                  : "text-neg"
               }`}
             >
               <PrivateMoney
@@ -2026,7 +2027,7 @@ export default function HomePage() {
             </div>
             <div className="rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-bg)] px-3 py-3">
               <p className="text-xs text-[var(--muted)]">{t("spentThisMonth")}</p>
-              <p className="mt-1 text-lg font-semibold leading-tight text-red-700 dark:text-red-300">
+              <p className="mt-1 text-lg font-semibold leading-tight text-neg">
                 <PrivateMoney
                   amount={monthExpense}
                   currency={currency}

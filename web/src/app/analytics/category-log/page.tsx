@@ -333,7 +333,7 @@ function CategoryLogInner() {
         </p>
       ) : (
         <>
-          <section className="surface mt-4 rounded-[1.5rem] px-4 py-4">
+          <section className="surface mt-4 rounded-card px-4 py-4">
             <div className="flex flex-wrap items-center gap-1.5">
               {loading && !data ? (
                 <span className="cat-log-skel h-6 w-40 rounded-full" />
@@ -365,13 +365,13 @@ function CategoryLogInner() {
             </div>
 
             {showSubPicker ? (
-              <div className="mt-3 rounded-2xl bg-[var(--panel-soft)] px-3 py-3">
+              <div className="mt-3 rounded-control bg-[var(--panel-soft)] px-3 py-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-[var(--foreground)]">
                       {t("categoryLogPickSub")}
                     </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-[var(--muted)]">
+                    <p className="mt-0.5 text-caption leading-snug text-[var(--muted)]">
                       {filterActive
                         ? fill(t("categoryLogSubsSelected"), {
                             n: String(leafIds.length),
@@ -395,14 +395,14 @@ function CategoryLogInner() {
                     type="button"
                     onClick={() => setLeaves([])}
                     aria-pressed={!filterActive}
-                    className={`flex min-h-[2.75rem] items-center gap-2 rounded-xl px-2.5 py-2 text-start text-xs font-semibold transition ${
+                    className={`flex min-h-[2.75rem] items-center gap-2 rounded-tile px-2.5 py-2 text-start text-xs font-semibold transition ${
                       !filterActive
                         ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)] shadow-sm"
                         : "bg-[var(--surface-bg)] text-[var(--foreground)] ring-1 ring-[var(--input-border)]"
                     }`}
                   >
                     <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption ${
                         !filterActive
                           ? "bg-white/25 text-inherit"
                           : "border border-[var(--input-border)] text-transparent"
@@ -423,7 +423,7 @@ function CategoryLogInner() {
                         type="button"
                         onClick={() => toggleLeaf(opt.id)}
                         aria-pressed={on}
-                        className={`flex min-h-[2.75rem] items-center gap-2 rounded-xl px-2.5 py-2 text-start text-xs font-semibold transition ${
+                        className={`flex min-h-[2.75rem] items-center gap-2 rounded-tile px-2.5 py-2 text-start text-xs font-semibold transition ${
                           on
                             ? "text-white shadow-sm"
                             : "bg-[var(--surface-bg)] text-[var(--foreground)] ring-1 ring-[var(--input-border)]"
@@ -431,7 +431,7 @@ function CategoryLogInner() {
                         style={on ? { background: opt.color } : undefined}
                       >
                         <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption ${
                             on
                               ? "bg-white/25 text-white"
                               : "border border-[var(--input-border)] text-transparent"
@@ -454,9 +454,9 @@ function CategoryLogInner() {
             <p className="mt-4 text-xs font-medium text-[var(--muted)]">
               {t("selectedSpend")}
             </p>
-            <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-rose-700 dark:text-rose-300">
+            <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-neg">
               {loading && !data ? (
-                <span className="cat-log-skel inline-block h-9 w-36 rounded-xl" />
+                <span className="cat-log-skel inline-block h-9 w-36 rounded-tile" />
               ) : hideAggregates ? (
                 "••••"
               ) : (
@@ -484,7 +484,7 @@ function CategoryLogInner() {
             ) : null}
           </section>
 
-          <section className="surface mt-3.5 rounded-[1.5rem] px-3 py-3.5">
+          <section className="surface mt-3.5 rounded-card px-3 py-3.5">
             <div className="seg grid-cols-2">
               {(["month", "custom"] as RangeMode[]).map((mode) => (
                 <button
@@ -565,7 +565,7 @@ function CategoryLogInner() {
             )}
           </section>
 
-          {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
+          {error ? <p className="mt-3 text-sm text-neg">{error}</p> : null}
 
           <div className="mt-5 flex items-baseline justify-between gap-3">
             <h2 className="text-base font-bold text-[var(--foreground)]">
@@ -583,15 +583,15 @@ function CategoryLogInner() {
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="surface overflow-hidden rounded-[1.35rem]"
+                  className="surface overflow-hidden rounded-card"
                 >
                   <div className="flex justify-between px-4 py-3">
                     <span className="cat-log-skel h-4 w-28 rounded-lg" />
                     <span className="cat-log-skel h-4 w-16 rounded-lg" />
                   </div>
-                  <div className="space-y-2.5 border-t border-[var(--surface-border)] px-4 py-3">
-                    <span className="cat-log-skel block h-10 w-full rounded-xl" />
-                    <span className="cat-log-skel block h-10 w-[85%] rounded-xl" />
+                  <div className="space-y-2.5 border-t border-line px-4 py-3">
+                    <span className="cat-log-skel block h-10 w-full rounded-tile" />
+                    <span className="cat-log-skel block h-10 w-[85%] rounded-tile" />
                   </div>
                 </div>
               ))}
@@ -610,7 +610,7 @@ function CategoryLogInner() {
               {data.days.map((day) => (
                 <section
                   key={day.date}
-                  className="cat-log-day surface overflow-hidden rounded-[1.35rem]"
+                  className="cat-log-day surface overflow-hidden rounded-card"
                 >
                   <button
                     type="button"
@@ -620,7 +620,7 @@ function CategoryLogInner() {
                     <h2 className="text-sm font-bold text-[var(--foreground)]">
                       {formatItemDate(day.date, locale)}
                     </h2>
-                    <p className="text-sm font-bold tabular-nums text-rose-700 dark:text-rose-300">
+                    <p className="text-sm font-bold tabular-nums text-neg">
                       {hideAggregates ? (
                         "••••"
                       ) : (
@@ -633,7 +633,7 @@ function CategoryLogInner() {
                       )}
                     </p>
                   </button>
-                  <ul className="border-t border-[var(--surface-border)]">
+                  <ul className="border-t border-line">
                     {day.items.map((item) => {
                       const note = item.note?.trim();
                       const wallet = walletLabel(item);
@@ -678,7 +678,7 @@ function CategoryLogInner() {
                                     </p>
                                   ) : null}
                                 </div>
-                                <p className="shrink-0 text-base font-bold tabular-nums text-rose-700 dark:text-rose-300">
+                                <p className="shrink-0 text-base font-bold tabular-nums text-neg">
                                   {hideAggregates ? (
                                     "••••"
                                   ) : (

@@ -179,7 +179,7 @@ export default function CharityPage() {
   if (active?.kind === "PERSONAL") {
     return (
       <PageShell>
-        <p className="text-stone-600">{t("charityHint")}</p>
+        <p className="text-muted">{t("charityHint")}</p>
         <BottomNav />
       </PageShell>
     );
@@ -188,12 +188,12 @@ export default function CharityPage() {
   return (
     <PageShell>
       <h1 className="page-title">🕌 {t("charityTitle")}</h1>
-      <p className="mt-2 text-stone-600">{t("charityHint")}</p>
+      <p className="mt-2 text-muted">{t("charityHint")}</p>
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <button
           type="button"
-          className="rounded-2xl bg-white px-4 py-3 text-xl font-bold shadow-sm"
+          className="rounded-control bg-white px-4 py-3 text-xl font-bold shadow-sm"
           onClick={() => setMonth((m) => shiftMonthKey(m, -1))}
         >
           ‹
@@ -208,7 +208,7 @@ export default function CharityPage() {
         </div>
         <button
           type="button"
-          className="rounded-2xl bg-white px-4 py-3 text-xl font-bold shadow-sm"
+          className="rounded-control bg-white px-4 py-3 text-xl font-bold shadow-sm"
           onClick={() => setMonth((m) => shiftMonthKey(m, 1))}
         >
           ›
@@ -216,9 +216,9 @@ export default function CharityPage() {
       </div>
       <Hint>{t("charityMonthHint")}</Hint>
 
-      {error ? <p className="mt-3 text-red-700">{error}</p> : null}
+      {error ? <p className="mt-3 text-neg">{error}</p> : null}
 
-      <p className="mt-4 rounded-2xl bg-teal-800 px-4 py-3 text-lg font-semibold text-white">
+      <p className="mt-4 rounded-control bg-[var(--accent-b)] px-4 py-3 text-lg font-semibold text-[var(--accent-b-fg)]">
         {t("charityFamilyTotal")}:{" "}
         {data ? money(data.familyTotal, currency, locale) : "…"}
       </p>
@@ -226,16 +226,16 @@ export default function CharityPage() {
 
       <form
         onSubmit={contribute}
-        className="mt-5 space-y-3 rounded-3xl bg-white p-4 shadow-sm"
+        className="mt-5 space-y-3 rounded-card bg-white p-4 shadow-sm"
       >
         <h2 className="text-xl font-semibold">
           🤲 {isAdmin ? t("charityFromHouse") : t("charityIPaid")}
         </h2>
         <Hint>{isAdmin ? t("charityFromHouseHint") : t("charityPayHint")}</Hint>
         <label className="block">
-          <span className="text-stone-500">{t("forWhat")}</span>
+          <span className="text-muted">{t("forWhat")}</span>
           <select
-            className="mt-1 w-full rounded-2xl border border-stone-200 px-3 py-3 text-lg"
+            className="mt-1 w-full rounded-control border border-line px-3 py-3 text-lg"
             value={typeId}
             onChange={(e) => setTypeId(e.target.value)}
             required
@@ -257,10 +257,10 @@ export default function CharityPage() {
                   key={a.id}
                   type="button"
                   onClick={() => setAccountId(a.id)}
-                  className={`rounded-2xl px-3 py-3 text-lg font-bold ${
+                  className={`rounded-control px-3 py-3 text-lg font-bold ${
                     accountId === a.id
-                      ? "bg-teal-800 text-white shadow"
-                      : "bg-stone-100 text-stone-700"
+                      ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)] shadow"
+                      : "bg-panel text-fg"
                   }`}
                 >
                   {isSavingsWallet(a)
@@ -273,19 +273,19 @@ export default function CharityPage() {
           </div>
         ) : null}
         <label className="block">
-          <span className="text-stone-500">{t("amount")}</span>
+          <span className="text-muted">{t("amount")}</span>
           <input
             inputMode="decimal"
             dir="ltr"
             required
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="amount-input mt-1 w-full rounded-2xl border border-stone-200 px-3 py-3 text-lg"
+            className="amount-input mt-1 w-full rounded-control border border-line px-3 py-3 text-lg"
           />
           <Hint>{t("amountHint")}</Hint>
         </label>
         <div>
-          <span className="text-stone-500">{t("day")}</span>
+          <span className="text-muted">{t("day")}</span>
           <DateField
             className="mt-1"
             value={occurredOn}
@@ -294,18 +294,18 @@ export default function CharityPage() {
           <Hint>{t("dayHint")}</Hint>
         </div>
         <label className="block">
-          <span className="text-stone-500">{t("noteOptional")}</span>
+          <span className="text-muted">{t("noteOptional")}</span>
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="mt-1 w-full rounded-2xl border border-stone-200 px-3 py-3 text-lg"
+            className="mt-1 w-full rounded-control border border-line px-3 py-3 text-lg"
           />
           <Hint>{t("noteHint")}</Hint>
         </label>
         <button
           type="submit"
           disabled={busy}
-          className="flex min-h-14 w-full items-center justify-center rounded-2xl bg-teal-800 text-lg font-semibold text-white"
+          className="flex min-h-14 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-lg font-semibold text-[var(--accent-b-fg)]"
         >
           {busy ? t("saving") : t("save")}
         </button>
@@ -316,7 +316,7 @@ export default function CharityPage() {
           const goal = row.monthlyGoal;
           const max = Math.max(goal, row.total, 1);
           return (
-            <li key={row.id} className="rounded-3xl bg-white p-4 shadow-sm">
+            <li key={row.id} className="rounded-card bg-white p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="text-xl font-semibold">
                   {labelFor(row.name, t)}
@@ -324,8 +324,8 @@ export default function CharityPage() {
                 <span
                   className={`rounded-full px-3 py-1 text-sm font-bold ${
                     row.paid
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-amber-100 text-amber-800"
+                      ? "bg-pos-soft text-pos"
+                      : "bg-warn-soft text-warn"
                   }`}
                 >
                   {row.paid ? t("charityPaid") : t("charityNotPaid")}
@@ -334,13 +334,13 @@ export default function CharityPage() {
               <p className="mt-2 text-2xl font-bold">
                 {money(row.total, currency, locale)}
                 {goal > 0 ? (
-                  <span className="text-base font-normal text-stone-500">
+                  <span className="text-base font-normal text-muted">
                     {" "}
                     / {money(goal, currency, locale)}
                   </span>
                 ) : null}
               </p>
-              <div className="mt-2 h-3 overflow-hidden rounded-full bg-stone-200">
+              <div className="mt-2 h-3 overflow-hidden rounded-full bg-panel">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -353,7 +353,7 @@ export default function CharityPage() {
                 <>
                 <label className="mt-3 flex items-end gap-2">
                   <span className="flex-1">
-                    <span className="text-sm text-stone-500">
+                    <span className="text-sm text-muted">
                       {t("charityGoal")}
                     </span>
                     <input
@@ -364,13 +364,13 @@ export default function CharityPage() {
                       onChange={(e) =>
                         setGoals((g) => ({ ...g, [row.id]: e.target.value }))
                       }
-                      className="mt-1 w-full rounded-2xl border border-stone-200 px-3 py-2"
+                      className="mt-1 w-full rounded-control border border-line px-3 py-2"
                     />
                   </span>
                   <button
                     type="button"
                     onClick={() => saveGoal(row.id)}
-                    className="rounded-2xl bg-stone-900 px-4 py-2 font-semibold text-white"
+                    className="rounded-control bg-[var(--accent-b)] px-4 py-2 font-semibold text-[var(--accent-b-fg)]"
                   >
                     {t("save")}
                   </button>
@@ -378,14 +378,14 @@ export default function CharityPage() {
                 <Hint>{t("charityGoalHint")}</Hint>
                 </>
               ) : (
-                <p className="mt-2 text-sm text-stone-500">
+                <p className="mt-2 text-sm text-muted">
                   {goal > 0 ? t("charityGoal") : t("charityNoGoal")}
                 </p>
               )}
 
               <h3 className="mt-4 font-semibold">{t("charityWhoPaid")}</h3>
               {row.byMember.length === 0 ? (
-                <p className="text-stone-500">{t("charityNotPaid")}</p>
+                <p className="text-muted">{t("charityNotPaid")}</p>
               ) : (
                 <ul className="mt-2 space-y-1">
                   {row.byMember.map((m) => (
@@ -400,7 +400,7 @@ export default function CharityPage() {
                       </span>
                     </li>
                   ))}
-                  <li className="flex justify-between border-t border-stone-200 pt-1 font-bold">
+                  <li className="flex justify-between border-t border-line pt-1 font-bold">
                     <span>{t("charityFamilyTotal")}</span>
                     <span>{money(row.total, currency, locale)}</span>
                   </li>
@@ -412,7 +412,7 @@ export default function CharityPage() {
       </ul>
 
       {isAdmin ? (
-        <div className="mt-6 space-y-3 rounded-3xl bg-white p-4 shadow-sm">
+        <div className="mt-6 space-y-3 rounded-card bg-white p-4 shadow-sm">
           <h2 className="text-xl font-semibold">{t("charityAddWhenNeeded")}</h2>
           <Hint>{t("charityAddTypeHint")}</Hint>
           <div className="grid grid-cols-3 gap-2">
@@ -424,7 +424,7 @@ export default function CharityPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => addKnownType(name)}
-                  className="min-h-14 rounded-2xl bg-stone-900 px-2 text-lg font-semibold text-white disabled:opacity-60"
+                  className="min-h-14 rounded-control bg-[var(--accent-b)] px-2 text-lg font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
                 >
                   {labelFor(name, t)}
                 </button>
@@ -432,18 +432,18 @@ export default function CharityPage() {
           </div>
           <form onSubmit={addType} className="space-y-3">
             <label className="block">
-              <span className="text-stone-500">{t("charityTypeName")}</span>
+              <span className="text-muted">{t("charityTypeName")}</span>
               <input
                 value={newType}
                 onChange={(e) => setNewType(e.target.value)}
-                className="mt-1 w-full rounded-2xl border border-stone-200 px-3 py-3 text-lg"
+                className="mt-1 w-full rounded-control border border-line px-3 py-3 text-lg"
                 placeholder={t("charityAddType")}
               />
             </label>
             <button
               type="submit"
               disabled={busy || !newType.trim()}
-              className="flex min-h-12 w-full items-center justify-center rounded-2xl bg-stone-900 font-semibold text-white disabled:opacity-60"
+              className="flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
             >
               {t("save")}
             </button>

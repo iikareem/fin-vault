@@ -21,7 +21,7 @@ export function LimitBar({
   const height = size === "sm" ? "h-2" : "h-2.5";
 
   const fill = over
-    ? "bg-amber-600"
+    ? "bg-warn"
     : met
       ? "bg-[var(--accent-a)]"
       : tone === "personal"

@@ -117,7 +117,7 @@ function CatMark({
   const box =
     size === "sm"
       ? "h-7 w-7 rounded-lg text-sm"
-      : "h-10 w-10 rounded-2xl text-lg";
+      : "h-10 w-10 rounded-control text-lg";
   if (emoji) {
     return (
       <span
@@ -361,7 +361,7 @@ export default function MyCategoriesPage() {
       <form
         ref={editorRef}
         onSubmit={onSave}
-        className="cat-editor mt-2 space-y-3 rounded-[1.35rem] border border-[var(--surface-border)] bg-[var(--panel-soft)] p-3.5"
+        className="cat-editor mt-2 space-y-3 rounded-card border border-[var(--surface-border)] bg-[var(--panel-soft)] p-3.5"
       >
         <h2 className="text-base font-bold">
           {editor.type === "create"
@@ -371,7 +371,7 @@ export default function MyCategoriesPage() {
             : t("catsEdit")}
         </h2>
         {editor.type === "edit" && editor.cat.protected ? (
-          <p className="rounded-xl bg-[var(--surface-bg)] px-3 py-2 text-sm text-[var(--muted)]">
+          <p className="rounded-tile bg-[var(--surface-bg)] px-3 py-2 text-sm text-[var(--muted)]">
             {t("catsProtectedHint")}
           </p>
         ) : null}
@@ -384,7 +384,7 @@ export default function MyCategoriesPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={editor.type === "edit" && !editor.cat.canRename}
-            className="field w-full rounded-2xl px-4 py-3 text-base disabled:opacity-60"
+            className="field w-full rounded-control px-4 py-3 text-base disabled:opacity-60"
             dir="auto"
           />
           <Hint>{t("catsNameHint")}</Hint>
@@ -397,7 +397,7 @@ export default function MyCategoriesPage() {
           <input
             value={nameAr}
             onChange={(e) => setNameAr(e.target.value)}
-            className="field w-full rounded-2xl px-4 py-3 text-base"
+            className="field w-full rounded-control px-4 py-3 text-base"
             dir="rtl"
           />
           <Hint>{t("catsNameArHint")}</Hint>
@@ -409,7 +409,7 @@ export default function MyCategoriesPage() {
             <button
               type="button"
               onClick={() => setEmoji("")}
-              className={`flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-xs font-semibold ring-2 transition ${
+              className={`flex h-9 min-w-9 items-center justify-center rounded-tile px-2 text-xs font-semibold ring-2 transition ${
                 !emoji
                   ? "bg-[var(--surface-bg)] ring-[var(--foreground)]"
                   : "bg-[var(--surface-bg)] ring-transparent text-[var(--muted)]"
@@ -422,7 +422,7 @@ export default function MyCategoriesPage() {
                 key={e}
                 type="button"
                 onClick={() => setEmoji(e)}
-                className={`flex h-9 w-9 items-center justify-center rounded-xl text-lg ring-2 transition ${
+                className={`flex h-9 w-9 items-center justify-center rounded-tile text-lg ring-2 transition ${
                   emoji === e
                     ? "bg-[var(--surface-bg)] ring-[var(--foreground)] scale-110"
                     : "bg-[var(--surface-bg)] ring-transparent"
@@ -463,7 +463,7 @@ export default function MyCategoriesPage() {
           <select
             value={parentId}
             onChange={(e) => setParentId(e.target.value)}
-            className="field w-full rounded-2xl px-4 py-3 text-base"
+            className="field w-full rounded-control px-4 py-3 text-base"
           >
             <option value="">{t("catsParentNone")}</option>
             {parentOptions.map((p) => (
@@ -475,20 +475,20 @@ export default function MyCategoriesPage() {
           <Hint>{t("catsParentHint")}</Hint>
         </label>
 
-        {error ? <p className="text-sm text-red-700">{error}</p> : null}
+        {error ? <p className="text-sm text-neg">{error}</p> : null}
 
         <div className="flex flex-wrap gap-2 pt-0.5">
           <button
             type="submit"
             disabled={busy}
-            className="rounded-2xl bg-[var(--cta-bg)] px-4 py-2.5 text-sm font-bold text-[var(--cta-fg)] disabled:opacity-60"
+            className="rounded-control bg-[var(--accent-b)] px-4 py-2.5 text-sm font-bold text-[var(--accent-b-fg)] disabled:opacity-60"
           >
             {busy ? t("catsSaving") : t("catsSave")}
           </button>
           <button
             type="button"
             onClick={closeEditor}
-            className="rounded-2xl bg-[var(--surface-bg)] px-4 py-2.5 text-sm font-semibold"
+            className="rounded-control bg-[var(--surface-bg)] px-4 py-2.5 text-sm font-semibold"
           >
             {t("catsCancel")}
           </button>
@@ -497,12 +497,12 @@ export default function MyCategoriesPage() {
               type="button"
               disabled={busy}
               onClick={() => onDelete(editor.cat)}
-              className="ms-auto rounded-2xl px-3 py-2.5 text-sm font-semibold text-red-700 disabled:opacity-50"
+              className="ms-auto rounded-control px-3 py-2.5 text-sm font-semibold text-neg disabled:opacity-50"
             >
               {busy ? t("catsDeleting") : t("catsDelete")}
             </button>
           ) : editor.type === "edit" && editor.cat.protected ? (
-            <p className="ms-auto max-w-[12rem] text-end text-[11px] leading-snug text-[var(--muted)]">
+            <p className="ms-auto max-w-[12rem] text-end text-caption leading-snug text-[var(--muted)]">
               {t("catsCannotDeleteBuiltIn")}
             </p>
           ) : null}
@@ -536,7 +536,7 @@ export default function MyCategoriesPage() {
         </p>
       </header>
       {error && editor.type === "closed" ? (
-        <p className="mt-3 text-red-700">{error}</p>
+        <p className="mt-3 text-neg">{error}</p>
       ) : null}
 
       <div className="seg mt-4 grid-cols-2">
@@ -561,13 +561,13 @@ export default function MyCategoriesPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t("catsSearch")}
-          className="field min-w-0 flex-1 !rounded-[1.15rem] px-4 py-3"
+          className="field min-w-0 flex-1 !rounded-control px-4 py-3"
           dir="auto"
         />
         <button
           type="button"
           onClick={() => openCreate(null)}
-          className="shrink-0 rounded-[1.15rem] bg-[var(--cta-bg)] px-4 py-3 text-sm font-bold text-[var(--cta-fg)]"
+          className="shrink-0 rounded-control bg-[var(--accent-b)] px-4 py-3 text-sm font-bold text-[var(--accent-b-fg)]"
         >
           + {t("catsAddGroup")}
         </button>
@@ -577,7 +577,7 @@ export default function MyCategoriesPage() {
 
       <div className="mt-5 space-y-2">
         {parents.length === 0 && !creatingTopLevel ? (
-          <p className="surface rounded-3xl px-4 py-6 text-center text-[var(--muted)]">
+          <p className="surface rounded-card px-4 py-6 text-center text-[var(--muted)]">
             {t("catsEmpty")}
           </p>
         ) : (
@@ -593,7 +593,7 @@ export default function MyCategoriesPage() {
             return (
               <section
                 key={p.id}
-                className={`surface overflow-hidden rounded-[1.35rem] transition ${
+                className={`surface overflow-hidden rounded-card transition ${
                   parentEditing
                     ? "ring-2 ring-[var(--accent-b)]"
                     : ""
@@ -603,7 +603,7 @@ export default function MyCategoriesPage() {
                   <button
                     type="button"
                     onClick={() => toggleExpand(p.id)}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-2.5 text-start transition hover:bg-[var(--panel-soft)]"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-control px-3 py-2.5 text-start transition hover:bg-[var(--panel-soft)]"
                   >
                     <CatMark emoji={p.emoji} color={p.color} />
                     <span className="min-w-0 flex-1">
@@ -612,11 +612,11 @@ export default function MyCategoriesPage() {
                           {categoryLabel(p, locale, t)}
                         </span>
                         {p.isCustom ? (
-                          <span className="rounded-full bg-[var(--accent-b-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-b-text)]">
+                          <span className="rounded-full bg-[var(--accent-b-soft)] px-2 py-0.5 text-caption font-semibold text-[var(--accent-b-text)]">
                             {t("catsCustomBadge")}
                           </span>
                         ) : p.isUserManaged ? (
-                          <span className="rounded-full bg-[var(--panel-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                          <span className="rounded-full bg-[var(--panel-soft)] px-2 py-0.5 text-caption font-semibold text-[var(--muted)]">
                             {t("catsEditedBadge")}
                           </span>
                         ) : null}
@@ -644,9 +644,9 @@ export default function MyCategoriesPage() {
                       onClick={() =>
                         parentEditing ? closeEditor() : openEdit(p)
                       }
-                      className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
+                      className={`rounded-tile px-2.5 py-1.5 text-xs font-semibold ${
                         parentEditing
-                          ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                          ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                           : "bg-[var(--panel-soft)]"
                       }`}
                     >
@@ -663,7 +663,7 @@ export default function MyCategoriesPage() {
                         setExpanded((prev) => new Set(prev).add(p.id));
                         openCreate(p.id);
                       }}
-                      className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
+                      className={`rounded-tile px-2.5 py-1.5 text-xs font-semibold ${
                         creatingUnder === p.id
                           ? "bg-[var(--accent-a)] text-[var(--accent-a-fg)]"
                           : "bg-[var(--panel-soft)]"
@@ -676,7 +676,7 @@ export default function MyCategoriesPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => onDelete(p)}
-                        className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-50"
+                        className="rounded-tile px-2.5 py-1.5 text-xs font-semibold text-neg disabled:opacity-50"
                       >
                         {t("catsDelete")}
                       </button>
@@ -689,13 +689,13 @@ export default function MyCategoriesPage() {
                 ) : null}
 
                 {open && kids.length > 0 ? (
-                  <ul className="space-y-1 border-t border-[var(--surface-border)] px-2 pb-2 pt-1">
+                  <ul className="space-y-1 border-t border-line px-2 pb-2 pt-1">
                     {kids.map((k) => {
                       const kidEditing = editingId === k.id;
                       return (
                         <li key={k.id}>
                           <div
-                            className={`flex items-center gap-2 rounded-2xl px-2 py-2 ${
+                            className={`flex items-center gap-2 rounded-control px-2 py-2 ${
                               kidEditing
                                 ? "bg-[var(--panel-soft)] ring-1 ring-[var(--accent-a)]"
                                 : "hover:bg-[var(--panel-soft)]"
@@ -712,11 +712,11 @@ export default function MyCategoriesPage() {
                               {categoryLabel(k, locale, t)}
                             </span>
                             {k.isCustom ? (
-                              <span className="rounded-full bg-[var(--accent-b-soft)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--accent-b-text)]">
+                              <span className="rounded-full bg-[var(--accent-b-soft)] px-1.5 py-0.5 text-caption font-semibold text-[var(--accent-b-text)]">
                                 {t("catsCustomBadge")}
                               </span>
                             ) : k.isUserManaged ? (
-                              <span className="text-[9px] font-semibold text-[var(--muted)]">
+                              <span className="text-caption font-semibold text-[var(--muted)]">
                                 {t("catsEditedBadge")}
                               </span>
                             ) : null}
@@ -738,7 +738,7 @@ export default function MyCategoriesPage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => onDelete(k)}
-                                className="rounded-lg px-2 py-1 text-xs font-semibold text-red-700 disabled:opacity-50"
+                                className="rounded-lg px-2 py-1 text-xs font-semibold text-neg disabled:opacity-50"
                               >
                                 {t("catsDelete")}
                               </button>

@@ -73,8 +73,8 @@ function levelTone(level: ActivityLevel) {
     case "hot":
       return {
         dot: "bg-emerald-500",
-        ring: "ring-emerald-500/35",
-        chip: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200",
+        ring: "ring-[color-mix(in_srgb,var(--pos)_35%,transparent)]",
+        chip: "bg-pos-soft text-pos",
         bar: "bg-emerald-500",
       };
     case "warm":
@@ -87,21 +87,21 @@ function levelTone(level: ActivityLevel) {
     case "cool":
       return {
         dot: "bg-amber-500",
-        ring: "ring-amber-500/30",
-        chip: "bg-amber-500/15 text-amber-900 dark:text-amber-100",
+        ring: "ring-[color-mix(in_srgb,var(--warn)_35%,transparent)]",
+        chip: "bg-warn-soft text-warn",
         bar: "bg-amber-500",
       };
     case "cold":
       return {
         dot: "bg-stone-400",
-        ring: "ring-stone-400/25",
+        ring: "ring-[var(--input-border)]",
         chip: "bg-[var(--panel-soft)] text-[var(--muted)]",
         bar: "bg-stone-400",
       };
     default:
       return {
         dot: "bg-stone-300",
-        ring: "ring-stone-300/20",
+        ring: "ring-[var(--input-border)]",
         chip: "bg-[var(--panel-soft)] text-[var(--muted)]",
         bar: "bg-stone-300",
       };
@@ -168,15 +168,15 @@ function SummaryTile({
   hint?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-[1.15rem] bg-[var(--panel-soft)] px-3 py-3">
+    <div className="min-w-0 rounded-control bg-[var(--panel-soft)] px-3 py-3">
       <p className={`text-2xl font-bold tabular-nums tracking-tight ${accent}`}>
         {value}
       </p>
-      <p className="mt-0.5 text-[11px] font-semibold leading-snug text-[var(--foreground)]">
+      <p className="mt-0.5 text-caption font-semibold leading-snug text-[var(--foreground)]">
         {label}
       </p>
       {hint ? (
-        <p className="mt-0.5 text-[10px] leading-snug text-[var(--muted)]">
+        <p className="mt-0.5 text-caption leading-snug text-[var(--muted)]">
           {hint}
         </p>
       ) : null}
@@ -245,7 +245,7 @@ export default function ActivitySettingsPage() {
   if (!isAppAdmin) {
     return (
       <SettingsPage title={t("activityTitle")}>
-        <p className="rounded-2xl bg-[var(--soft-red)] px-4 py-3 text-sm text-red-800">
+        <p className="rounded-control bg-[var(--soft-red)] px-4 py-3 text-sm text-neg">
           {t("activityForbidden")}
         </p>
       </SettingsPage>
@@ -255,7 +255,7 @@ export default function ActivitySettingsPage() {
   return (
     <SettingsPage title={t("activityTitle")} hint={t("activityHint")}>
       {error ? (
-        <p className="rounded-2xl bg-[var(--soft-red)] px-4 py-3 text-sm text-red-800">
+        <p className="rounded-control bg-[var(--soft-red)] px-4 py-3 text-sm text-neg">
           {error}
         </p>
       ) : null}
@@ -301,13 +301,13 @@ export default function ActivitySettingsPage() {
             <SummaryTile
               label={t("activityActiveInPeriod")}
               value={summary.activeInPeriod}
-              accent="text-emerald-700 dark:text-emerald-300"
+              accent="text-pos"
               hint={periodActiveHint}
             />
             <SummaryTile
               label={t("activityQuietInPeriod")}
               value={summary.quietInPeriod}
-              accent="text-amber-800 dark:text-amber-200"
+              accent="text-warn"
             />
             <SummaryTile
               label={t("activityEntriesTotal")}
@@ -328,7 +328,7 @@ export default function ActivitySettingsPage() {
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="surface h-[7.5rem] animate-pulse rounded-[1.35rem] bg-[var(--panel-soft)]"
+              className="surface h-[7.5rem] animate-pulse rounded-card bg-[var(--panel-soft)]"
             />
           ))}
         </div>
@@ -355,7 +355,7 @@ export default function ActivitySettingsPage() {
           return (
             <li
               key={member.id}
-              className={`surface overflow-hidden rounded-[1.35rem] px-4 py-3.5 ${
+              className={`surface overflow-hidden rounded-card px-4 py-3.5 ${
                 reduceMotion ? "" : "activity-card-in"
               } ${member.activeInPeriod ? "" : "opacity-90"}`}
               style={
@@ -389,7 +389,7 @@ export default function ActivitySettingsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-[15px] font-semibold text-[var(--foreground)]">
+                      <p className="truncate text-body font-bold text-[var(--foreground)]">
                         {label}
                       </p>
                       <p className="mt-0.5 text-xs text-[var(--muted)]">
@@ -406,7 +406,7 @@ export default function ActivitySettingsPage() {
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tone.chip}`}
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold ${tone.chip}`}
                     >
                       {member.activeInPeriod
                         ? t("activityInPeriodBadge")
@@ -420,7 +420,7 @@ export default function ActivitySettingsPage() {
                       barClass={tone.bar}
                       reduceMotion={reduceMotion}
                     />
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[var(--muted)]">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-caption text-[var(--muted)]">
                       <span>
                         {fill(t("activityEntriesCount"), {
                           n: String(member.entriesInPeriod),
@@ -445,7 +445,7 @@ export default function ActivitySettingsPage() {
                   </div>
 
                   {(member.lastLoginAt || member.lastSeenAt) && (
-                    <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--muted)]">
+                    <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-caption text-[var(--muted)]">
                       {member.lastSeenAt ? (
                         <span>
                           {t("activityLastSeen")}{" "}

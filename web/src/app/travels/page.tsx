@@ -234,7 +234,7 @@ export default function TravelsPage() {
       </header>
 
       {error ? (
-        <p className="mb-3 text-sm text-red-700">{error}</p>
+        <p className="mb-3 text-sm text-neg">{error}</p>
       ) : null}
 
       {openTrip ? (
@@ -243,14 +243,14 @@ export default function TravelsPage() {
           onClick={(event) =>
             cachedPageNavigate(`/travels/${openTrip.id}`, event)
           }
-          className="group relative mb-4 block overflow-hidden rounded-[1.75rem] bg-[var(--wallet-b)] p-5 text-white shadow-[var(--surface-shadow)] transition active:scale-[0.99]"
+          className="group relative mb-4 block overflow-hidden rounded-card [background:var(--wallet-b)] p-5 text-white shadow-md transition active:scale-[0.99]"
         >
           <div
             className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-sm"
             aria-hidden
           />
           <div className="relative flex items-center justify-between gap-2">
-            <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white ring-1 ring-white/20">
+            <span className="rounded-full bg-white/15 px-2.5 py-1 text-caption font-bold uppercase tracking-wide text-white ring-1 ring-white/20">
               {openTrip.status === "upcoming"
                 ? t("travelsUpcoming")
                 : t("travelsActive")}
@@ -269,7 +269,7 @@ export default function TravelsPage() {
           </div>
           <div className="relative mt-5 grid grid-cols-2 gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-white/60">
+              <p className="text-caption font-semibold uppercase tracking-wide text-white/60">
                 {t("travelsSpent")}
               </p>
               <p className="mt-0.5 text-xl font-bold tabular-nums">
@@ -281,7 +281,7 @@ export default function TravelsPage() {
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-white/60">
+              <p className="text-caption font-semibold uppercase tracking-wide text-white/60">
                 {openTrip.softLimit != null
                   ? t("travelsRemaining")
                   : t("travelsDailyBudget")}
@@ -352,7 +352,7 @@ export default function TravelsPage() {
         <button
           type="button"
           onClick={() => (showCreate ? setShowCreate(false) : openCreate())}
-          className="mb-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-[var(--cta-bg)] text-base font-semibold text-[var(--cta-fg)] shadow-sm"
+          className="mb-4 flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] shadow-sm"
         >
           {showCreate ? t("travelsCancel") : `＋ ${t("travelsAdd")}`}
         </button>
@@ -361,7 +361,7 @@ export default function TravelsPage() {
       {showCreate && canAdd ? (
         <form
           onSubmit={onCreate}
-          className="surface mb-5 space-y-3 rounded-[1.75rem] p-4"
+          className="surface mb-5 space-y-3 rounded-card p-4"
         >
           <h2 className="text-lg font-bold">{t("travelsAdd")}</h2>
           <Hint>{t("travelsCreateHint")}</Hint>
@@ -424,7 +424,7 @@ export default function TravelsPage() {
           </label>
           <button
             disabled={busy}
-            className="w-full rounded-2xl bg-[var(--cta-bg)] px-4 py-3.5 text-base font-semibold text-[var(--cta-fg)] disabled:opacity-60"
+            className="w-full rounded-control bg-[var(--accent-b)] px-4 py-3.5 text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
           >
             {busy ? t("saving") : t("travelsSave")}
           </button>
@@ -447,7 +447,7 @@ export default function TravelsPage() {
                   onClick={(event) =>
                     cachedPageNavigate(`/travels/${trip.id}`, event)
                   }
-                  className="surface flex items-center justify-between gap-3 rounded-[1.5rem] px-4 py-3"
+                  className="surface flex items-center justify-between gap-3 rounded-card px-4 py-3"
                 >
                   <div className="min-w-0">
                     <p className="font-semibold">{trip.name}</p>
@@ -455,7 +455,7 @@ export default function TravelsPage() {
                       {tripRangeLabel(trip, locale)} · {trip.currency}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xs font-bold text-sky-800">
+                  <span className="shrink-0 text-xs font-bold text-[var(--accent-b-text)]">
                     {t("travelsOpenLog")} →
                   </span>
                 </Link>
@@ -483,7 +483,7 @@ export default function TravelsPage() {
                   onClick={(event) =>
                     cachedPageNavigate(`/travels/${trip.id}`, event)
                   }
-                  className="surface flex items-center gap-3 rounded-[1.35rem] px-4 py-3.5 transition hover:opacity-95 active:scale-[0.99]"
+                  className="surface flex items-center gap-3 rounded-card px-4 py-3.5 transition hover:opacity-95 active:scale-[0.99]"
                 >
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600"
@@ -519,7 +519,7 @@ export default function TravelsPage() {
       ) : null}
 
       {data && !openTrip && data.travels.length === 0 && !showCreate ? (
-        <div className="surface rounded-[1.75rem] p-6 text-center">
+        <div className="surface rounded-card p-6 text-center">
           <p className="text-4xl" aria-hidden>
             ✈
           </p>
@@ -530,7 +530,7 @@ export default function TravelsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="mt-4 rounded-2xl bg-sky-800 px-4 py-2.5 text-sm font-semibold text-white"
+            className="mt-4 rounded-control bg-[var(--accent-b)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-b-fg)]"
           >
             {t("travelsAdd")}
           </button>

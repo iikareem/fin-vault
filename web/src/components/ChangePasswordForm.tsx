@@ -40,7 +40,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="surface space-y-3 rounded-2xl p-4">
+    <form onSubmit={submit} className="surface space-y-3 rounded-control p-4">
       <p className="text-lg font-semibold">🔐 {t("changePassword")}</p>
       <label className="block">
         <span className="mb-1.5 block font-medium">{t("currentPassword")}</span>
@@ -65,10 +65,10 @@ export function ChangePasswordForm() {
           required
         />
       </label>
-      {error ? <p className="text-red-700">{error}</p> : null}
+      {error ? <p className="text-neg">{error}</p> : null}
       <button
         disabled={busy}
-        className="w-full rounded-2xl bg-emerald-800 px-4 py-3 text-lg font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+        className="w-full rounded-control bg-[var(--accent-b)] px-4 py-3 text-lg font-semibold text-[var(--accent-b-fg)] shadow-md transition hover:opacity-95 disabled:opacity-60"
       >
         {busy ? t("saving") : t("changePassword")}
       </button>

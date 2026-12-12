@@ -7,6 +7,8 @@ import { fill } from "@/lib/i18n";
 import { useI18n } from "@/components/I18nProvider";
 import { PrivateMoney } from "@/components/PrivateMoney";
 import { householdPath } from "@/lib/space";
+import { IconTile, SectionHeader } from "@/components/ui";
+import type { Tone } from "@/lib/tx-tone";
 
 export type ToolsSubsSnapshot = {
   unpaidCount: number;
@@ -38,6 +40,8 @@ type ToolChip = {
   detail: ReactNode;
   warn?: boolean;
   score: number;
+  icon: string;
+  tone: Tone;
 };
 
 type Props = {
@@ -97,6 +101,8 @@ export function MoneyToolsHomeCard({
             : t("toolsBadgeClear"),
         warn: unpaid > 0,
         score: unpaid > 0 ? 100 : 40,
+        icon: "🗓️",
+        tone: unpaid > 0 ? "amber" : "violet",
       });
     }
 
@@ -114,6 +120,8 @@ export function MoneyToolsHomeCard({
           />
         ),
         score: 55,
+        icon: "🎯",
+        tone: "green",
       });
     } else {
       next.push({
@@ -122,6 +130,8 @@ export function MoneyToolsHomeCard({
         title: t("navGoals"),
         detail: t("monthLimitSet"),
         score: 20,
+        icon: "🎯",
+        tone: "green",
       });
     }
 
@@ -144,6 +154,8 @@ export function MoneyToolsHomeCard({
               )
             : `${up ? "+" : ""}${pct.toFixed(1)}%`,
         score: 50,
+        icon: "🪙",
+        tone: "amber",
       });
     }
 
@@ -158,6 +170,8 @@ export function MoneyToolsHomeCard({
           borrowAmt > owedAmt ? t("outsideYouOwe") : t("outsideOwedToYou"),
         warn: true,
         score: 70,
+        icon: "🤝",
+        tone: "sky",
       });
     }
 
@@ -165,37 +179,31 @@ export function MoneyToolsHomeCard({
   }, [subs, goals, gold, outside, currency, locale, moneyVisible, t]);
 
   return (
-    <section className="mt-5">
-      <div className="flex items-center justify-between gap-3 px-0.5">
-        <h2 className="text-[15px] font-semibold text-[var(--foreground)]">
-          {t("toolsHomeTitle")}
-        </h2>
-        <Link
-          href="/tools"
-          className="text-xs font-medium text-[var(--accent-b-text)]"
-        >
-          {t("latestSeeAll")}
-        </Link>
-      </div>
-      <div className="-mx-1 mt-2.5 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <section className="mt-6">
+      <SectionHeader
+        title={t("toolsHomeTitle")}
+        action={{ label: t("latestSeeAll"), href: "/tools" }}
+      />
+      <div className="-mx-1 mt-2.5 flex gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {chips.map((chip) => (
           <Link
             key={chip.key}
             href={chip.href}
-            className={`min-w-[7.25rem] shrink-0 rounded-2xl border bg-[var(--surface-bg)] px-3 py-3 transition hover:opacity-95 active:scale-[0.98] ${
+            className={`surface min-w-[8.5rem] shrink-0 rounded-card px-3.5 py-3.5 transition hover:opacity-95 active:scale-[0.98] ${
               chip.warn
-                ? "border-amber-300/80 dark:border-amber-500/40"
-                : "border-[var(--surface-border)]"
+                ? "!border-[color-mix(in_srgb,var(--warn)_45%,transparent)]"
+                : ""
             }`}
           >
-            <span className="block text-[13px] font-semibold text-[var(--foreground)]">
+            <IconTile tone={chip.tone} size={34}>
+              {chip.icon}
+            </IconTile>
+            <span className="mt-2.5 block text-body-sm font-bold text-fg">
               {chip.title}
             </span>
             <span
-              className={`mt-1.5 block truncate text-[11px] leading-snug ${
-                chip.warn
-                  ? "font-medium text-amber-800 dark:text-amber-300"
-                  : "text-[var(--muted)]"
+              className={`mt-0.5 block truncate text-caption ${
+                chip.warn ? "font-semibold text-warn" : "text-muted"
               }`}
             >
               {chip.detail}
@@ -205,12 +213,15 @@ export function MoneyToolsHomeCard({
         {chips.length === 0 ? (
           <Link
             href="/tools"
-            className="min-w-[7.25rem] shrink-0 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-bg)] px-3 py-3"
+            className="surface min-w-[8.5rem] shrink-0 rounded-card px-3.5 py-3.5"
           >
-            <span className="block text-[13px] font-semibold text-[var(--foreground)]">
+            <IconTile tone="violet" size={34}>
+              🧰
+            </IconTile>
+            <span className="mt-2.5 block text-body-sm font-bold text-fg">
               {t("toolsHomeTitle")}
             </span>
-            <span className="mt-1.5 block text-[11px] text-[var(--muted)]">
+            <span className="mt-0.5 block text-caption text-muted">
               {t("toolsHomeHint")}
             </span>
           </Link>

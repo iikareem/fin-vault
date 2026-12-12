@@ -67,7 +67,7 @@ export function DateField({
   return (
     <label className={`block min-w-0 ${className}`}>
       {label ? (
-        <span className="mb-1 block text-xs font-medium text-[var(--muted)]">
+        <span className="mb-1.5 block text-caption font-semibold text-muted">
           {label}
         </span>
       ) : null}

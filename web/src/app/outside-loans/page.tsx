@@ -274,11 +274,11 @@ export default function OutsideLoansPage() {
 
       {data ? (
         <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <section className="rounded-[1.35rem] bg-[var(--soft-emerald)] px-3.5 py-3.5">
-            <p className="text-xs font-medium text-emerald-800/80 dark:text-emerald-300/80">
+          <section className="rounded-card bg-[var(--soft-emerald)] px-3.5 py-3.5">
+            <p className="text-xs font-medium text-pos">
               {t("outsideOwedToYou")}
             </p>
-            <p className="mt-1 text-lg font-bold tabular-nums text-emerald-800 dark:text-emerald-300">
+            <p className="mt-1 text-lg font-bold tabular-nums text-pos">
               <Money
                 amount={data.owedToYou}
                 currency={currency}
@@ -286,11 +286,11 @@ export default function OutsideLoansPage() {
               />
             </p>
           </section>
-          <section className="rounded-[1.35rem] bg-[var(--soft-red)] px-3.5 py-3.5">
-            <p className="text-xs font-medium text-red-800/80 dark:text-red-300/80">
+          <section className="rounded-card bg-[var(--soft-red)] px-3.5 py-3.5">
+            <p className="text-xs font-medium text-neg">
               {t("outsideYouOwe")}
             </p>
-            <p className="mt-1 text-lg font-bold tabular-nums text-red-800 dark:text-red-300">
+            <p className="mt-1 text-lg font-bold tabular-nums text-neg">
               <Money
                 amount={data.youOwe ?? 0}
                 currency={currency}
@@ -307,7 +307,7 @@ export default function OutsideLoansPage() {
           setShowForm((v) => !v);
           setError("");
         }}
-        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-[var(--cta-bg)] text-base font-semibold text-[var(--cta-fg)] shadow-sm"
+        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] shadow-sm"
       >
         {showForm ? t("goalsCancel") : `＋ ${t("outsideAddLoan")}`}
       </button>
@@ -315,7 +315,7 @@ export default function OutsideLoansPage() {
       {showForm ? (
         <form
           onSubmit={saveLoan}
-          className="surface mt-4 space-y-3 rounded-[1.75rem] p-4"
+          className="surface mt-4 space-y-3 rounded-card p-4"
         >
           <div className="flex flex-wrap gap-2">
             <button
@@ -425,7 +425,7 @@ export default function OutsideLoansPage() {
           <button
             type="submit"
             disabled={busy}
-            className="flex min-h-14 w-full items-center justify-center rounded-3xl bg-stone-900 text-lg font-semibold text-white disabled:opacity-60"
+            className="flex min-h-14 w-full items-center justify-center rounded-card bg-[var(--accent-b)] text-lg font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
           >
             {direction === "BORROW"
               ? t("outsideBorrowSave")
@@ -434,7 +434,7 @@ export default function OutsideLoansPage() {
         </form>
       ) : null}
 
-      {error ? <p className="mt-3 text-red-700">{error}</p> : null}
+      {error ? <p className="mt-3 text-neg">{error}</p> : null}
 
       <section className="mt-6 space-y-2.5">
         {!data?.open.length ? (
@@ -451,7 +451,7 @@ export default function OutsideLoansPage() {
             const target = collectTarget[loan.id] || "CURRENT";
             const editable = canEditLoan(loan);
             return (
-              <article key={loan.id} className="surface rounded-[1.35rem] p-4">
+              <article key={loan.id} className="surface rounded-card p-4">
                 <div className="flex items-start gap-3">
                   <span
                     className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
@@ -477,8 +477,8 @@ export default function OutsideLoansPage() {
                         <p
                           className={`text-base font-bold tabular-nums ${
                             borrow
-                              ? "text-red-800 dark:text-red-300"
-                              : "text-emerald-800 dark:text-emerald-300"
+                              ? "text-neg"
+                              : "text-pos"
                           }`}
                         >
                           <Money
@@ -507,7 +507,7 @@ export default function OutsideLoansPage() {
                 </div>
 
                 <div className="mt-3 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-stone-500">
+                  <div className="flex items-center justify-between text-xs text-muted">
                     <span>
                       <Money
                         amount={loan.collected}
@@ -580,10 +580,10 @@ export default function OutsideLoansPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => settle(loan, true)}
-                    className={`flex min-h-11 w-full items-center justify-center rounded-2xl text-sm font-semibold disabled:opacity-60 ${
+                    className={`flex min-h-11 w-full items-center justify-center rounded-control text-sm font-semibold disabled:opacity-60 ${
                       borrow
-                        ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
-                        : "bg-sky-800 text-white"
+                        ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
+                        : "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                     }`}
                   >
                     {borrow ? t("outsideRepay") : t("outsideCollect")}
@@ -597,8 +597,8 @@ export default function OutsideLoansPage() {
                     </span>
                   </button>
 
-                  <details className="rounded-2xl bg-[var(--panel-soft)] px-3 py-2">
-                    <summary className="cursor-pointer text-sm font-semibold text-stone-600">
+                  <details className="rounded-control bg-[var(--panel-soft)] px-3 py-2">
+                    <summary className="cursor-pointer text-sm font-semibold text-muted">
                       {borrow
                         ? t("outsideRepayPartial")
                         : t("outsideCollectPartial")}
@@ -620,7 +620,7 @@ export default function OutsideLoansPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => settle(loan, false)}
-                        className="flex min-h-11 w-full items-center justify-center rounded-2xl bg-stone-800 text-sm font-semibold text-white disabled:opacity-60"
+                        className="flex min-h-11 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-sm font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
                       >
                         {borrow
                           ? t("outsideRepaySave")
@@ -652,7 +652,7 @@ export default function OutsideLoansPage() {
                 type="button"
                 disabled={busy || !editPersonName.trim()}
                 onClick={() => void saveLoanEdit()}
-                className="flex min-h-12 w-full items-center justify-center rounded-2xl bg-stone-900 text-base font-semibold text-white disabled:opacity-60"
+                className="flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
               >
                 {busy ? t("saving") : t("save")}
               </button>
@@ -660,7 +660,7 @@ export default function OutsideLoansPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => void deleteLoanEdit()}
-                className="flex min-h-11 w-full items-center justify-center rounded-2xl bg-red-50 text-sm font-semibold text-red-800 ring-1 ring-red-200 disabled:opacity-60 dark:bg-red-950/30 dark:ring-red-900"
+                className="flex min-h-11 w-full items-center justify-center rounded-control bg-neg-soft text-sm font-semibold text-neg ring-1 ring-[color-mix(in_srgb,var(--neg)_35%,transparent)] disabled:opacity-60"
               >
                 {t("deleteItem")}
               </button>
@@ -669,7 +669,7 @@ export default function OutsideLoansPage() {
             <button
               type="button"
               onClick={closeLoanEdit}
-              className="flex min-h-11 w-full items-center justify-center rounded-2xl bg-stone-200 text-sm font-semibold text-stone-800"
+              className="flex min-h-11 w-full items-center justify-center rounded-control bg-panel text-sm font-semibold text-fg"
             >
               {t("goalsCancel")}
             </button>
@@ -678,7 +678,7 @@ export default function OutsideLoansPage() {
       >
         {editingLoan ? (
           <>
-            <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-3">
+            <div className="rounded-control bg-[var(--panel-soft)] px-3 py-3">
               <p className="text-center text-xs font-medium text-[var(--muted)]">
                 {editingLoan.direction === "BORROW"
                   ? t("outsideDirectionBorrow")
@@ -691,7 +691,7 @@ export default function OutsideLoansPage() {
                   locale={locale}
                 />
               </p>
-              <p className="mt-1 text-center text-xs text-stone-500">
+              <p className="mt-1 text-center text-xs text-muted">
                 {t("outsideRemaining")}
               </p>
             </div>
@@ -740,7 +740,7 @@ export default function OutsideLoansPage() {
                 </label>
               </>
             ) : (
-              <p className="text-sm text-amber-800">{t("outsideEditLocked")}</p>
+              <p className="text-sm text-warn">{t("outsideEditLocked")}</p>
             )}
           </>
         ) : null}
@@ -752,14 +752,14 @@ export default function OutsideLoansPage() {
           {data.settled.map((loan) => (
             <article
               key={loan.id}
-              className="rounded-[1.75rem] border border-stone-200 bg-white/70 px-4 py-3"
+              className="rounded-card border border-line bg-white/70 px-4 py-3"
             >
               <div className="flex justify-between gap-3">
                 <span className="min-w-0">
                   <span className="block font-semibold" dir="auto">
                     {loan.personName}
                   </span>
-                  <span className="text-xs text-stone-500">
+                  <span className="text-xs text-muted">
                     {loan.direction === "BORROW"
                       ? t("outsideDirectionBorrow")
                       : t("outsideDirectionLend")}

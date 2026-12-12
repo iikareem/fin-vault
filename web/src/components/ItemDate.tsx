@@ -18,9 +18,9 @@ type Props = {
 const TONE_CLASS: Record<Tone, string> = {
   default:
     "bg-[var(--panel-soft)] text-[var(--muted)] ring-[var(--input-border)]/50",
-  paid: "bg-[var(--soft-emerald)] text-emerald-800 ring-emerald-700/15 dark:text-emerald-300",
-  due: "bg-[var(--soft-amber)] text-amber-900 ring-amber-800/15 dark:text-amber-200",
-  overdue: "bg-red-500/10 text-red-800 ring-red-700/15 dark:text-red-300",
+  paid: "bg-[var(--soft-emerald)] text-pos ring-[color-mix(in_srgb,var(--pos)_35%,transparent)]",
+  due: "bg-[var(--soft-amber)] text-warn ring-[color-mix(in_srgb,var(--warn)_35%,transparent)]",
+  overdue: "bg-neg-soft text-neg ring-[color-mix(in_srgb,var(--neg)_35%,transparent)]",
 };
 
 /** Compact calendar date for list rows (Today / Yesterday / weekday + day + month). */

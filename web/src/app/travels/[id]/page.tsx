@@ -145,8 +145,8 @@ export default function TravelDetailPage() {
   const confirmSpendAmount = parseAmount(amount);
   const spendWalletToneClass =
     paidFrom === "CASH"
-      ? "bg-stone-100 text-stone-800 ring-stone-300/80 dark:bg-stone-800/60 dark:text-stone-100 dark:ring-stone-600/60"
-      : "bg-emerald-100 text-emerald-950 ring-emerald-300/80 dark:bg-emerald-950/40 dark:text-emerald-100 dark:ring-emerald-700/60";
+      ? "bg-panel text-fg ring-[var(--input-border)]"
+      : "bg-pos-soft text-fg ring-[color-mix(in_srgb,var(--pos)_35%,transparent)]";
 
   const isOpen = trip?.status === "active" || trip?.status === "upcoming";
 
@@ -618,8 +618,8 @@ export default function TravelDetailPage() {
   if (!trip) {
     return (
       <PageShell>
-        <p className="text-sm text-red-700">{error}</p>
-        <Link href="/travels" className="mt-3 inline-block text-sky-800">
+        <p className="text-sm text-neg">{error}</p>
+        <Link href="/travels" className="mt-3 inline-block text-[var(--accent-b-text)]">
           ← {t("navTravels")}
         </Link>
         <BottomNav />
@@ -720,7 +720,7 @@ export default function TravelDetailPage() {
           >
             ← {t("travelsTitle")}
           </Link>
-          <span className="rounded-full bg-sky-800/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-sky-900 dark:text-sky-200">
+          <span className="rounded-full bg-tint-sky px-2.5 py-0.5 text-caption font-bold uppercase tracking-wide text-[var(--accent-b-text)]">
             {statusLabel}
           </span>
         </div>
@@ -742,12 +742,12 @@ export default function TravelDetailPage() {
       </header>
 
       {offline || usingOfflineData ? (
-        <p className="mb-3 rounded-xl bg-sky-800/10 px-3 py-2 text-sm text-[var(--muted)]">
+        <p className="mb-3 rounded-tile bg-tint-sky px-3 py-2 text-sm text-[var(--muted)]">
           {t("travelsOfflineReady")}
         </p>
       ) : null}
 
-      <section className="surface relative mb-3 overflow-hidden rounded-[1.75rem] p-4">
+      <section className="surface relative mb-3 overflow-hidden rounded-card p-4">
         <div
           className="pointer-events-none absolute -end-12 -top-14 h-36 w-36 rounded-full bg-[var(--accent-b-soft)] opacity-80"
           aria-hidden
@@ -756,7 +756,7 @@ export default function TravelDetailPage() {
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
             {t("travelsBudgetSnapshot")}
           </p>
-          <span className="rounded-full bg-[var(--accent-b-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-b-text)]">
+          <span className="rounded-full bg-[var(--accent-b-soft)] px-2.5 py-1 text-caption font-semibold text-[var(--accent-b-text)]">
             {timingLabel}
           </span>
         </div>
@@ -766,7 +766,7 @@ export default function TravelDetailPage() {
             trip.softLimit != null ? "grid-cols-2" : "grid-cols-1"
           }`}
         >
-          <div className="rounded-2xl bg-[var(--panel-soft)] p-3">
+          <div className="rounded-control bg-[var(--panel-soft)] p-3">
             <p className="text-xs font-medium text-[var(--muted)]">
               {t("travelsSpent")}
             </p>
@@ -779,7 +779,7 @@ export default function TravelDetailPage() {
             </p>
           </div>
           {remainingBudget != null ? (
-            <div className="rounded-2xl bg-[var(--accent-b-soft)] p-3">
+            <div className="rounded-control bg-[var(--accent-b-soft)] p-3">
               <p className="text-xs font-medium text-[var(--accent-b-text)] opacity-80">
                 {t("travelsRemaining")}
               </p>
@@ -801,7 +801,7 @@ export default function TravelDetailPage() {
               <p
                 className={
                   trip.overLimit
-                    ? "text-amber-800 dark:text-amber-300"
+                    ? "text-warn"
                     : "text-[var(--muted)]"
                 }
               >
@@ -860,7 +860,7 @@ export default function TravelDetailPage() {
         <button
           type="button"
           onClick={openSpend}
-          className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--cta-bg)] px-4 text-base font-semibold text-[var(--cta-fg)] shadow-sm transition hover:opacity-95 active:scale-[0.99]"
+          className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-[var(--accent-b)] px-4 text-base font-semibold text-[var(--accent-b-fg)] shadow-sm transition hover:opacity-95 active:scale-[0.99]"
         >
           <span aria-hidden>＋</span>
           {t("travelsAddSpend")}
@@ -870,14 +870,14 @@ export default function TravelDetailPage() {
       {showEdit ? (
         <form
           onSubmit={onSaveEdit}
-          className="surface mb-4 space-y-3 rounded-[1.75rem] p-4 ring-1 ring-sky-200/70"
+          className="surface mb-4 space-y-3 rounded-card p-4 ring-1 ring-[color-mix(in_srgb,var(--accent-b)_35%,transparent)]"
         >
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-bold">{t("travelsEditTitle")}</h2>
             <button
               type="button"
               onClick={closePanels}
-              className="rounded-xl px-2.5 py-1 text-sm font-semibold text-[var(--muted)]"
+              className="rounded-tile px-2.5 py-1 text-sm font-semibold text-[var(--muted)]"
             >
               {t("travelsCancel")}
             </button>
@@ -939,7 +939,7 @@ export default function TravelDetailPage() {
           </label>
           <button
             disabled={editBusy}
-            className="w-full rounded-3xl bg-sky-800 px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60"
+            className="w-full rounded-card bg-[var(--accent-b)] px-4 py-3.5 text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
           >
             {editBusy ? t("saving") : t("travelsEditSave")}
           </button>
@@ -949,14 +949,14 @@ export default function TravelDetailPage() {
       {showSpend && isOpen ? (
         <form
           onSubmit={onSpend}
-          className="surface mb-5 space-y-3 rounded-[1.75rem] p-4 ring-1 ring-sky-200/70"
+          className="surface mb-5 space-y-3 rounded-card p-4 ring-1 ring-[color-mix(in_srgb,var(--accent-b)_35%,transparent)]"
         >
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-bold">{t("travelsAddSpend")}</h2>
             <button
               type="button"
               onClick={closePanels}
-              className="rounded-xl px-2.5 py-1 text-sm font-semibold text-[var(--muted)]"
+              className="rounded-tile px-2.5 py-1 text-sm font-semibold text-[var(--muted)]"
             >
               {t("travelsCancel")}
             </button>
@@ -1015,7 +1015,7 @@ export default function TravelDetailPage() {
             value={categoryId}
             onChange={setCategoryId}
           />
-          <div className="surface rounded-[1.5rem] p-3.5 !shadow-none ring-1 ring-[var(--input-border)]">
+          <div className="surface rounded-card p-3.5 !shadow-none ring-1 ring-[var(--input-border)]">
             <DateField value={occurredOn} onChange={setOccurredOn} />
           </div>
           <label className="block">
@@ -1029,10 +1029,10 @@ export default function TravelDetailPage() {
               placeholder={t("notePlaceholder")}
             />
           </label>
-          {error ? <p className="text-sm text-red-700">{error}</p> : null}
+          {error ? <p className="text-sm text-neg">{error}</p> : null}
           <button
             disabled={busy}
-            className="w-full rounded-3xl bg-sky-800 px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60"
+            className="w-full rounded-card bg-[var(--accent-b)] px-4 py-3.5 text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
           >
             {busy ? t("saving") : `✅ ${t("save")}`}
           </button>
@@ -1040,7 +1040,7 @@ export default function TravelDetailPage() {
       ) : null}
 
       {error && !showSpend && !editingSpendId ? (
-        <p className="mb-3 text-sm text-red-700">{error}</p>
+        <p className="mb-3 text-sm text-neg">{error}</p>
       ) : null}
 
       {(trip.byCategory?.length ?? 0) > 0 ? (
@@ -1052,12 +1052,12 @@ export default function TravelDetailPage() {
             {(trip.byCategory ?? []).map((c) => (
               <li
                 key={c.categoryId}
-                className="surface rounded-[1.25rem] px-3.5 py-3"
+                className="surface rounded-card px-3.5 py-3"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">
                     <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-tile text-sm"
                       style={{ backgroundColor: `${c.color || "#0369a1"}18` }}
                       aria-hidden
                     >
@@ -1105,7 +1105,7 @@ export default function TravelDetailPage() {
           ) : null}
         </div>
         {(trip.items?.length ?? 0) === 0 ? (
-          <div className="surface rounded-[1.35rem] p-4 text-sm text-[var(--muted)]">
+          <div className="surface rounded-card p-4 text-sm text-[var(--muted)]">
             {t("travelsLogEmpty")}
           </div>
         ) : (
@@ -1116,7 +1116,7 @@ export default function TravelDetailPage() {
               return (
                 <li
                   key={item.id}
-                  className={`surface overflow-hidden rounded-[1.35rem] transition ${
+                  className={`surface overflow-hidden rounded-card transition ${
                     editing ? "ring-2 ring-[var(--accent-b)]" : ""
                   }`}
                 >
@@ -1159,7 +1159,7 @@ export default function TravelDetailPage() {
                         className={`shrink-0 text-base font-bold tabular-nums ${
                           item.paidFrom === "CASH"
                             ? "text-[var(--muted)]"
-                            : "text-red-800 dark:text-red-300"
+                            : "text-neg"
                         }`}
                       >
                         <Money
@@ -1176,7 +1176,7 @@ export default function TravelDetailPage() {
                   {editing ? (
                     <form
                       onSubmit={onSaveSpendEdit}
-                      className="space-y-3 border-t border-[var(--surface-border)] px-4 pb-4 pt-3"
+                      className="space-y-3 border-t border-line px-4 pb-4 pt-3"
                     >
                       <p className="text-sm font-semibold">
                         {t("travelsEditSpend")}
@@ -1229,7 +1229,7 @@ export default function TravelDetailPage() {
                         value={categoryId}
                         onChange={setCategoryId}
                       />
-                      <div className="surface rounded-[1.5rem] p-3.5 !shadow-none ring-1 ring-[var(--input-border)]">
+                      <div className="surface rounded-card p-3.5 !shadow-none ring-1 ring-[var(--input-border)]">
                         <DateField
                           value={occurredOn}
                           onChange={setOccurredOn}
@@ -1247,14 +1247,14 @@ export default function TravelDetailPage() {
                         />
                       </label>
                       {error ? (
-                        <p className="text-sm text-red-700">{error}</p>
+                        <p className="text-sm text-neg">{error}</p>
                       ) : null}
                       <div className="flex items-center gap-2 pt-1">
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => onDeleteSpend(item.id)}
-                          className="flex min-h-12 flex-1 items-center justify-center rounded-[1.25rem] bg-[var(--panel-soft)] text-base font-semibold text-rose-700 ring-1 ring-[var(--input-border)] disabled:opacity-60 dark:text-rose-300"
+                          className="flex min-h-12 flex-1 items-center justify-center rounded-card bg-[var(--panel-soft)] text-base font-semibold text-neg ring-1 ring-[var(--input-border)] disabled:opacity-60"
                         >
                           {confirmDeleteSpendId === item.id
                             ? t("confirmDelete")
@@ -1263,7 +1263,7 @@ export default function TravelDetailPage() {
                         <button
                           type="submit"
                           disabled={busy}
-                          className="flex min-h-12 flex-[1.35] items-center justify-center rounded-[1.25rem] bg-sky-800 text-base font-bold text-white disabled:opacity-60"
+                          className="flex min-h-12 flex-[1.35] items-center justify-center rounded-card bg-[var(--accent-b)] text-base font-bold text-[var(--accent-b-fg)] disabled:opacity-60"
                         >
                           {busy ? t("saving") : t("travelsEditSpendSave")}
                         </button>
@@ -1280,7 +1280,7 @@ export default function TravelDetailPage() {
       {isOpen && !offline ? (
         <div className="mb-3 space-y-2">
           {confirmEnd ? (
-            <div className="surface space-y-3 rounded-[1.5rem] p-4 ring-1 ring-amber-300/70">
+            <div className="surface space-y-3 rounded-card p-4 ring-1 ring-[color-mix(in_srgb,var(--warn)_35%,transparent)]">
               <p className="text-sm font-semibold text-[var(--foreground)]">
                 {t("travelsEndConfirm")}
               </p>
@@ -1292,7 +1292,7 @@ export default function TravelDetailPage() {
                   type="button"
                   disabled={ending}
                   onClick={() => setConfirmEnd(false)}
-                  className="rounded-2xl px-3 py-2.5 text-sm font-semibold ring-1 ring-[var(--input-border)]"
+                  className="rounded-control px-3 py-2.5 text-sm font-semibold ring-1 ring-[var(--input-border)]"
                 >
                   {t("travelsCancel")}
                 </button>
@@ -1300,7 +1300,7 @@ export default function TravelDetailPage() {
                   type="button"
                   disabled={ending}
                   onClick={onEnd}
-                  className="rounded-2xl bg-amber-700 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                  className="rounded-control bg-amber-700 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   {ending ? t("saving") : t("travelsEndConfirmAction")}
                 </button>
@@ -1311,7 +1311,7 @@ export default function TravelDetailPage() {
               type="button"
               disabled={ending}
               onClick={onEnd}
-              className="w-full rounded-2xl px-4 py-2.5 text-sm font-semibold text-amber-900 ring-1 ring-amber-300 disabled:opacity-60"
+              className="w-full rounded-control px-4 py-2.5 text-sm font-semibold text-warn ring-1 ring-[color-mix(in_srgb,var(--warn)_35%,transparent)] disabled:opacity-60"
             >
               {t("travelsEnd")}
             </button>
@@ -1322,7 +1322,7 @@ export default function TravelDetailPage() {
       {trip.spent < 0.001 && !offline ? (
         <div className="mb-4 space-y-2">
           {confirmDelete ? (
-            <div className="surface space-y-3 rounded-[1.5rem] p-4 ring-1 ring-red-300/70">
+            <div className="surface space-y-3 rounded-card p-4 ring-1 ring-[color-mix(in_srgb,var(--neg)_35%,transparent)]">
               <p className="text-sm font-semibold text-[var(--foreground)]">
                 {t("travelsDeleteConfirm")}
               </p>
@@ -1334,7 +1334,7 @@ export default function TravelDetailPage() {
                   type="button"
                   disabled={deleting}
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-2xl px-3 py-2.5 text-sm font-semibold ring-1 ring-[var(--input-border)]"
+                  className="rounded-control px-3 py-2.5 text-sm font-semibold ring-1 ring-[var(--input-border)]"
                 >
                   {t("travelsCancel")}
                 </button>
@@ -1342,7 +1342,7 @@ export default function TravelDetailPage() {
                   type="button"
                   disabled={deleting}
                   onClick={onDelete}
-                  className="rounded-2xl bg-red-700 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                  className="rounded-control bg-red-700 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   {deleting ? t("saving") : t("travelsDeleteConfirmAction")}
                 </button>
@@ -1353,7 +1353,7 @@ export default function TravelDetailPage() {
               type="button"
               disabled={deleting}
               onClick={onDelete}
-              className="w-full rounded-2xl px-4 py-2.5 text-sm font-semibold text-red-800 ring-1 ring-red-200 disabled:opacity-60"
+              className="w-full rounded-control px-4 py-2.5 text-sm font-semibold text-neg ring-1 ring-[color-mix(in_srgb,var(--neg)_35%,transparent)] disabled:opacity-60"
             >
               {t("travelsDelete")}
             </button>
@@ -1372,10 +1372,10 @@ export default function TravelDetailPage() {
           }}
         >
           <div
-            className="surface w-full max-w-md overflow-hidden rounded-[1.75rem] shadow-2xl"
+            className="surface w-full max-w-md overflow-hidden rounded-card shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="border-b border-[var(--surface-border)] px-4 py-3.5">
+            <div className="border-b border-line px-4 py-3.5">
               <p
                 id="travel-spend-confirm-title"
                 className="text-base font-semibold text-[var(--foreground)]"
@@ -1402,9 +1402,9 @@ export default function TravelDetailPage() {
               </div>
 
               <div
-                className={`rounded-2xl px-3 py-3 ring-1 ${spendWalletToneClass}`}
+                className={`rounded-control px-3 py-3 ring-1 ${spendWalletToneClass}`}
               >
-                <p className="text-[11px] font-medium opacity-70">
+                <p className="text-caption font-medium opacity-70">
                   {paidFrom === "CASH"
                     ? t("addConfirmNoCash")
                     : t("addConfirmSource")}
@@ -1449,16 +1449,16 @@ export default function TravelDetailPage() {
               </dl>
 
               {error ? (
-                <p className="text-sm text-red-700">{error}</p>
+                <p className="text-sm text-neg">{error}</p>
               ) : null}
             </div>
 
-            <div className="flex gap-2 border-t border-[var(--surface-border)] px-4 py-3">
+            <div className="flex gap-2 border-t border-line px-4 py-3">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void confirmSaveSpend()}
-                className="flex min-h-12 flex-1 items-center justify-center rounded-3xl bg-emerald-800 text-base font-semibold text-white disabled:opacity-60"
+                className="flex min-h-12 flex-1 items-center justify-center rounded-card bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
               >
                 {busy ? t("saving") : `✅ ${t("addConfirmAction")}`}
               </button>
@@ -1466,7 +1466,7 @@ export default function TravelDetailPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmSpendOpen(false)}
-                className="min-h-12 rounded-3xl px-4 text-sm font-semibold text-[var(--muted)] disabled:opacity-60"
+                className="min-h-12 rounded-card px-4 text-sm font-semibold text-[var(--muted)] disabled:opacity-60"
               >
                 {t("subsCancel")}
               </button>

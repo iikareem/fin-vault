@@ -140,6 +140,9 @@ export function BottomNav() {
   const accentText = personal
     ? "text-[var(--accent-b-text)]"
     : "text-[var(--accent-a-text)]";
+  const activePill = personal
+    ? "bg-[color-mix(in_srgb,var(--accent-b)_16%,transparent)]"
+    : "bg-[color-mix(in_srgb,var(--accent-a)_16%,transparent)]";
   const fab = personal
     ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
     : "bg-[var(--accent-a)] text-[var(--accent-a-fg)]";
@@ -175,7 +178,7 @@ export function BottomNav() {
           aria-label={
             blockedOffline ? `${label}. ${t("offlineNeedsNetwork")}` : label
           }
-          className={`nav-tab flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center transition-colors duration-150 ${
+          className={`nav-tab flex min-h-12 flex-col items-center justify-center gap-1 rounded-control px-1 text-center transition-colors duration-150 ${
             blockedOffline
               ? "cursor-not-allowed text-[var(--muted)] opacity-45"
               : current
@@ -183,22 +186,18 @@ export function BottomNav() {
                 : "text-[var(--muted)]"
           }`}
         >
-          <span className="relative flex h-6 w-6 items-center justify-center">
+          <span
+            className={`flex h-7 w-12 items-center justify-center rounded-control transition-colors duration-150 ${
+              current && !blockedOffline ? activePill : ""
+            }`}
+          >
             <NavGlyph
               name={item.icon}
               className={current && !blockedOffline ? "opacity-100" : "opacity-80"}
             />
-            <span
-              aria-hidden
-              className={`absolute -bottom-1 h-1 w-1 rounded-full transition-opacity duration-150 ${
-                current && !blockedOffline
-                  ? "bg-current opacity-100"
-                  : "opacity-0"
-              }`}
-            />
           </span>
           <span
-            className={`max-w-full truncate text-[0.65rem] leading-none tracking-tight ${
+            className={`max-w-full truncate text-caption leading-none tracking-tight ${
               current && !blockedOffline ? "font-semibold" : "font-medium opacity-80"
             }`}
           >
@@ -215,12 +214,12 @@ export function BottomNav() {
         {blockedFlash ? (
           <p
             role="status"
-            className="mb-2 rounded-xl bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] px-3 py-2 text-center text-xs text-[var(--muted)]"
+            className="mb-2 rounded-control bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] px-3 py-2 text-center text-xs text-[var(--muted)]"
           >
             {t("offlineNeedsNetwork")}
           </p>
         ) : null}
-        <ul className="nav-shell grid grid-cols-5 items-end gap-0.5 rounded-2xl px-1.5 pb-1.5 pt-1.5">
+        <ul className="nav-shell grid grid-cols-5 items-end gap-0.5 rounded-hero px-1.5 pb-1.5 pt-1.5">
           {left.map(sideLink)}
           <li className="relative flex min-h-12 items-end justify-center pb-0.5">
             <Link
@@ -228,7 +227,7 @@ export function BottomNav() {
               onClick={(e) => offlineAwareNavigate("/add?type=expense", e)}
               aria-current={addActive ? "page" : undefined}
               aria-label={t("navAdd")}
-              className={`nav-tab -mt-7 mb-0.5 flex h-14 w-14 shrink-0 items-center justify-center rounded-full shadow-md transition-[box-shadow,opacity] duration-150 ${fab} ${
+              className={`nav-tab -mt-7 mb-0.5 flex h-14 w-14 shrink-0 items-center justify-center rounded-card shadow-md transition-[box-shadow,opacity] duration-150 ${fab} ${
                 addActive
                   ? "opacity-100 shadow-lg"
                   : "opacity-95"

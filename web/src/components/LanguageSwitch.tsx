@@ -13,8 +13,8 @@ export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
         aria-label={t("langEn")}
         className={`rounded-full ${pad} ${
           locale === "en"
-            ? "bg-[var(--accent-a)] text-[var(--accent-a-fg)]"
-            : "text-stone-600"
+            ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
+            : "text-muted"
         }`}
       >
         {compact ? "En" : t("langEn")}
@@ -25,8 +25,8 @@ export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
         aria-label={t("langAr")}
         className={`rounded-full ${pad} ${
           locale === "ar"
-            ? "bg-[var(--accent-a)] text-[var(--accent-a-fg)]"
-            : "text-stone-600"
+            ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
+            : "text-muted"
         }`}
       >
         {compact ? "ع" : t("langAr")}

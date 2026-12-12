@@ -2930,6 +2930,16 @@ export function labelFor(
   t: (key: MessageKey) => string,
   opts?: LabelOpts,
 ) {
+  const { emoji, label } = labelParts(name, t, opts);
+  return emoji ? `${emoji} ${label}` : label;
+}
+
+/** Same as `labelFor`, but with the emoji split out (for icon tiles). */
+function labelParts(
+  name: string,
+  t: (key: MessageKey) => string,
+  opts?: LabelOpts,
+): { emoji: string | null; label: string } {
   const nameAr = opts?.nameAr?.trim();
   const locale = opts?.locale;
   let label: string;
@@ -2941,8 +2951,16 @@ export function labelFor(
     const key = nameKeys[name];
     label = key ? t(key) : name;
   }
-  const emoji = nameEmojis[name];
-  return emoji ? `${emoji} ${label}` : label;
+  return { emoji: nameEmojis[name] ?? null, label };
+}
+
+/** Category row split into emoji + text, e.g. for `IconTile` + row title. */
+export function categoryParts(
+  cat: { name: string; nameAr?: string | null },
+  locale: string,
+  t: (key: MessageKey) => string,
+): { emoji: string | null; label: string } {
+  return labelParts(cat.name, t, { nameAr: cat.nameAr, locale });
 }
 
 /** Category row from API — prefers DB bilingual fields by locale. */

@@ -226,13 +226,13 @@ function TrendChip({
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums leading-none ${
+      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-caption font-semibold tabular-nums leading-none ${
         flat
           ? "bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] text-[var(--muted)]"
           : good
-            ? "bg-[color-mix(in_srgb,#10b981_18%,transparent)] text-emerald-800"
+            ? "bg-pos-soft text-pos"
             : bad
-              ? "bg-[color-mix(in_srgb,#ef4444_18%,transparent)] text-red-700"
+              ? "bg-neg-soft text-neg"
               : "bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] text-[var(--muted)]"
       }`}
     >
@@ -279,37 +279,37 @@ function OutflowSourceSplit({
   const savingsPct = Math.max(0, 100 - currentPct);
 
   const savingsCardClass =
-    "min-w-0 rounded-2xl bg-amber-500/15 px-2.5 py-2.5 ring-1 ring-inset ring-amber-600/25 transition dark:bg-amber-400/20 dark:ring-amber-300/35";
+    "min-w-0 rounded-control bg-warn-soft px-2.5 py-2.5 ring-1 ring-inset ring-[color-mix(in_srgb,var(--warn)_30%,transparent)] transition";
   const savingsCardInner = (
     <>
       <div className="flex items-center gap-1.5">
         <span
-          className="h-2 w-2 shrink-0 rounded-full bg-amber-500 dark:bg-amber-300"
+          className="h-2 w-2 shrink-0 rounded-full bg-warn"
           aria-hidden
         />
         <span
-          className="min-w-0 truncate text-[11px] font-medium text-amber-900 dark:text-amber-200"
+          className="min-w-0 truncate text-caption font-medium text-warn"
           dir="auto"
         >
           {t("savingsWallet")}
         </span>
         {savingsHref ? (
           <span
-            className="ms-auto shrink-0 text-[11px] text-amber-900/70 dark:text-amber-200/75"
+            className="ms-auto shrink-0 text-caption text-muted"
             aria-hidden
           >
             ›
           </span>
         ) : null}
       </div>
-      <p className="mt-1.5 text-[0.95rem] font-semibold leading-none tabular-nums text-amber-950 dark:text-amber-100">
+      <p className="mt-1.5 text-[0.95rem] font-semibold leading-none tabular-nums text-fg">
         <Money amount={fromSavings} currency={currency} locale={locale} />
       </p>
-      <p className="mt-1 text-[10px] tabular-nums text-amber-900/70 dark:text-amber-200/75">
+      <p className="mt-1 text-caption tabular-nums text-muted">
         {fill(t("outShareOfSpend"), { pct: String(savingsPct) })}
       </p>
       {savingsHref ? (
-        <p className="mt-1 text-[10px] font-semibold text-amber-900 dark:text-amber-200">
+        <p className="mt-1 text-caption font-semibold text-warn">
           {t("savingsSpendOpenDetails")}
         </p>
       ) : null}
@@ -317,12 +317,12 @@ function OutflowSourceSplit({
   );
 
   return (
-    <div className="mt-3 border-t border-[var(--surface-border)] pt-3">
+    <div className="mt-3 border-t border-line pt-3">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[11px] font-semibold tracking-wide text-[var(--muted)]">
+        <p className="text-caption font-semibold tracking-wide text-[var(--muted)]">
           {t("outPaidFrom")}
         </p>
-        <p className="text-[10px] tabular-nums text-[var(--muted)]" dir="ltr">
+        <p className="text-caption tabular-nums text-[var(--muted)]" dir="ltr">
           {currentPct}% · {savingsPct}%
         </p>
       </div>
@@ -333,24 +333,24 @@ function OutflowSourceSplit({
         aria-label={`${t("outFromCurrent")} ${currentPct}%, ${t("outFromSavings")} ${savingsPct}%`}
       >
         <span
-          className="h-full bg-stone-600 transition-[width] duration-500 ease-out dark:bg-stone-400"
+          className="h-full bg-muted transition-[width] duration-500 ease-out"
           style={{ width: `${currentPct}%` }}
         />
         <span
-          className="h-full bg-amber-500 transition-[width] duration-500 ease-out dark:bg-amber-400"
+          className="h-full bg-warn transition-[width] duration-500 ease-out"
           style={{ width: `${savingsPct}%` }}
         />
       </div>
 
       <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <div className="min-w-0 rounded-2xl bg-[var(--panel-soft)] px-2.5 py-2.5">
+        <div className="min-w-0 rounded-control bg-[var(--panel-soft)] px-2.5 py-2.5">
           <div className="flex items-center gap-1.5">
             <span
-              className="h-2 w-2 shrink-0 rounded-full bg-stone-600 dark:bg-stone-400"
+              className="h-2 w-2 shrink-0 rounded-full bg-muted"
               aria-hidden
             />
             <span
-              className="min-w-0 truncate text-[11px] font-medium text-[var(--muted)]"
+              className="min-w-0 truncate text-caption font-medium text-[var(--muted)]"
               dir="auto"
             >
               {t("currentWallet")}
@@ -359,7 +359,7 @@ function OutflowSourceSplit({
           <p className="mt-1.5 text-[0.95rem] font-semibold leading-none tabular-nums text-[var(--foreground)]">
             <Money amount={fromCurrent} currency={currency} locale={locale} />
           </p>
-          <p className="mt-1 text-[10px] tabular-nums text-[var(--muted)]">
+          <p className="mt-1 text-caption tabular-nums text-[var(--muted)]">
             {fill(t("outShareOfSpend"), { pct: String(currentPct) })}
           </p>
         </div>
@@ -367,7 +367,7 @@ function OutflowSourceSplit({
         {savingsHref ? (
           <Link
             href={savingsHref}
-            className={`${savingsCardClass} hover:bg-amber-500/25 active:scale-[0.99] dark:hover:bg-amber-400/30`}
+            className={`${savingsCardClass} hover:brightness-95 active:scale-[0.99]`}
             aria-label={`${t("savingsWallet")} — ${t("savingsSpendOpenDetails")}`}
           >
             {savingsCardInner}
@@ -377,7 +377,7 @@ function OutflowSourceSplit({
         )}
       </div>
 
-      <p className="mt-2 text-[10px] leading-snug text-[var(--muted)]" dir="auto">
+      <p className="mt-2 text-caption leading-snug text-[var(--muted)]" dir="auto">
         {t("spendFromSavingsHint")}
       </p>
     </div>
@@ -424,14 +424,14 @@ function ShareRing({
             strokeWidth="4"
             strokeLinecap="round"
             strokeDasharray={`${dash} ${c - dash}`}
-            className="text-red-600 transition-[stroke-dasharray] duration-300"
+            className="text-neg transition-[stroke-dasharray] duration-300"
           />
         </svg>
-        <p className="relative z-[1] text-sm font-bold tabular-nums leading-none text-red-700">
+        <p className="relative z-[1] text-sm font-bold tabular-nums leading-none text-neg">
           {clamped}%
         </p>
       </div>
-      <p className="max-w-[4.5rem] text-center text-[10px] font-medium leading-tight text-[var(--muted)]">
+      <p className="max-w-[4.5rem] text-center text-caption font-medium leading-tight text-[var(--muted)]">
         {label}
       </p>
     </div>
@@ -926,7 +926,7 @@ export default function AnalyticsPage() {
   return (
     <PageShell>
       <div>
-        <h1 className="text-[1.65rem] font-bold leading-tight tracking-tight text-[var(--foreground)]">
+        <h1 className="text-[1.65rem] font-extrabold leading-tight tracking-tight text-fg">
           {t("navCharts")}
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">{t("chartsHint")}</p>
@@ -939,7 +939,7 @@ export default function AnalyticsPage() {
               key={p}
               type="button"
               onClick={() => setPeriodMode(p)}
-              className={`seg-item min-w-0 px-0.5 text-[11px] sm:px-1 sm:text-sm ${
+              className={`seg-item min-w-0 px-0.5 text-caption sm:px-1 sm:text-sm ${
                 period === p ? "seg-active" : ""
               }`}
               aria-pressed={period === p}
@@ -1009,7 +1009,7 @@ export default function AnalyticsPage() {
             ) : null}
             {period === "week" && activeWeek ? (
               <p
-                className="mt-0.5 text-[11px] font-medium tabular-nums text-[var(--muted)]"
+                className="mt-0.5 text-caption font-medium tabular-nums text-[var(--muted)]"
                 dir="ltr"
               >
                 {weekRangeLabel(activeWeek.from, activeWeek.to, locale)}
@@ -1036,11 +1036,11 @@ export default function AnalyticsPage() {
           {from} → {to}
         </p>
       ) : null}
-      {error ? <p className="mt-2 text-red-700">{error}</p> : null}
+      {error ? <p className="mt-2 text-neg">{error}</p> : null}
 
-      <section className="surface mt-4 overflow-hidden rounded-[1.5rem] p-4">
+      <section className="surface mt-4 overflow-hidden rounded-card p-4">
         {hideAggregates ? (
-          <p className="text-sm text-stone-500">{t("aggregatesAdminOnly")}</p>
+          <p className="text-sm text-muted">{t("aggregatesAdminOnly")}</p>
         ) : (
           <>
             <div className="flex items-start justify-between gap-3">
@@ -1049,7 +1049,7 @@ export default function AnalyticsPage() {
                 <p
                   className={`mt-1 text-[1.85rem] font-bold leading-none tracking-tight tabular-nums ${
                     heroIsSpend || periodSaved < 0
-                      ? "text-red-700"
+                      ? "text-neg"
                       : "text-[var(--foreground)]"
                   }`}
                 >
@@ -1098,9 +1098,9 @@ export default function AnalyticsPage() {
                 heroIsSpend ? "grid-cols-1" : "grid-cols-2"
               }`}
             >
-              <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-2.5">
+              <div className="rounded-control bg-[var(--panel-soft)] px-3 py-2.5">
                 <p className="text-xs text-[var(--muted)]">{t("chartsInShort")}</p>
-                <p className="mt-0.5 text-lg font-semibold leading-tight tabular-nums text-emerald-800">
+                <p className="mt-0.5 text-lg font-semibold leading-tight tabular-nums text-pos">
                   <Money amount={totalIn} currency={currency} locale={locale} />
                 </p>
                 {prevIn != null ? (
@@ -1115,11 +1115,11 @@ export default function AnalyticsPage() {
                 ) : null}
               </div>
               {!heroIsSpend ? (
-                <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-2.5">
+                <div className="rounded-control bg-[var(--panel-soft)] px-3 py-2.5">
                   <p className="text-xs text-[var(--muted)]">
                     {t("chartsOutShort")}
                   </p>
-                  <p className="mt-0.5 text-lg font-semibold leading-tight tabular-nums text-red-700">
+                  <p className="mt-0.5 text-lg font-semibold leading-tight tabular-nums text-neg">
                     <Money
                       amount={totalOut}
                       currency={currency}
@@ -1153,7 +1153,7 @@ export default function AnalyticsPage() {
             ) : null}
 
             {period === "month" ? (
-              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-[var(--surface-border)] pt-3 text-xs">
+              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-line pt-3 text-xs">
                 <p className="flex min-w-0 items-baseline justify-between gap-2">
                   <span className="truncate text-[var(--muted)]" dir="auto">
                     {t("broughtFromBefore")}
@@ -1185,16 +1185,16 @@ export default function AnalyticsPage() {
       </section>
 
       {period === "year" && !hideAggregates ? (
-        <section className="surface mt-3 overflow-hidden rounded-2xl">
+        <section className="surface mt-3 overflow-hidden rounded-control">
           <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
             <h2 className="text-sm font-semibold">{t("savedByMonth")}</h2>
           </div>
           {yearSavings.length === 0 ? (
-            <p className="border-t border-[var(--surface-border)] px-3.5 py-3 text-sm text-stone-500">
+            <p className="border-t border-line px-3.5 py-3 text-sm text-muted">
               {t("noPeriodData")}
             </p>
           ) : (
-            <div className="divide-y divide-[var(--surface-border)] border-t border-[var(--surface-border)]">
+            <div className="divide-y divide-line border-t border-line">
               {yearSavings.map((row) => (
                 <button
                   key={row.month}
@@ -1213,7 +1213,7 @@ export default function AnalyticsPage() {
                       </span>
                       <span
                         className={`shrink-0 tabular-nums ${
-                          row.saved < 0 ? "text-red-800" : "text-emerald-800"
+                          row.saved < 0 ? "text-neg" : "text-pos"
                         }`}
                       >
                         <Money
@@ -1223,10 +1223,10 @@ export default function AnalyticsPage() {
                         />
                       </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-200">
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-panel">
                       <div
                         className={`h-full rounded-full ${
-                          row.saved < 0 ? "bg-red-700" : "bg-emerald-700"
+                          row.saved < 0 ? "bg-neg" : "bg-pos"
                         }`}
                         style={{
                           width: `${(Math.abs(row.saved) / maxSaved) * 100}%`,
@@ -1234,7 +1234,7 @@ export default function AnalyticsPage() {
                       />
                     </div>
                   </div>
-                  <span className="shrink-0 text-[11px] tabular-nums text-[var(--muted)]">
+                  <span className="shrink-0 text-caption tabular-nums text-[var(--muted)]">
                     <Money
                       amount={row.remaining}
                       currency={currency}
@@ -1249,7 +1249,7 @@ export default function AnalyticsPage() {
       ) : null}
 
       {period !== "day" ? (
-        <section className="surface spend-chart mt-4 overflow-hidden rounded-[1.5rem] p-4">
+        <section className="surface spend-chart mt-4 overflow-hidden rounded-card p-4">
             {chartBars.length === 0 ? (
               <p className="text-[var(--muted)]">{t("noPeriodData")}</p>
             ) : (
@@ -1273,14 +1273,14 @@ export default function AnalyticsPage() {
                             : t("spendByDay")}
                       </p>
                       {selectedBar?.key === todayIso ? (
-                        <span className="rounded-full bg-[var(--accent-b-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-b-text)]">
+                        <span className="rounded-full bg-[var(--accent-b-soft)] px-2 py-0.5 text-caption font-semibold text-[var(--accent-b-text)]">
                           {t("today")}
                         </span>
                       ) : null}
                       {selectedBar &&
                       peakBar?.key === selectedBar.key &&
                       selectedBar.expense > 0.001 ? (
-                        <span className="rounded-full bg-[var(--accent-b-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-b-text)]">
+                        <span className="rounded-full bg-[var(--accent-b-soft)] px-2 py-0.5 text-caption font-semibold text-[var(--accent-b-text)]">
                           {t("peakBadge")}
                         </span>
                       ) : null}
@@ -1288,7 +1288,7 @@ export default function AnalyticsPage() {
                     <p
                       className={`mt-1.5 text-[1.75rem] font-bold leading-none tracking-tight tabular-nums ${
                         (selectedBar?.expense ?? 0) > 0.001
-                          ? "text-red-700"
+                          ? "text-neg"
                           : "text-[var(--foreground)]"
                       }`}
                     >
@@ -1331,7 +1331,7 @@ export default function AnalyticsPage() {
                   ) : null}
                 </div>
 
-                <div className="spend-chart-well mt-4 rounded-2xl px-2 pb-2 pt-3">
+                <div className="spend-chart-well mt-4 rounded-control px-2 pb-2 pt-3">
                   <div className="relative h-36">
                     <div className="pointer-events-none absolute inset-x-1 bottom-0 h-px bg-[var(--input-border)] opacity-70" />
                     {avgLinePct > 0 && !hideAggregates ? (
@@ -1340,7 +1340,7 @@ export default function AnalyticsPage() {
                         style={{ bottom: `${avgLinePct}%` }}
                       >
                         <span className="h-px flex-1 border-t border-dashed border-[var(--accent-b)] opacity-40" />
-                        <span className="rounded-full bg-[var(--panel-soft)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--accent-b-text)]">
+                        <span className="rounded-full bg-[var(--panel-soft)] px-2 py-0.5 text-caption font-semibold text-[var(--accent-b-text)]">
                           {t("avgSpend")}
                         </span>
                       </div>
@@ -1433,7 +1433,7 @@ export default function AnalyticsPage() {
                           aria-hidden
                           onClick={() => onChartBarClick(b.key)}
                           className={`min-w-0 flex-1 text-center leading-none tabular-nums ${
-                            chartByMonth ? "text-[10px]" : "text-[9px]"
+                            "text-caption"
                           } ${
                             !showLabel
                               ? "invisible"
@@ -1452,7 +1452,7 @@ export default function AnalyticsPage() {
                 <div className="mt-3 flex items-center justify-between gap-2 px-0.5 text-center text-xs">
                   <button
                     type="button"
-                    className="min-w-0 flex-1 rounded-xl py-1.5 transition active:scale-[0.98]"
+                    className="min-w-0 flex-1 rounded-tile py-1.5 transition active:scale-[0.98]"
                     onClick={() => {
                       if (peakBar) onChartBarClick(peakBar.key);
                     }}
@@ -1512,13 +1512,13 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          <div className="surface divide-y divide-[var(--surface-border)] overflow-hidden rounded-[1.5rem]">
+          <div className="surface divide-y divide-line overflow-hidden rounded-card">
             {periodIncome ? (
               <Link
                 href={`/income?period=${encodeURIComponent(monthKey)}`}
                 className="group flex min-h-[4.75rem] items-center gap-3 px-4 py-3 transition hover:bg-[var(--panel-soft)] active:bg-[var(--panel-soft)]"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-600/12 text-lg font-bold text-emerald-800">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-tint-green text-lg font-bold text-pos">
                   +
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1534,14 +1534,14 @@ export default function AnalyticsPage() {
                   </p>
                 </div>
                 <div className="shrink-0 text-end">
-                  <p className="text-base font-bold tabular-nums text-emerald-800">
+                  <p className="text-base font-bold tabular-nums text-pos">
                     <Money
                       amount={periodIncome.total}
                       currency={currency}
                       locale={locale}
                     />
                   </p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-emerald-800/75">
+                  <p className="mt-0.5 text-caption font-semibold text-pos opacity-80">
                     {t("incomeLogOpenDetails")}
                   </p>
                 </div>
@@ -1559,7 +1559,7 @@ export default function AnalyticsPage() {
                 href={`/cash-withdrawals?period=${encodeURIComponent(monthKey)}`}
                 className="group flex min-h-[4.75rem] items-center gap-3 px-4 py-3 transition hover:bg-[var(--panel-soft)] active:bg-[var(--panel-soft)]"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-b-soft)] text-lg font-bold text-[var(--accent-b-text)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-[var(--accent-b-soft)] text-lg font-bold text-[var(--accent-b-text)]">
                   −
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1582,7 +1582,7 @@ export default function AnalyticsPage() {
                       locale={locale}
                     />
                   </p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-[var(--accent-b-text)]">
+                  <p className="mt-0.5 text-caption font-semibold text-[var(--accent-b-text)]">
                     {t("cashWithdrawalsOpenDetails")}
                   </p>
                 </div>
@@ -1600,7 +1600,7 @@ export default function AnalyticsPage() {
                 href={savingsLogHref}
                 className="group flex min-h-[4.75rem] items-center gap-3 px-4 py-3 transition hover:bg-[var(--panel-soft)] active:bg-[var(--panel-soft)]"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-lg font-bold text-amber-900 dark:text-amber-200">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-tint-amber text-lg font-bold text-warn">
                   −
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1612,14 +1612,14 @@ export default function AnalyticsPage() {
                   </p>
                 </div>
                 <div className="shrink-0 text-end">
-                  <p className="text-base font-bold tabular-nums text-amber-950 dark:text-amber-100">
+                  <p className="text-base font-bold tabular-nums text-fg">
                     <Money
                       amount={outFromSavings}
                       currency={currency}
                       locale={locale}
                     />
                   </p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+                  <p className="mt-0.5 text-caption font-semibold text-warn">
                     {t("savingsSpendOpenDetails")}
                   </p>
                 </div>
@@ -1641,8 +1641,8 @@ export default function AnalyticsPage() {
       </div>
 
       {cats.length > 0 ? (
-        <section className="surface mt-3 overflow-hidden rounded-[1.5rem]">
-          <div className="border-b border-[var(--surface-border)] px-4 py-3">
+        <section className="surface mt-3 overflow-hidden rounded-card">
+          <div className="border-b border-line px-4 py-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
@@ -1689,7 +1689,7 @@ export default function AnalyticsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedGroups([])}
-                  className="ms-auto rounded-full px-3 py-1.5 text-sm font-semibold text-red-700"
+                  className="ms-auto rounded-full px-3 py-1.5 text-sm font-semibold text-neg"
                 >
                   {t("clearSelection")}
                 </button>
@@ -1717,7 +1717,7 @@ export default function AnalyticsPage() {
                     type="button"
                     onClick={() => toggleGroup(key)}
                     aria-pressed={on}
-                    className={`relative flex min-h-[5.25rem] flex-col rounded-2xl border p-3 text-start transition ${
+                    className={`relative flex min-h-[5.25rem] flex-col rounded-control border p-3 text-start transition ${
                       on
                         ? "border-transparent bg-[var(--panel-soft)]"
                         : "border-[var(--input-border)] bg-[var(--surface-bg)]"
@@ -1734,7 +1734,7 @@ export default function AnalyticsPage() {
                         {categoryLabel(c, locale, t)}
                       </span>
                       <span
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
                           on
                             ? "text-white"
                             : "border border-[var(--input-border)] text-transparent"
@@ -1758,7 +1758,7 @@ export default function AnalyticsPage() {
                         )}
                       </span>
                       {!hideAggregates && pct > 0 ? (
-                        <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+                        <span className="mt-0.5 block text-caption text-[var(--muted)]">
                           {selectionActive && on
                             ? t("ofSelection", { pct: String(pct) })
                             : t("ofPeriod", { pct: String(pct) })}
@@ -1773,7 +1773,7 @@ export default function AnalyticsPage() {
 
           <div className="px-4 py-4">
             {selectionActive ? (
-              <div className="rounded-2xl bg-[var(--panel-soft)] px-4 py-3">
+              <div className="rounded-control bg-[var(--panel-soft)] px-4 py-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm text-[var(--muted)]">
@@ -1784,7 +1784,7 @@ export default function AnalyticsPage() {
                       <p className="mt-0.5 text-sm font-medium">
                         {t("selectedSpend")}
                       </p>
-                      <p className="mt-1 text-3xl font-bold tracking-tight text-red-700">
+                      <p className="mt-1 text-3xl font-bold tracking-tight text-neg">
                         {hideAggregates ? (
                           "••••"
                         ) : (
@@ -1873,7 +1873,7 @@ export default function AnalyticsPage() {
                           return (
                             <div
                               key={gKey}
-                              className="overflow-hidden rounded-2xl bg-[var(--surface-bg)]"
+                              className="overflow-hidden rounded-control bg-[var(--surface-bg)]"
                             >
                               <div className="flex items-stretch">
                                 <span
@@ -1894,7 +1894,7 @@ export default function AnalyticsPage() {
                                         })}
                                       </p>
                                     </div>
-                                    <p className="shrink-0 text-sm font-semibold tabular-nums text-red-800">
+                                    <p className="shrink-0 text-sm font-semibold tabular-nums text-neg">
                                       <Money
                                         amount={group.total}
                                         currency={currency}
@@ -1980,7 +1980,7 @@ export default function AnalyticsPage() {
                                                   locale={locale}
                                                 />
                                               </span>
-                                              <span className="text-[10px] text-[var(--muted)]">
+                                              <span className="text-caption text-[var(--muted)]">
                                                 {fill(t("ofThisGroup"), {
                                                   pct: String(pct),
                                                 })}
@@ -2006,7 +2006,7 @@ export default function AnalyticsPage() {
                                             {logHref ? (
                                               <Link
                                                 href={logHref}
-                                                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-xl px-1 py-1 transition hover:bg-[var(--panel-soft)] active:scale-[0.99]"
+                                                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-tile px-1 py-1 transition hover:bg-[var(--panel-soft)] active:scale-[0.99]"
                                               >
                                                 {row}
                                               </Link>
@@ -2061,7 +2061,7 @@ export default function AnalyticsPage() {
                           ? { excludeCommitments: "1" }
                           : {}),
                       }).toString()}`}
-                      className="mt-3 flex w-full items-center justify-center rounded-2xl bg-[var(--accent-a)] px-4 py-3 text-base font-bold text-[var(--accent-a-fg)] transition hover:opacity-95 active:scale-[0.99]"
+                      className="mt-3 flex w-full items-center justify-center rounded-control bg-[var(--accent-a)] px-4 py-3 text-base font-bold text-[var(--accent-a-fg)] transition hover:opacity-95 active:scale-[0.99]"
                     >
                       {t("seeLogs")}
                     </Link>

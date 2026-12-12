@@ -65,7 +65,7 @@ export function CashWithdrawalChart({
   tone = "accent",
 }: Props) {
   const activeBar =
-    tone === "income" ? "bg-emerald-600" : "bg-[var(--accent-b)]";
+    tone === "income" ? "bg-pos" : "bg-[var(--accent-b)]";
   const totals = new Map<string, number>();
   for (const item of items) {
     totals.set(
@@ -120,7 +120,7 @@ export function CashWithdrawalChart({
         })}
       </div>
       {!compact ? (
-        <figcaption className="mt-2 flex justify-between text-[10px] font-medium text-[var(--muted)]">
+        <figcaption className="mt-2 flex justify-between text-caption font-medium text-[var(--muted)]">
           <span>{formatDate(periodFrom, locale, true)}</span>
           <span>{formatDate(middleDay, locale, true)}</span>
           <span>{formatDate(periodTo, locale, true)}</span>

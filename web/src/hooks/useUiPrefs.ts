@@ -40,11 +40,9 @@ export function useUiPrefs() {
  */
 export function useMoneyVisible() {
   const prefs = useUiPrefs();
-  const [visible, setVisible] = useState(() => {
-    // Prefer hidden on SSR so balances never flash before prefs hydrate.
-    if (typeof window === "undefined") return false;
-    return moneyVisibleFromPrefs();
-  });
+  // Start hidden on server and first client render (no hydration mismatch,
+  // balances never flash); the effect below applies the saved preference.
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     setVisible(moneyVisibleFromPrefs(prefs));

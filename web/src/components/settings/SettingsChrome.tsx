@@ -31,7 +31,7 @@ export function SettingsPage({
     <PageShell>
       <SettingsBack />
       <header className="mt-1">
-        <h1 className="text-[1.65rem] font-bold leading-tight tracking-tight text-[var(--foreground)]">
+        <h1 className="text-[1.65rem] font-extrabold leading-tight tracking-tight text-fg">
           {title}
         </h1>
         {hint ? (
@@ -55,7 +55,7 @@ export function SettingsCard({
 }) {
   return (
     <section
-      className={`surface space-y-3.5 rounded-[1.35rem] p-4 ${className}`.trim()}
+      className={`surface space-y-3.5 rounded-card p-4 ${className}`.trim()}
     >
       {children}
     </section>
@@ -82,20 +82,20 @@ export function PrefToggle({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-start gap-3 rounded-[1.15rem] bg-[var(--panel-soft)] px-3.5 py-3.5 text-start transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
+      className="flex w-full items-start gap-3 rounded-control bg-[var(--panel-soft)] px-3.5 py-3.5 text-start transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold leading-tight text-[var(--foreground)]">
+        <span className="block text-body font-bold leading-tight text-[var(--foreground)]">
           {label}
         </span>
-        <span className="mt-1 block text-xs leading-snug text-[var(--muted)]">
+        <span className="mt-1 block text-caption text-muted">
           {hint}
         </span>
       </span>
       <span
         className={`mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full px-0.5 transition ${
           checked
-            ? "justify-end bg-[var(--cta-bg)]"
+            ? "justify-end bg-[var(--accent-b)]"
             : "justify-start bg-[var(--input-border)]"
         }`}
         aria-hidden

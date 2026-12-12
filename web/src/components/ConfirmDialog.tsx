@@ -82,14 +82,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => close(false)}
-                className="min-h-12 flex-1 rounded-2xl bg-[var(--panel-soft)] px-4 text-base font-semibold text-[var(--muted)]"
+                className="min-h-12 flex-1 rounded-control bg-panel px-4 text-base font-semibold text-[var(--muted)]"
               >
                 {pending.cancelLabel ?? t("cancel")}
               </button>
               <button
                 type="button"
                 onClick={() => close(true)}
-                className={`min-h-12 flex-1 rounded-2xl px-4 text-base font-semibold shadow-sm transition ${confirmClass}`}
+                className={`min-h-12 flex-1 rounded-control px-4 text-base font-bold shadow-sm transition ${confirmClass}`}
               >
                 {pending.confirmLabel ?? t("confirm")}
               </button>

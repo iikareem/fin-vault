@@ -245,7 +245,7 @@ function PeriodMonthPicker({
 
   return (
     <div className="w-full space-y-2">
-      <section className="surface rounded-[1.5rem] px-2 py-3">
+      <section className="surface rounded-card px-2 py-3">
         <div className="flex items-center gap-1">
           {withArrows ? (
             <button
@@ -292,7 +292,7 @@ function PeriodMonthPicker({
         ) : null}
       </section>
       <select
-        className="field w-full !rounded-[1.15rem] text-sm"
+        className="field w-full !rounded-control text-sm"
         value={value}
         onChange={(e) => {
           if (e.target.value) onChange(e.target.value);
@@ -903,13 +903,13 @@ export default function SubscriptionsPage() {
       </div>
 
       {error ? (
-        <p className="mt-3 rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-800">
+        <p className="mt-3 rounded-control bg-neg-soft px-4 py-3 text-sm text-neg">
           {error}
         </p>
       ) : null}
 
       {data ? (
-        <section className="surface mt-4 overflow-hidden rounded-[1.5rem] p-4">
+        <section className="surface mt-4 overflow-hidden rounded-card p-4">
           <div className="flex justify-center">
             <ProgressRing
               paid={paidN}
@@ -926,27 +926,27 @@ export default function SubscriptionsPage() {
             />
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-2xl bg-[var(--panel-soft)] px-2 py-2.5">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--muted)]">
+            <div className="rounded-control bg-[var(--panel-soft)] px-2 py-2.5">
+              <p className="text-caption font-medium uppercase tracking-wide text-[var(--muted)]">
                 {t("subsMonthly")}
               </p>
               <p className="mt-0.5 text-sm font-semibold tabular-nums text-[var(--foreground)]">
                 <Money amount={data.monthlyTotal} currency={currency} locale={locale} />
               </p>
             </div>
-            <div className="rounded-2xl bg-[var(--soft-emerald)] px-2 py-2.5">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-emerald-800/80 dark:text-emerald-300/80">
+            <div className="rounded-control bg-[var(--soft-emerald)] px-2 py-2.5">
+              <p className="text-caption font-medium uppercase tracking-wide text-pos">
                 {t("subsPaidAmount")}
               </p>
-              <p className="mt-0.5 text-sm font-semibold tabular-nums text-emerald-800 dark:text-emerald-300">
+              <p className="mt-0.5 text-sm font-semibold tabular-nums text-pos">
                 <Money amount={data.paidAmount} currency={currency} locale={locale} />
               </p>
             </div>
-            <div className="rounded-2xl bg-[var(--soft-amber)] px-2 py-2.5">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-amber-900/80 dark:text-amber-200/80">
+            <div className="rounded-control bg-[var(--soft-amber)] px-2 py-2.5">
+              <p className="text-caption font-medium uppercase tracking-wide text-warn">
                 {t("subsStillDue")}
               </p>
-              <p className="mt-0.5 text-sm font-semibold tabular-nums text-amber-900 dark:text-amber-200">
+              <p className="mt-0.5 text-sm font-semibold tabular-nums text-warn">
                 <Money amount={data.dueAmount} currency={currency} locale={locale} />
               </p>
             </div>
@@ -964,13 +964,13 @@ export default function SubscriptionsPage() {
             return !v;
           });
         }}
-        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-[var(--cta-bg)] text-base font-semibold text-[var(--cta-fg)] shadow-sm"
+        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] shadow-sm"
       >
         {showAdd ? t("subsCancel") : `＋ ${t("subsAdd")}`}
       </button>
 
       {showAdd ? (
-        <form onSubmit={onAdd} className="surface mt-3 space-y-3 rounded-[1.75rem] p-4">
+        <form onSubmit={onAdd} className="surface mt-3 space-y-3 rounded-card p-4">
           <div>
             <p className="mb-1.5 text-sm font-medium">{t("subsKind")}</p>
             <div className="seg grid grid-cols-2 gap-1 sm:grid-cols-4">
@@ -990,7 +990,7 @@ export default function SubscriptionsPage() {
           <label className="block text-sm font-medium">
             {t("subsName")}
             <input
-              className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
+              className="mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("subsNamePlaceholder")}
@@ -1001,7 +1001,7 @@ export default function SubscriptionsPage() {
             <label className="block text-sm font-medium">
               {t("subsAmount")}
               <input
-                className="amount-input mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
+                className="amount-input mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
                 inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
@@ -1010,7 +1010,7 @@ export default function SubscriptionsPage() {
             <label className="block text-sm font-medium">
               {t("subsBillingDay")}
               <select
-                className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
+                className="mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
                 value={billingDay}
                 onChange={(e) => setBillingDay(Number(e.target.value))}
               >
@@ -1039,7 +1039,7 @@ export default function SubscriptionsPage() {
             <label className="block text-sm font-medium">
               {t("subsTotalInstallments")}
               <input
-                className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
+                className="mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
                 inputMode="numeric"
                 value={totalInstallments}
                 onChange={(e) => setTotalInstallments(e.target.value)}
@@ -1062,7 +1062,7 @@ export default function SubscriptionsPage() {
           <label className="block text-sm font-medium">
             {t("subsWallet")}
             <select
-              className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
+              className="mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
             >
@@ -1076,7 +1076,7 @@ export default function SubscriptionsPage() {
           <label className="block text-sm font-medium">
             {t("subsNote")}
             <input
-              className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
+              className="mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={200}
@@ -1091,7 +1091,7 @@ export default function SubscriptionsPage() {
                   type="button"
                   onClick={() => setColor(c)}
                   className={`h-8 w-8 rounded-full ${
-                    color === c ? "ring-2 ring-offset-2 ring-stone-900" : ""
+                    color === c ? "ring-2 ring-offset-2 ring-[var(--input-border)]" : ""
                   }`}
                   style={{ backgroundColor: c }}
                   aria-label={c}
@@ -1102,7 +1102,7 @@ export default function SubscriptionsPage() {
           <button
             type="submit"
             disabled={busy}
-            className="flex min-h-12 w-full items-center justify-center rounded-3xl bg-[var(--accent-b,#0369a1)] text-base font-semibold text-white disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center rounded-card bg-[var(--accent-b,#0369a1)] text-base font-semibold text-white disabled:opacity-60"
           >
             {busy ? t("saving") : t("subsSave")}
           </button>
@@ -1118,7 +1118,7 @@ export default function SubscriptionsPage() {
             {unpaid.map((sub) => (
               <li
                 key={sub.id}
-                className="surface overflow-hidden rounded-[1.35rem]"
+                className="surface overflow-hidden rounded-card"
               >
                 <div className="min-w-0 flex-1 p-3.5">
                     <div className="flex items-start gap-3">
@@ -1150,7 +1150,7 @@ export default function SubscriptionsPage() {
                             </span>
                           </p>
                         </div>
-                        <p className="shrink-0 text-base font-bold tabular-nums text-amber-800 dark:text-amber-300">
+                        <p className="shrink-0 text-base font-bold tabular-nums text-warn">
                           <Money
                             amount={sub.amount}
                             currency={currency}
@@ -1161,7 +1161,7 @@ export default function SubscriptionsPage() {
                     </div>
 
                     {confirmPayId === sub.id ? (
-                      <div className="mt-3 space-y-2 rounded-2xl bg-[var(--panel-soft)] p-3">
+                      <div className="mt-3 space-y-2 rounded-control bg-[var(--panel-soft)] p-3">
                         <p className="text-sm leading-relaxed">
                           {fill(t("subsPayConfirm"), {
                             name: sub.name,
@@ -1173,7 +1173,7 @@ export default function SubscriptionsPage() {
                           <label className="block text-sm font-medium">
                             {t("subsWallet")}
                             <select
-                              className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                              className="mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                               value={payAccountId}
                               onChange={(e) => setPayAccountId(e.target.value)}
                             >
@@ -1190,7 +1190,7 @@ export default function SubscriptionsPage() {
                             type="button"
                             disabled={payingId === sub.id}
                             onClick={() => confirmPay(sub.id)}
-                            className="flex min-h-11 flex-1 items-center justify-center rounded-2xl bg-stone-900 text-sm font-semibold text-white disabled:opacity-60"
+                            className="flex min-h-11 flex-1 items-center justify-center rounded-control bg-[var(--accent-b)] text-sm font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
                           >
                             {payingId === sub.id
                               ? t("saving")
@@ -1199,14 +1199,14 @@ export default function SubscriptionsPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmPayId("")}
-                            className="min-h-11 rounded-2xl px-4 text-sm font-semibold text-[var(--muted)]"
+                            className="min-h-11 rounded-control px-4 text-sm font-semibold text-[var(--muted)]"
                           >
                             {t("subsCancel")}
                           </button>
                         </div>
                       </div>
                     ) : confirmSkipId === sub.id ? (
-                      <div className="mt-3 space-y-2 rounded-2xl bg-[var(--panel-soft)] p-3">
+                      <div className="mt-3 space-y-2 rounded-control bg-[var(--panel-soft)] p-3">
                         <p className="text-sm leading-relaxed">
                           {t("subsSkipConfirm")}
                         </p>
@@ -1215,7 +1215,7 @@ export default function SubscriptionsPage() {
                             type="button"
                             disabled={skippingId === sub.id}
                             onClick={() => confirmSkip(sub.id)}
-                            className="flex min-h-11 flex-1 items-center justify-center rounded-2xl bg-stone-900 text-sm font-semibold text-white disabled:opacity-60"
+                            className="flex min-h-11 flex-1 items-center justify-center rounded-control bg-[var(--accent-b)] text-sm font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
                           >
                             {skippingId === sub.id
                               ? t("saving")
@@ -1224,7 +1224,7 @@ export default function SubscriptionsPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmSkipId("")}
-                            className="min-h-11 rounded-2xl px-4 text-sm font-semibold text-[var(--muted)]"
+                            className="min-h-11 rounded-control px-4 text-sm font-semibold text-[var(--muted)]"
                           >
                             {t("subsCancel")}
                           </button>
@@ -1235,14 +1235,14 @@ export default function SubscriptionsPage() {
                         <button
                           type="button"
                           onClick={() => openPay(sub)}
-                          className="min-h-10 rounded-2xl bg-stone-900 px-4 text-sm font-semibold text-white"
+                          className="min-h-10 rounded-control bg-[var(--accent-b)] px-4 text-sm font-semibold text-[var(--accent-b-fg)]"
                         >
                           {t("subsMarkPaid")}
                         </button>
                         <button
                           type="button"
                           onClick={() => openSkip(sub)}
-                          className="min-h-10 rounded-2xl bg-[var(--panel-soft)] px-3 text-sm font-semibold"
+                          className="min-h-10 rounded-control bg-[var(--panel-soft)] px-3 text-sm font-semibold"
                         >
                           {t("subsSkip")}
                         </button>
@@ -1251,7 +1251,7 @@ export default function SubscriptionsPage() {
                             type="button"
                             disabled={togglingId === sub.id}
                             onClick={() => setInstallmentActive(sub.id, false)}
-                            className="min-h-10 rounded-2xl bg-[var(--panel-soft)] px-3 text-sm font-semibold disabled:opacity-60"
+                            className="min-h-10 rounded-control bg-[var(--panel-soft)] px-3 text-sm font-semibold disabled:opacity-60"
                           >
                             {togglingId === sub.id
                               ? t("saving")
@@ -1261,7 +1261,7 @@ export default function SubscriptionsPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(sub)}
-                          className="min-h-10 rounded-2xl bg-[var(--panel-soft)] px-3 text-sm font-semibold"
+                          className="min-h-10 rounded-control bg-[var(--panel-soft)] px-3 text-sm font-semibold"
                         >
                           {t("subsEdit")}
                         </button>
@@ -1287,19 +1287,19 @@ export default function SubscriptionsPage() {
                           ))}
                         </div>
                         <input
-                          className="w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                          className="w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
                         />
                         <div className="grid grid-cols-2 gap-2">
                           <input
-                            className="amount-input w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                            className="amount-input w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                             inputMode="decimal"
                             value={editAmount}
                             onChange={(e) => setEditAmount(e.target.value)}
                           />
                           <select
-                            className="w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                            className="w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                             value={editDay}
                             onChange={(e) => setEditDay(Number(e.target.value))}
                           >
@@ -1316,7 +1316,7 @@ export default function SubscriptionsPage() {
                           <label className="block text-sm font-medium">
                             {t("subsTotalInstallments")}
                             <input
-                              className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                              className="mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                               inputMode="numeric"
                               value={editTotalInstallments}
                               onChange={(e) =>
@@ -1349,7 +1349,7 @@ export default function SubscriptionsPage() {
                           />
                         ) : null}
                         <select
-                          className="w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                          className="w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                           value={editAccountId}
                           onChange={(e) => setEditAccountId(e.target.value)}
                         >
@@ -1360,7 +1360,7 @@ export default function SubscriptionsPage() {
                           ))}
                         </select>
                         <input
-                          className="w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                          className="w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                           value={editNote}
                           onChange={(e) => setEditNote(e.target.value)}
                           placeholder={t("subsNote")}
@@ -1373,7 +1373,7 @@ export default function SubscriptionsPage() {
                               onClick={() => setEditColor(c)}
                               className={`h-7 w-7 rounded-full ${
                                 editColor === c
-                                  ? "ring-2 ring-offset-2 ring-stone-900"
+                                  ? "ring-2 ring-offset-2 ring-[var(--input-border)]"
                                   : ""
                               }`}
                               style={{ backgroundColor: c }}
@@ -1384,14 +1384,14 @@ export default function SubscriptionsPage() {
                           <button
                             type="submit"
                             disabled={busy}
-                            className="min-h-10 rounded-2xl bg-stone-900 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                            className="min-h-10 rounded-control bg-[var(--accent-b)] px-4 text-sm font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
                           >
                             {t("subsSave")}
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditId("")}
-                            className="min-h-10 rounded-2xl px-3 text-sm font-semibold text-[var(--muted)]"
+                            className="min-h-10 rounded-control px-3 text-sm font-semibold text-[var(--muted)]"
                           >
                             {t("subsCancel")}
                           </button>
@@ -1399,7 +1399,7 @@ export default function SubscriptionsPage() {
                             type="button"
                             disabled={deletingId === sub.id}
                             onClick={() => onDelete(sub.id)}
-                            className="min-h-10 rounded-2xl px-3 text-sm font-semibold text-red-700"
+                            className="min-h-10 rounded-control px-3 text-sm font-semibold text-neg"
                           >
                             {deletingId === sub.id
                               ? t("saving")
@@ -1424,7 +1424,7 @@ export default function SubscriptionsPage() {
             {scheduled.map((sub) => (
               <li
                 key={sub.id}
-                className="surface overflow-hidden rounded-[1.5rem]"
+                className="surface overflow-hidden rounded-card"
               >
                 <div className="flex items-stretch gap-0">
                   <div
@@ -1442,7 +1442,7 @@ export default function SubscriptionsPage() {
                           {kindLabel(sub.kind ?? "SUBSCRIPTION", t)} ·{" "}
                           {categoryLabel(sub.category, locale, t)}
                         </p>
-                        <p className="mt-1 text-xs font-medium text-sky-800">
+                        <p className="mt-1 text-xs font-medium text-[var(--accent-b-text)]">
                           {fill(t("subsStartsIn"), {
                             month: periodLabel(
                               sub.startPeriodKey,
@@ -1464,7 +1464,7 @@ export default function SubscriptionsPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(sub)}
-                        className="min-h-10 rounded-2xl bg-[var(--panel-soft)] px-3 text-sm font-semibold"
+                        className="min-h-10 rounded-control bg-[var(--panel-soft)] px-3 text-sm font-semibold"
                       >
                         {t("subsEdit")}
                       </button>
@@ -1486,7 +1486,7 @@ export default function SubscriptionsPage() {
             {skipped.map((sub) => (
               <li
                 key={sub.id}
-                className="surface overflow-hidden rounded-[1.35rem]"
+                className="surface overflow-hidden rounded-card"
               >
                 <div className="min-w-0 flex-1 p-3.5">
                   <div className="flex items-start gap-3">
@@ -1525,7 +1525,7 @@ export default function SubscriptionsPage() {
                       type="button"
                       disabled={unskippingId === sub.id}
                       onClick={() => confirmUnskip(sub.id)}
-                      className="min-h-9 rounded-2xl px-3 text-xs font-semibold text-[var(--muted)] disabled:opacity-60"
+                      className="min-h-9 rounded-control px-3 text-xs font-semibold text-[var(--muted)] disabled:opacity-60"
                     >
                       {unskippingId === sub.id
                         ? t("saving")
@@ -1534,7 +1534,7 @@ export default function SubscriptionsPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(sub)}
-                      className="min-h-9 rounded-2xl px-3 text-xs font-semibold text-[var(--muted)]"
+                      className="min-h-9 rounded-control px-3 text-xs font-semibold text-[var(--muted)]"
                     >
                       {t("subsEdit")}
                     </button>
@@ -1555,7 +1555,7 @@ export default function SubscriptionsPage() {
             {paid.map((sub) => (
               <li
                 key={sub.id}
-                className="surface overflow-hidden rounded-[1.35rem]"
+                className="surface overflow-hidden rounded-card"
               >
                 <div className="min-w-0 flex-1 p-3.5">
                   <div className="flex items-start gap-3">
@@ -1577,7 +1577,7 @@ export default function SubscriptionsPage() {
                           ) : null}
                         </p>
                       </div>
-                      <p className="shrink-0 text-base font-bold tabular-nums text-emerald-800 dark:text-emerald-300">
+                      <p className="shrink-0 text-base font-bold tabular-nums text-pos">
                         <Money
                           amount={sub.amount}
                           currency={currency}
@@ -1587,14 +1587,14 @@ export default function SubscriptionsPage() {
                     </div>
                   </div>
                   {confirmUnpayId === sub.id ? (
-                    <div className="mt-3 space-y-2 rounded-2xl bg-[var(--panel-soft)] p-3">
+                    <div className="mt-3 space-y-2 rounded-control bg-[var(--panel-soft)] p-3">
                       <p className="text-sm">{t("subsUnpayConfirm")}</p>
                       <div className="flex gap-2">
                         <button
                           type="button"
                           disabled={unpayingId === sub.id}
                           onClick={() => confirmUnpay(sub.id)}
-                          className="min-h-10 rounded-2xl bg-stone-900 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                          className="min-h-10 rounded-control bg-[var(--accent-b)] px-4 text-sm font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
                         >
                           {unpayingId === sub.id
                             ? t("saving")
@@ -1603,7 +1603,7 @@ export default function SubscriptionsPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmUnpayId("")}
-                          className="min-h-10 rounded-2xl px-3 text-sm font-semibold text-[var(--muted)]"
+                          className="min-h-10 rounded-control px-3 text-sm font-semibold text-[var(--muted)]"
                         >
                           {t("subsCancel")}
                         </button>
@@ -1618,7 +1618,7 @@ export default function SubscriptionsPage() {
                           setConfirmPayId("");
                           setConfirmSkipId("");
                         }}
-                        className="min-h-9 rounded-2xl px-3 text-xs font-semibold text-[var(--muted)]"
+                        className="min-h-9 rounded-control px-3 text-xs font-semibold text-[var(--muted)]"
                       >
                         {t("subsUndoPay")}
                       </button>
@@ -1627,7 +1627,7 @@ export default function SubscriptionsPage() {
                           type="button"
                           disabled={togglingId === sub.id}
                           onClick={() => setInstallmentActive(sub.id, false)}
-                          className="min-h-9 rounded-2xl px-3 text-xs font-semibold text-[var(--muted)] disabled:opacity-60"
+                          className="min-h-9 rounded-control px-3 text-xs font-semibold text-[var(--muted)] disabled:opacity-60"
                         >
                           {togglingId === sub.id
                             ? t("saving")
@@ -1637,7 +1637,7 @@ export default function SubscriptionsPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(sub)}
-                        className="min-h-9 rounded-2xl px-3 text-xs font-semibold text-[var(--muted)]"
+                        className="min-h-9 rounded-control px-3 text-xs font-semibold text-[var(--muted)]"
                       >
                         {t("subsEdit")}
                       </button>
@@ -1662,19 +1662,19 @@ export default function SubscriptionsPage() {
                         ))}
                       </div>
                       <input
-                        className="w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                        className="w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <input
-                          className="amount-input w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                          className="amount-input w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                           inputMode="decimal"
                           value={editAmount}
                           onChange={(e) => setEditAmount(e.target.value)}
                         />
                         <select
-                          className="w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                          className="w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                           value={editDay}
                           onChange={(e) => setEditDay(Number(e.target.value))}
                         >
@@ -1691,7 +1691,7 @@ export default function SubscriptionsPage() {
                         <label className="block text-sm font-medium">
                           {t("subsTotalInstallments")}
                           <input
-                            className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                            className="mt-1 w-full rounded-control border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
                             inputMode="numeric"
                             value={editTotalInstallments}
                             onChange={(e) =>
@@ -1720,14 +1720,14 @@ export default function SubscriptionsPage() {
                         <button
                           type="submit"
                           disabled={busy}
-                          className="min-h-10 rounded-2xl bg-stone-900 px-4 text-sm font-semibold text-white"
+                          className="min-h-10 rounded-control bg-[var(--accent-b)] px-4 text-sm font-semibold text-[var(--accent-b-fg)]"
                         >
                           {t("subsSave")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditId("")}
-                          className="min-h-10 rounded-2xl px-3 text-sm font-semibold text-[var(--muted)]"
+                          className="min-h-10 rounded-control px-3 text-sm font-semibold text-[var(--muted)]"
                         >
                           {t("subsCancel")}
                         </button>
@@ -1735,7 +1735,7 @@ export default function SubscriptionsPage() {
                           type="button"
                           disabled={deletingId === sub.id}
                           onClick={() => onDelete(sub.id)}
-                          className="min-h-10 rounded-2xl px-3 text-sm font-semibold text-red-700"
+                          className="min-h-10 rounded-control px-3 text-sm font-semibold text-neg"
                         >
                           {t("subsDelete")}
                         </button>
@@ -1758,7 +1758,7 @@ export default function SubscriptionsPage() {
             {closedInstallments.map((sub) => (
               <li
                 key={sub.id}
-                className="surface flex items-stretch overflow-hidden rounded-[1.5rem] opacity-75"
+                className="surface flex items-stretch overflow-hidden rounded-card opacity-75"
               >
                 <div
                   className="w-1.5 shrink-0"
@@ -1794,7 +1794,7 @@ export default function SubscriptionsPage() {
                       type="button"
                       disabled={togglingId === sub.id}
                       onClick={() => setInstallmentActive(sub.id, true)}
-                      className="min-h-9 rounded-2xl bg-stone-900 px-3 text-xs font-semibold text-white disabled:opacity-60"
+                      className="min-h-9 rounded-control bg-[var(--accent-b)] px-3 text-xs font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
                     >
                       {togglingId === sub.id
                         ? t("saving")
@@ -1803,7 +1803,7 @@ export default function SubscriptionsPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(sub)}
-                      className="min-h-9 rounded-2xl px-3 text-xs font-semibold text-[var(--muted)]"
+                      className="min-h-9 rounded-control px-3 text-xs font-semibold text-[var(--muted)]"
                     >
                       {t("subsEdit")}
                     </button>

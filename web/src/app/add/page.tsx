@@ -621,7 +621,7 @@ function AddForm() {
   }
 
   const modeChip = (active: boolean) =>
-    `chip shrink-0 whitespace-nowrap ${active ? "chip-active" : ""}`;
+    `chip min-w-0 gap-1.5 !rounded-control text-body-sm ${active ? "chip-active" : ""}`;
 
   const selectedCategory = categories.find((c) => c.id === categoryId);
   const selectedPerson = people.find((p) => p.id === toUserId);
@@ -680,12 +680,12 @@ function AddForm() {
     const strong = role === "from";
     if (savings) {
       return strong
-        ? "bg-amber-100 text-amber-950 ring-2 ring-amber-400/90 dark:bg-amber-950/50 dark:text-amber-100 dark:ring-amber-600/80"
-        : "bg-amber-50/80 text-amber-950 ring-1 ring-amber-200/80 dark:bg-amber-950/25 dark:text-amber-100 dark:ring-amber-800/50";
+        ? "bg-warn-soft text-fg ring-2 ring-[color-mix(in_srgb,var(--warn)_55%,transparent)]"
+        : "bg-warn-soft/60 text-fg ring-1 ring-[color-mix(in_srgb,var(--warn)_25%,transparent)]";
     }
     return strong
-      ? "bg-emerald-100 text-emerald-950 ring-2 ring-emerald-400/90 dark:bg-emerald-950/50 dark:text-emerald-100 dark:ring-emerald-600/80"
-      : "bg-emerald-50/80 text-emerald-950 ring-1 ring-emerald-200/80 dark:bg-emerald-950/25 dark:text-emerald-100 dark:ring-emerald-800/50";
+      ? "bg-pos-soft text-fg ring-2 ring-[color-mix(in_srgb,var(--pos)_55%,transparent)]"
+      : "bg-pos-soft/60 text-fg ring-1 ring-[color-mix(in_srgb,var(--pos)_25%,transparent)]";
   }
 
   function swapTransferDirection() {
@@ -711,20 +711,20 @@ function AddForm() {
         : "muted";
   const walletToneClass =
     walletTone === "savings"
-      ? "bg-amber-100 text-amber-950 ring-amber-300/80 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-700/60"
+      ? "bg-warn-soft text-fg ring-[color-mix(in_srgb,var(--warn)_30%,transparent)]"
       : walletTone === "current"
-        ? "bg-emerald-100 text-emerald-950 ring-emerald-300/80 dark:bg-emerald-950/40 dark:text-emerald-100 dark:ring-emerald-700/60"
+        ? "bg-pos-soft text-fg ring-[color-mix(in_srgb,var(--pos)_30%,transparent)]"
         : walletTone === "track"
-          ? "bg-stone-100 text-stone-800 ring-stone-300/80 dark:bg-stone-800/60 dark:text-stone-100 dark:ring-stone-600/60"
+          ? "bg-panel text-fg ring-[var(--input-border)]"
           : "bg-[var(--panel-soft)] text-[var(--foreground)] ring-[var(--input-border)]";
 
   return (
     <PageShell>
-      <h1 className="text-lg font-semibold">➕ {t("navAdd")}</h1>
-      <p className="mt-1 text-sm text-[var(--muted)]">{t("whatHappened")}</p>
+      <h1 className="text-2xl font-extrabold tracking-tight">➕ {t("navAdd")}</h1>
+      <p className="mt-1 text-body-sm text-muted">{t("whatHappened")}</p>
 
       {houseAdmin ? (
-        <div className="mt-3 -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => {
@@ -780,7 +780,7 @@ function AddForm() {
           </button>
         </div>
       ) : claimMode ? null : (
-        <div className="mt-3 -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => {
@@ -841,16 +841,16 @@ function AddForm() {
           ) : null}
         </div>
       )}
-      <p className="mt-2 text-sm leading-snug text-[var(--muted)]">{modeHint}</p>
+      <p className="mt-2.5 text-body-sm leading-snug text-muted">{modeHint}</p>
 
       <form onSubmit={onSubmit} className="mt-4 space-y-3.5">
         {transferMode ? (
-          <section className="surface space-y-3 rounded-[1.5rem] p-3.5">
+          <section className="surface space-y-3 rounded-card p-4">
             <div className="space-y-2">
               <div
-                className={`rounded-2xl px-3.5 py-3 ${walletToneBox(fromWallet, "from")}`}
+                className={`rounded-control px-3.5 py-3 ${walletToneBox(fromWallet, "from")}`}
               >
-                <p className="text-[11px] font-medium opacity-70">
+                <p className="text-caption font-medium opacity-75">
                   {t("transferFrom")}
                 </p>
                 <div className="mt-1 flex items-end justify-between gap-3">
@@ -872,7 +872,7 @@ function AddForm() {
                   type="button"
                   onClick={swapTransferDirection}
                   disabled={!accountId || !toAccountId}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--panel-soft)] text-lg font-semibold text-[var(--foreground)] ring-1 ring-[var(--input-border)] transition hover:opacity-90 active:scale-95 disabled:opacity-40"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface-bg)] text-lg font-semibold shadow-sm text-[var(--foreground)] ring-1 ring-[var(--input-border)] transition hover:opacity-90 active:scale-95 disabled:opacity-40"
                   aria-label={t("transferSwap")}
                 >
                   ⇅
@@ -880,9 +880,9 @@ function AddForm() {
               </div>
 
               <div
-                className={`rounded-2xl px-3.5 py-3 ${walletToneBox(toWallet, "to")}`}
+                className={`rounded-control px-3.5 py-3 ${walletToneBox(toWallet, "to")}`}
               >
-                <p className="text-[11px] font-medium opacity-70">
+                <p className="text-caption font-medium opacity-75">
                   {t("transferTo")}
                 </p>
                 <div className="mt-1 flex items-end justify-between gap-3">
@@ -901,13 +901,13 @@ function AddForm() {
             </div>
 
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-[var(--muted)]">
+              <span className="mb-1.5 block text-caption font-semibold text-muted">
                 {t("amount")}
               </span>
               <input
                 inputMode="decimal"
                 dir="ltr"
-                className="amount-input field text-3xl font-bold"
+                className="amount-input field !rounded-card !py-4 !text-center !text-4xl !font-extrabold !tracking-tight"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder={t("payBackAmount")}
@@ -917,8 +917,8 @@ function AddForm() {
               <p
                 className={`mt-1.5 text-xs font-medium ${
                   transferOver
-                    ? "text-red-700"
-                    : "text-[var(--muted)]"
+                    ? "text-neg"
+                    : "text-muted"
                 }`}
               >
                 {transferOver
@@ -930,8 +930,8 @@ function AddForm() {
             </label>
 
             {transferValue > 0 && !transferOver ? (
-              <div className="rounded-2xl bg-[var(--panel-soft)] px-3.5 py-3 ring-1 ring-[var(--input-border)]">
-                <p className="text-[11px] font-medium text-[var(--muted)]">
+              <div className="rounded-control bg-panel px-3.5 py-3 ring-1 ring-[var(--input-border)]">
+                <p className="text-caption font-medium text-muted">
                   {t("transferAfterMove")}
                 </p>
                 <div className="mt-2 space-y-2">
@@ -984,13 +984,13 @@ function AddForm() {
         {withdrawMode ? (
           <div className="space-y-3">
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-[var(--muted)]">
+              <span className="mb-1.5 block text-caption font-semibold text-muted">
                 {t("amount")}
               </span>
               <input
                 inputMode="decimal"
                 dir="ltr"
-                className="amount-input field text-3xl font-bold"
+                className="amount-input field !rounded-card !py-4 !text-center !text-4xl !font-extrabold !tracking-tight"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0"
@@ -998,7 +998,7 @@ function AddForm() {
               />
               <p
                 className={`mt-1.5 text-xs font-medium ${
-                  withdrawOver ? "text-red-700" : "text-[var(--muted)]"
+                  withdrawOver ? "text-neg" : "text-muted"
                 }`}
               >
                 {withdrawSaveBlocked
@@ -1014,8 +1014,8 @@ function AddForm() {
             </label>
 
             {withdrawNeedsTransfer ? (
-              <div className="rounded-2xl bg-amber-50 px-3.5 py-3 ring-1 ring-amber-300/80 dark:bg-amber-950/35 dark:ring-amber-700/60">
-                <p className="text-sm leading-snug text-amber-950 dark:text-amber-100">
+              <div className="rounded-control bg-warn-soft px-3.5 py-3 ring-1 ring-[color-mix(in_srgb,var(--warn)_35%,transparent)]">
+                <p className="text-sm leading-snug text-fg">
                   {withdrawCurrentBal <= 0.001
                     ? t("cashWithdrawSmartTipEmpty", {
                         savings: money(
@@ -1038,14 +1038,14 @@ function AddForm() {
                       })}
                 </p>
                 {withdrawCanCoverFromSavings ? (
-                  <label className="mt-2.5 flex cursor-pointer items-start gap-2.5 rounded-xl bg-amber-100/80 px-3 py-2.5 ring-1 ring-amber-300/70 dark:bg-amber-950/50 dark:ring-amber-700/50">
+                  <label className="mt-2.5 flex cursor-pointer items-start gap-2.5 rounded-tile bg-[var(--surface-bg)] px-3 py-2.5 ring-1 ring-[color-mix(in_srgb,var(--warn)_35%,transparent)]">
                     <input
                       type="checkbox"
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-amber-700"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--warn)]"
                       checked={withdrawUseSavings}
                       onChange={(e) => setWithdrawUseSavings(e.target.checked)}
                     />
-                    <span className="text-sm font-semibold leading-snug text-amber-950 dark:text-amber-100">
+                    <span className="text-sm font-semibold leading-snug text-fg">
                       {t("cashWithdrawUseSavings", {
                         amount: money(
                           withdrawShortfall,
@@ -1056,7 +1056,7 @@ function AddForm() {
                     </span>
                   </label>
                 ) : transferValue > 0 ? (
-                  <p className="mt-2 text-xs font-medium text-red-700 dark:text-red-300">
+                  <p className="mt-2 text-caption font-medium text-neg">
                     {t("cashWithdrawNeedMoreSavings")}
                   </p>
                 ) : null}
@@ -1074,7 +1074,7 @@ function AddForm() {
 
         {!transferMode && !withdrawMode && (giveMode || coverMode) ? (
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-[var(--muted)]">
+            <span className="mb-1.5 block text-caption font-semibold text-muted">
               {t("giveTo")}
             </span>
             <select
@@ -1096,13 +1096,13 @@ function AddForm() {
         !withdrawMode &&
         (claimMode || coverMode || type !== "INCOME") ? (
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-[var(--muted)]">
+            <span className="mb-1.5 block text-caption font-semibold text-muted">
               {t("amount")}
             </span>
             <input
               inputMode="decimal"
               dir="ltr"
-              className="amount-input field text-3xl font-bold"
+              className="amount-input field !rounded-card !py-4 !text-center !text-4xl !font-extrabold !tracking-tight"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0"
@@ -1114,7 +1114,7 @@ function AddForm() {
 
         {personalPaid ? (
           <div>
-            <p className="mb-1.5 text-xs font-medium text-[var(--muted)]">
+            <p className="mb-1.5 text-caption font-semibold text-muted">
               {t("addPaidFrom")}
             </p>
             <div className="seg grid-cols-3">
@@ -1160,7 +1160,7 @@ function AddForm() {
         !claimMode &&
         !coverMode &&
         type === "INCOME" ? (
-          <section className="surface space-y-3 rounded-[1.5rem] p-3.5">
+          <section className="surface space-y-3 rounded-card p-4">
             <p className="text-xs font-medium text-[var(--muted)]">
               {t("splitIncomeHint")}
             </p>
@@ -1171,7 +1171,7 @@ function AddForm() {
               <input
                 inputMode="decimal"
                 dir="ltr"
-                className="amount-input field text-2xl font-bold"
+                className="amount-input field !text-center !text-2xl !font-bold"
                 value={currentAmt}
                 onChange={(e) => setCurrentAmt(e.target.value)}
                 placeholder="0"
@@ -1184,7 +1184,7 @@ function AddForm() {
               <input
                 inputMode="decimal"
                 dir="ltr"
-                className="amount-input field text-2xl font-bold"
+                className="amount-input field !text-center !text-2xl !font-bold"
                 value={savingsAmt}
                 onChange={(e) => setSavingsAmt(e.target.value)}
                 placeholder="0"
@@ -1197,7 +1197,7 @@ function AddForm() {
           <div className="space-y-2.5">
             {recentCats.length > 0 ? (
               <div>
-                <p className="mb-1.5 text-xs font-medium text-[var(--muted)]">
+                <p className="mb-1.5 text-caption font-semibold text-muted">
                   {t("addRecentCategories")}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1206,10 +1206,8 @@ function AddForm() {
                       key={c.id}
                       type="button"
                       onClick={() => setCategoryId(c.id)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                        categoryId === c.id
-                          ? "bg-emerald-800 text-white shadow"
-                          : "bg-[var(--panel-soft)] text-[var(--foreground)] ring-1 ring-[var(--input-border)]"
+                      className={`chip !min-h-9 !px-3 !py-1 text-body-sm transition ${
+                        categoryId === c.id ? "chip-active" : ""
                       }`}
                     >
                       {categoryLabel(c, locale, t)}
@@ -1231,7 +1229,7 @@ function AddForm() {
         !personalPaid &&
         !(claimMode || (!coverMode && type === "INCOME")) ? (
           <div>
-            <p className="mb-1.5 text-xs font-medium text-[var(--muted)]">
+            <p className="mb-1.5 text-caption font-semibold text-muted">
               {t("pickWalletSpend")}
             </p>
             <div className="seg grid-cols-2">
@@ -1260,7 +1258,7 @@ function AddForm() {
           </div>
         ) : null}
 
-        <div className="surface rounded-[1.5rem] p-3.5">
+        <div className="surface rounded-card p-4">
           <div className="flex gap-1.5">
             <button
               type="button"
@@ -1283,7 +1281,7 @@ function AddForm() {
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-[var(--muted)]">
+          <span className="mb-1.5 block text-caption font-semibold text-muted">
             {t("noteOptional")}
           </span>
           <input
@@ -1297,11 +1295,11 @@ function AddForm() {
         {usingOfflineData ? (
           <p className="text-sm text-[var(--muted)]">{t("usingOfflineData")}</p>
         ) : null}
-        {error ? <p className="text-sm text-red-700">{error}</p> : null}
+        {error ? <p className="text-sm font-medium text-neg">{error}</p> : null}
 
         <button
           disabled={busy || withdrawSaveBlocked}
-          className="w-full rounded-3xl bg-emerald-800 px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60"
+          className="min-h-13 w-full rounded-control bg-[var(--accent-b)] px-4 py-3.5 text-body font-bold text-[var(--accent-b-fg)] shadow-[0_8px_20px_color-mix(in_srgb,var(--accent-b)_30%,transparent)] transition active:scale-[0.99] disabled:opacity-60"
         >
           {busy ? t("saving") : `✅ ${t("save")}`}
         </button>
@@ -1318,10 +1316,10 @@ function AddForm() {
           }}
         >
           <div
-            className="surface w-full max-w-md overflow-hidden rounded-[1.75rem] shadow-2xl"
+            className="surface w-full max-w-md overflow-hidden rounded-hero shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="border-b border-[var(--surface-border)] px-4 py-3.5">
+            <div className="border-b border-line px-4 py-3.5">
               <p
                 id="add-confirm-title"
                 className="text-base font-semibold text-[var(--foreground)]"
@@ -1338,7 +1336,7 @@ function AddForm() {
                 <p className="text-xs font-medium text-[var(--muted)]">
                   {t("amount")}
                 </p>
-                <p className="mt-1 text-3xl font-bold tabular-nums text-[var(--foreground)]">
+                <p className="mt-1 text-4xl font-extrabold tracking-tight tabular-nums text-fg">
                   <Money
                     amount={confirmAmount}
                     currency={preferredCurrency}
@@ -1354,11 +1352,11 @@ function AddForm() {
               !withdrawMode ? (
                 <div className="grid grid-cols-2 gap-2">
                   {intoCurrent > 0 ? (
-                    <div className="rounded-2xl bg-emerald-100 px-3 py-2.5 ring-1 ring-emerald-300/80 dark:bg-emerald-950/40 dark:ring-emerald-700/60">
-                      <p className="text-[11px] font-medium text-emerald-900/70 dark:text-emerald-200/70">
+                    <div className="rounded-control bg-pos-soft px-3 py-2.5 ring-1 ring-[color-mix(in_srgb,var(--pos)_30%,transparent)]">
+                      <p className="text-caption font-medium text-muted">
                         {t("addConfirmInto")}
                       </p>
-                      <p className="mt-0.5 text-sm font-bold text-emerald-950 dark:text-emerald-100">
+                      <p className="mt-0.5 text-sm font-bold text-pos">
                         💵 {t("currentWallet")}
                       </p>
                       <p className="mt-1 text-sm font-semibold tabular-nums">
@@ -1371,11 +1369,11 @@ function AddForm() {
                     </div>
                   ) : null}
                   {intoSavings > 0 ? (
-                    <div className="rounded-2xl bg-amber-100 px-3 py-2.5 ring-1 ring-amber-300/80 dark:bg-amber-950/40 dark:ring-amber-700/60">
-                      <p className="text-[11px] font-medium text-amber-900/70 dark:text-amber-200/70">
+                    <div className="rounded-control bg-warn-soft px-3 py-2.5 ring-1 ring-[color-mix(in_srgb,var(--warn)_30%,transparent)]">
+                      <p className="text-caption font-medium text-muted">
                         {t("addConfirmInto")}
                       </p>
-                      <p className="mt-0.5 text-sm font-bold text-amber-950 dark:text-amber-100">
+                      <p className="mt-0.5 text-sm font-bold text-warn">
                         💰 {t("savingsWallet")}
                       </p>
                       <p className="mt-1 text-sm font-semibold tabular-nums">
@@ -1392,8 +1390,8 @@ function AddForm() {
 
               {transferMode ? (
                 <div className="space-y-2">
-                  <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-3 ring-1 ring-[var(--input-border)]">
-                    <p className="text-[11px] font-medium text-[var(--muted)]">
+                  <div className="rounded-control bg-panel px-3 py-3 ring-1 ring-[var(--input-border)]">
+                    <p className="text-caption font-medium text-muted">
                       {t("addConfirmMove")}
                     </p>
                     <p className="mt-1 text-sm font-bold leading-snug">
@@ -1403,8 +1401,8 @@ function AddForm() {
                     </p>
                   </div>
                   {transferValue > 0 ? (
-                    <div className="rounded-2xl bg-[var(--panel-soft)] px-3 py-3 ring-1 ring-[var(--input-border)]">
-                      <p className="text-[11px] font-medium text-[var(--muted)]">
+                    <div className="rounded-control bg-panel px-3 py-3 ring-1 ring-[var(--input-border)]">
+                      <p className="text-caption font-medium text-muted">
                         {t("transferAfterMove")}
                       </p>
                       <div className="mt-2 space-y-2 text-sm">
@@ -1456,22 +1454,22 @@ function AddForm() {
 
               {withdrawMode ? (
                 <div className="space-y-2">
-                  <div className="rounded-2xl bg-emerald-100 px-3 py-3 ring-1 ring-emerald-300/80 dark:bg-emerald-950/40 dark:ring-emerald-700/60">
-                    <p className="text-[11px] font-medium text-emerald-900/70 dark:text-emerald-200/70">
+                  <div className="rounded-control bg-pos-soft px-3 py-3 ring-1 ring-[color-mix(in_srgb,var(--pos)_30%,transparent)]">
+                    <p className="text-caption font-medium text-muted">
                       {t("addConfirmSource")}
                     </p>
-                    <p className="mt-0.5 text-base font-bold text-emerald-950 dark:text-emerald-100">
+                    <p className="mt-0.5 text-base font-bold text-pos">
                       💵 {t("currentWallet")}
                     </p>
-                    <p className="mt-1 text-xs leading-snug text-emerald-900/80 dark:text-emerald-200/80">
+                    <p className="mt-1 text-caption text-muted">
                       {t("cashWithdrawHint")}
                     </p>
                   </div>
                   {withdrawUseSavings &&
                   withdrawCanCoverFromSavings &&
                   withdrawShortfall > 0.001 ? (
-                    <div className="rounded-2xl bg-amber-50 px-3 py-3 ring-1 ring-amber-300/80 dark:bg-amber-950/35 dark:ring-amber-700/60">
-                      <p className="text-sm font-semibold text-amber-950 dark:text-amber-100">
+                    <div className="rounded-control bg-warn-soft px-3 py-3 ring-1 ring-[color-mix(in_srgb,var(--warn)_30%,transparent)]">
+                      <p className="text-sm font-semibold text-fg">
                         🔁{" "}
                         {t("cashWithdrawUseSavings", {
                           amount: money(
@@ -1487,8 +1485,8 @@ function AddForm() {
               ) : null}
 
               {showWalletHighlight && !transferMode && !withdrawMode ? (
-                <div className={`rounded-2xl px-3 py-3 ring-1 ${walletToneClass}`}>
-                  <p className="text-[11px] font-medium opacity-70">
+                <div className={`rounded-control px-3 py-3 ring-1 ${walletToneClass}`}>
+                  <p className="text-caption font-medium opacity-75">
                     {personalPaid && trackOnly
                       ? t("addConfirmNoCash")
                       : t("addConfirmSource")}
@@ -1549,16 +1547,16 @@ function AddForm() {
               </dl>
 
               {error ? (
-                <p className="text-sm text-red-700">{error}</p>
+                <p className="text-sm font-medium text-neg">{error}</p>
               ) : null}
             </div>
 
-            <div className="flex gap-2 border-t border-[var(--surface-border)] px-4 py-3">
+            <div className="flex gap-2 border-t border-line px-4 py-3">
               <button
                 type="button"
                 disabled={busy || withdrawSaveBlocked}
                 onClick={() => confirmSave()}
-                className="flex min-h-12 flex-1 items-center justify-center rounded-3xl bg-emerald-800 text-base font-semibold text-white disabled:opacity-60"
+                className="flex min-h-12 flex-1 items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-bold text-[var(--accent-b-fg)] disabled:opacity-60"
               >
                 {busy ? t("saving") : `✅ ${t("addConfirmAction")}`}
               </button>
@@ -1566,7 +1564,7 @@ function AddForm() {
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmOpen(false)}
-                className="min-h-12 rounded-3xl px-4 text-sm font-semibold text-[var(--muted)] disabled:opacity-60"
+                className="min-h-12 rounded-control bg-panel px-4 text-sm font-semibold text-fg disabled:opacity-60"
               >
                 {t("subsCancel")}
               </button>

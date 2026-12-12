@@ -199,13 +199,13 @@ function SavingsLogInner() {
         </p>
       </header>
 
-      <section className="surface mt-4 rounded-[1.5rem] px-4 py-4">
+      <section className="surface mt-4 rounded-card px-4 py-4">
         <p className="text-xs font-medium text-[var(--muted)]">
           {t("outFromSavings")}
         </p>
-        <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-amber-950 dark:text-amber-100">
+        <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-fg">
           {loading && !data ? (
-            <span className="cat-log-skel inline-block h-9 w-36 rounded-xl" />
+            <span className="cat-log-skel inline-block h-9 w-36 rounded-tile" />
           ) : hideAggregates ? (
             "••••"
           ) : (
@@ -234,7 +234,7 @@ function SavingsLogInner() {
         ) : null}
       </section>
 
-      <section className="surface mt-3.5 rounded-[1.5rem] px-3 py-3.5">
+      <section className="surface mt-3.5 rounded-card px-3 py-3.5">
         <div className="seg grid-cols-2">
           {(["month", "custom"] as RangeMode[]).map((mode) => (
             <button
@@ -315,7 +315,7 @@ function SavingsLogInner() {
         )}
       </section>
 
-      {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="mt-3 text-sm text-neg">{error}</p> : null}
 
       <div className="mt-5 flex items-baseline justify-between gap-3">
         <h2 className="text-base font-bold text-[var(--foreground)]">
@@ -331,14 +331,14 @@ function SavingsLogInner() {
       {loading && !data ? (
         <div className="mt-3 space-y-2.5">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="surface overflow-hidden rounded-[1.35rem]">
+            <div key={i} className="surface overflow-hidden rounded-card">
               <div className="flex justify-between px-4 py-3">
                 <span className="cat-log-skel h-4 w-28 rounded-lg" />
                 <span className="cat-log-skel h-4 w-16 rounded-lg" />
               </div>
-              <div className="space-y-2.5 border-t border-[var(--surface-border)] px-4 py-3">
-                <span className="cat-log-skel block h-10 w-full rounded-xl" />
-                <span className="cat-log-skel block h-10 w-[85%] rounded-xl" />
+              <div className="space-y-2.5 border-t border-line px-4 py-3">
+                <span className="cat-log-skel block h-10 w-full rounded-tile" />
+                <span className="cat-log-skel block h-10 w-[85%] rounded-tile" />
               </div>
             </div>
           ))}
@@ -357,7 +357,7 @@ function SavingsLogInner() {
           {data.days.map((day) => (
             <section
               key={day.date}
-              className="cat-log-day surface overflow-hidden rounded-[1.35rem]"
+              className="cat-log-day surface overflow-hidden rounded-card"
             >
               <button
                 type="button"
@@ -367,7 +367,7 @@ function SavingsLogInner() {
                 <h2 className="text-sm font-bold text-[var(--foreground)]">
                   {formatItemDate(day.date, locale)}
                 </h2>
-                <p className="text-sm font-bold tabular-nums text-amber-950 dark:text-amber-100">
+                <p className="text-sm font-bold tabular-nums text-fg">
                   {hideAggregates ? (
                     "••••"
                   ) : (
@@ -380,7 +380,7 @@ function SavingsLogInner() {
                   )}
                 </p>
               </button>
-              <ul className="border-t border-[var(--surface-border)]">
+              <ul className="border-t border-line">
                 {day.items.map((item) => {
                   const note = item.note?.trim();
                   const userName = item.user?.name;
@@ -420,7 +420,7 @@ function SavingsLogInner() {
                                 </p>
                               ) : null}
                             </div>
-                            <p className="shrink-0 text-base font-bold tabular-nums text-amber-950 dark:text-amber-100">
+                            <p className="shrink-0 text-base font-bold tabular-nums text-fg">
                               {hideAggregates ? (
                                 "••••"
                               ) : (

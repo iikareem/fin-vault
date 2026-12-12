@@ -23,7 +23,7 @@ export default function AccountSettingsPage() {
     <SettingsPage title={t("accountSection")} hint={t("accountSectionHint")}>
       <SettingsCard>
         {displayName ? (
-          <div className="flex items-center gap-3 rounded-[1.15rem] bg-[var(--panel-soft)] px-3.5 py-3.5">
+          <div className="flex items-center gap-3 rounded-control bg-[var(--panel-soft)] px-3.5 py-3.5">
             <span
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold"
               style={{
@@ -47,7 +47,7 @@ export default function AccountSettingsPage() {
         <button
           type="button"
           onClick={logout}
-          className="w-full rounded-[1.15rem] border border-[var(--input-border)] bg-[var(--surface-bg)] px-4 py-3.5 text-base font-semibold text-[var(--foreground)] transition hover:bg-[var(--panel-soft)] active:scale-[0.99]"
+          className="w-full rounded-control border border-[var(--input-border)] bg-[var(--surface-bg)] px-4 py-3.5 text-base font-semibold text-[var(--foreground)] transition hover:bg-[var(--panel-soft)] active:scale-[0.99]"
         >
           {t("logOut")}
         </button>

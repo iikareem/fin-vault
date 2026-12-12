@@ -195,10 +195,10 @@ export default function NetPage() {
           {splitCurrencies ? t("netHintSplit") : t("netHint")}
         </p>
       </header>
-      {error ? <p className="mt-2 text-red-700">{error}</p> : null}
+      {error ? <p className="mt-2 text-neg">{error}</p> : null}
 
       <section
-        className="relative mt-4 cursor-pointer select-none overflow-hidden rounded-[1.75rem] p-5 shadow-lg"
+        className="relative mt-4 cursor-pointer select-none overflow-hidden rounded-card p-5 shadow-lg"
         style={{ color: "#fff", background: "var(--wallet-b)" }}
         onClick={() => setMoneyVisible((v) => !v)}
         onKeyDown={(e) => {
@@ -309,13 +309,13 @@ export default function NetPage() {
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <div className="rounded-2xl bg-white/15 px-3 py-2.5 backdrop-blur-sm">
+                <div className="rounded-control bg-white/15 px-3 py-2.5 backdrop-blur-sm">
                   <p className="text-xs opacity-85">{t("netCashShare")}</p>
                   <p className="mt-0.5 text-lg font-bold tabular-nums">
                     {ready ? `${cashPct}%` : "…"}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-white/15 px-3 py-2.5 backdrop-blur-sm">
+                <div className="rounded-control bg-white/15 px-3 py-2.5 backdrop-blur-sm">
                   <p className="text-xs opacity-85">{t("netGoldShare")}</p>
                   <p className="mt-0.5 text-lg font-bold tabular-nums">
                     {ready ? `${goldPct}%` : "…"}
@@ -336,7 +336,7 @@ export default function NetPage() {
       ) : null}
 
       {empty ? (
-        <p className="surface mt-4 rounded-[1.5rem] px-4 py-5 text-center text-sm text-[var(--muted)]">
+        <p className="surface mt-4 rounded-card px-4 py-5 text-center text-sm text-[var(--muted)]">
           {t("netEmpty")}
         </p>
       ) : null}
@@ -397,7 +397,7 @@ export default function NetPage() {
           );
 
           const className =
-            "block rounded-[1.5rem] border border-[var(--surface-border)] p-4 shadow-[var(--surface-shadow)] transition hover:opacity-[0.98] active:scale-[0.995]";
+            "block rounded-card border border-[var(--surface-border)] p-4 shadow-[var(--surface-shadow)] transition hover:opacity-[0.98] active:scale-[0.995]";
 
           if (s.href) {
             return (
@@ -424,7 +424,7 @@ export default function NetPage() {
       </section>
 
       {ready && savings > 0.001 ? (
-        <section className="surface mt-3 rounded-[1.5rem] p-4">
+        <section className="surface mt-3 rounded-card p-4">
           <p className="text-sm font-semibold">{t("netSavings")}</p>
           <div className="mt-3 space-y-2.5">
             <div className="flex items-center justify-between gap-3">
@@ -470,7 +470,7 @@ export default function NetPage() {
       ) : null}
 
       {ready && gold && goldValue > 0.001 ? (
-        <section className="surface mt-3 rounded-[1.5rem] p-4">
+        <section className="surface mt-3 rounded-card p-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold">{t("netGold")}</p>
             {gold.totalGrams != null && gold.totalGrams > 0 ? (
@@ -493,9 +493,9 @@ export default function NetPage() {
               <p
                 className={`font-semibold tabular-nums ${
                   gold.totalGainLoss > 0
-                    ? "text-emerald-800 dark:text-emerald-300"
+                    ? "text-pos"
                     : gold.totalGainLoss < 0
-                      ? "text-red-800 dark:text-red-300"
+                      ? "text-neg"
                       : "text-[var(--muted)]"
                 }`}
               >

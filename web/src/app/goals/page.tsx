@@ -376,9 +376,9 @@ export default function GoalsPage() {
           {t("goalsHint")}
         </p>
       </header>
-      {error ? <p className="mt-3 text-red-700">{error}</p> : null}
+      {error ? <p className="mt-3 text-neg">{error}</p> : null}
 
-      <section className="mt-4 overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-950 p-5 text-white shadow-lg">
+      <section className="mt-4 overflow-hidden rounded-card bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-950 p-5 text-white shadow-lg">
         <p className="mt-0.5 text-[clamp(1.5rem,7.5vw,2.35rem)] font-bold leading-tight tracking-tight">
           {data ? (
             <Money
@@ -399,7 +399,7 @@ export default function GoalsPage() {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <div className="rounded-2xl bg-white/12 px-3 py-2.5">
+          <div className="rounded-control bg-white/12 px-3 py-2.5">
             <p className="text-xs opacity-80">
               {t("goalsAllocated")}:{" "}
               <span className="font-semibold opacity-100">
@@ -415,7 +415,7 @@ export default function GoalsPage() {
               </span>
             </p>
           </div>
-          <div className="rounded-2xl bg-white/12 px-3 py-2.5">
+          <div className="rounded-control bg-white/12 px-3 py-2.5">
             <p className="text-xs opacity-80">
               {t("goalsFree")}:{" "}
               <span className="font-semibold opacity-100">
@@ -433,7 +433,7 @@ export default function GoalsPage() {
       <button
         type="button"
         onClick={() => setShowAdd((v) => !v)}
-        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-[var(--cta-bg)] text-base font-semibold text-[var(--cta-fg)] shadow-sm"
+        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] shadow-sm"
       >
         {showAdd ? t("goalsCancel") : `＋ ${t("goalsAdd")}`}
       </button>
@@ -441,7 +441,7 @@ export default function GoalsPage() {
       {showAdd ? (
         <form
           onSubmit={onAdd}
-          className="surface mt-3 space-y-3 rounded-[1.75rem] p-4"
+          className="surface mt-3 space-y-3 rounded-card p-4"
         >
           <label className="block">
             <span className="mb-1 block font-medium">{t("goalsName")}</span>
@@ -449,7 +449,7 @@ export default function GoalsPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="field w-full rounded-2xl px-4 py-3 text-lg"
+              className="field w-full rounded-control px-4 py-3 text-lg"
               placeholder={t("goalsNamePlaceholder")}
               dir="auto"
             />
@@ -463,7 +463,7 @@ export default function GoalsPage() {
               required
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              className="field amount-input w-full rounded-2xl px-4 py-4 text-2xl"
+              className="field amount-input w-full rounded-control px-4 py-4 text-2xl"
               placeholder="50000"
             />
             <Hint>{t("goalsTargetHint")}</Hint>
@@ -494,14 +494,14 @@ export default function GoalsPage() {
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="field w-full rounded-2xl px-4 py-3 text-lg"
+              className="field w-full rounded-control px-4 py-3 text-lg"
               dir="auto"
             />
           </label>
           <button
             type="submit"
             disabled={busy || !personal}
-            className="flex min-h-12 w-full items-center justify-center rounded-2xl bg-teal-800 text-base font-semibold text-white disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center rounded-control bg-[var(--accent-b)] text-base font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
           >
             {busy ? t("saving") : t("save")}
           </button>
@@ -534,7 +534,7 @@ export default function GoalsPage() {
               return (
                 <li
                   key={g.id}
-                  className={`surface overflow-hidden rounded-[1.35rem] ${
+                  className={`surface overflow-hidden rounded-card ${
                     isOpen ? "col-span-2" : ""
                   }`}
                 >
@@ -585,9 +585,9 @@ export default function GoalsPage() {
                       />
                     </p>
                     {done ? (
-                      <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
+                      <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-pos">
                         <span
-                          className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100"
+                          className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-pos-soft"
                           aria-hidden
                         >
                           ✓
@@ -598,14 +598,14 @@ export default function GoalsPage() {
                   </button>
 
                   {isOpen ? (
-                    <div className="space-y-3 border-t border-[var(--surface-border)] px-3.5 py-3">
+                    <div className="space-y-3 border-t border-line px-3.5 py-3">
                       <div className="flex flex-wrap gap-2">
                         {done ? (
                           <button
                             type="button"
                             disabled={!!buyingId}
                             onClick={() => void onBuy(g.id)}
-                            className="rounded-xl bg-emerald-700 px-3 py-2 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
+                            className="rounded-tile bg-[var(--accent-b)] px-3 py-2 text-sm font-semibold text-[var(--accent-b-fg)] shadow-sm disabled:opacity-60"
                           >
                             {buyingId === g.id
                               ? t("goalsBuying")
@@ -615,9 +615,9 @@ export default function GoalsPage() {
                           <button
                             type="button"
                             onClick={() => openAction(g.id, "allocate")}
-                            className={`rounded-xl px-3 py-2 text-sm font-semibold ${
+                            className={`rounded-tile px-3 py-2 text-sm font-semibold ${
                               actionMode === "allocate"
-                                ? "bg-teal-800 text-white"
+                                ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                                 : "bg-[var(--panel-soft)]"
                             }`}
                           >
@@ -628,7 +628,7 @@ export default function GoalsPage() {
                           <button
                             type="button"
                             onClick={() => openAction(g.id, "allocate")}
-                            className="rounded-xl bg-[var(--panel-soft)] px-3 py-2 text-sm font-semibold"
+                            className="rounded-tile bg-[var(--panel-soft)] px-3 py-2 text-sm font-semibold"
                           >
                             ＋ {t("goalsAddMoney")}
                           </button>
@@ -637,9 +637,9 @@ export default function GoalsPage() {
                           <button
                             type="button"
                             onClick={() => openAction(g.id, "release")}
-                            className={`rounded-xl px-3 py-2 text-sm font-semibold ${
+                            className={`rounded-tile px-3 py-2 text-sm font-semibold ${
                               actionMode === "release"
-                                ? "bg-teal-800 text-white"
+                                ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                                 : "bg-[var(--panel-soft)]"
                             }`}
                           >
@@ -649,9 +649,9 @@ export default function GoalsPage() {
                         <button
                           type="button"
                           onClick={() => openAction(g.id, "edit")}
-                          className={`rounded-xl px-3 py-2 text-sm font-semibold ${
+                          className={`rounded-tile px-3 py-2 text-sm font-semibold ${
                             actionMode === "edit"
-                              ? "bg-teal-800 text-white"
+                              ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                               : "bg-[var(--panel-soft)]"
                           }`}
                         >
@@ -661,7 +661,7 @@ export default function GoalsPage() {
                           type="button"
                           disabled={!!deletingId}
                           onClick={() => void onDelete(g.id)}
-                          className="rounded-xl px-3 py-2 text-sm font-semibold text-red-700 hover:bg-[var(--soft-red)] disabled:opacity-60"
+                          className="rounded-tile px-3 py-2 text-sm font-semibold text-neg hover:bg-[var(--soft-red)] disabled:opacity-60"
                         >
                           {deletingId === g.id
                             ? t("saving")
@@ -672,7 +672,7 @@ export default function GoalsPage() {
                       {actionMode ? (
                         <form
                           onSubmit={submitAction}
-                          className="space-y-3 rounded-2xl bg-[var(--panel-soft)] p-3"
+                          className="space-y-3 rounded-control bg-[var(--panel-soft)] p-3"
                         >
                           <p className="text-sm font-medium">
                             {actionMode === "allocate"
@@ -701,7 +701,7 @@ export default function GoalsPage() {
                                   onChange={(e) =>
                                     setEditName(e.target.value)
                                   }
-                                  className="field w-full rounded-2xl px-4 py-3 text-lg"
+                                  className="field w-full rounded-control px-4 py-3 text-lg"
                                   dir="auto"
                                 />
                               </label>
@@ -717,7 +717,7 @@ export default function GoalsPage() {
                                   onChange={(e) =>
                                     setEditTarget(e.target.value)
                                   }
-                                  className="field amount-input w-full rounded-2xl px-4 py-3 text-xl"
+                                  className="field amount-input w-full rounded-control px-4 py-3 text-xl"
                                 />
                                 <Hint>{t("goalsTargetHint")}</Hint>
                               </label>
@@ -793,7 +793,7 @@ export default function GoalsPage() {
                                 onChange={(e) =>
                                   setActionAmount(e.target.value)
                                 }
-                                className="field amount-input w-full rounded-2xl px-4 py-3 text-xl"
+                                className="field amount-input w-full rounded-control px-4 py-3 text-xl"
                                 placeholder="1000"
                               />
                               {actionMode === "allocate" &&
@@ -835,7 +835,7 @@ export default function GoalsPage() {
                             <button
                               type="submit"
                               disabled={actionBusy}
-                              className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-teal-800 font-semibold text-white disabled:opacity-60"
+                              className="flex min-h-12 flex-1 items-center justify-center rounded-control bg-[var(--accent-b)] font-semibold text-[var(--accent-b-fg)] disabled:opacity-60"
                             >
                               {actionBusy
                                 ? t("saving")
@@ -846,7 +846,7 @@ export default function GoalsPage() {
                             <button
                               type="button"
                               onClick={closeAction}
-                              className="min-h-12 rounded-2xl bg-[var(--surface-bg)] px-4 font-semibold text-[var(--muted)]"
+                              className="min-h-12 rounded-control bg-[var(--surface-bg)] px-4 font-semibold text-[var(--muted)]"
                             >
                               {t("goalsCancel")}
                             </button>
@@ -867,7 +867,7 @@ export default function GoalsPage() {
           <button
             type="button"
             onClick={() => setHistoryOpen((v) => !v)}
-            className="flex w-full items-center justify-between gap-3 rounded-2xl px-1 py-1 text-start"
+            className="flex w-full items-center justify-between gap-3 rounded-control px-1 py-1 text-start"
             aria-expanded={historyOpen}
             aria-label={
               historyOpen ? t("goalsHistoryHide") : t("goalsHistoryShow")
@@ -878,7 +878,7 @@ export default function GoalsPage() {
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">
                   {t("goalsHistory")}
                 </h2>
-                <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-emerald-100 px-1.5 text-[11px] font-bold tabular-nums text-emerald-800">
+                <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-pos-soft px-1.5 text-caption font-bold tabular-nums text-pos">
                   {bought.length}
                 </span>
               </div>
@@ -911,9 +911,9 @@ export default function GoalsPage() {
                   <li
                     key={g.id}
                     ref={focused ? historyFocusRef : undefined}
-                    className={`surface overflow-hidden rounded-[1.35rem] transition ${
+                    className={`surface overflow-hidden rounded-card transition ${
                       focused
-                        ? "ring-2 ring-emerald-600/40 ring-offset-2 ring-offset-[var(--surface-bg)]"
+                        ? "ring-2 ring-[color-mix(in_srgb,var(--pos)_35%,transparent)] ring-offset-2 ring-offset-[var(--surface-bg)]"
                         : ""
                     }`}
                   >
@@ -958,7 +958,7 @@ export default function GoalsPage() {
                             >
                               {g.name}
                             </p>
-                            <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                            <span className="shrink-0 rounded-full bg-pos-soft px-2 py-0.5 text-caption font-bold uppercase tracking-wide text-pos">
                               {t("goalsBoughtBadge")}
                             </span>
                           </div>
@@ -981,7 +981,7 @@ export default function GoalsPage() {
                     </button>
 
                     {focused ? (
-                      <div className="flex items-center justify-between gap-2 border-t border-[var(--surface-border)] bg-[var(--panel-soft)] px-3.5 py-2.5">
+                      <div className="flex items-center justify-between gap-2 border-t border-line bg-[var(--panel-soft)] px-3.5 py-2.5">
                         <p className="text-xs text-[var(--muted)]">
                           {t("goalsHistoryHint")}
                         </p>
@@ -989,7 +989,7 @@ export default function GoalsPage() {
                           type="button"
                           disabled={!!deletingId}
                           onClick={() => void onDelete(g.id, true)}
-                          className="shrink-0 rounded-xl px-3 py-2 text-sm font-semibold text-red-700 hover:bg-[var(--soft-red)] disabled:opacity-60"
+                          className="shrink-0 rounded-tile px-3 py-2 text-sm font-semibold text-neg hover:bg-[var(--soft-red)] disabled:opacity-60"
                         >
                           {deletingId === g.id
                             ? t("saving")

@@ -57,13 +57,13 @@ export default function HabitsSettingsPage() {
   return (
     <SettingsPage title={t("habitsSection")} hint={t("habitsSectionHint")}>
       {error ? (
-        <p className="rounded-2xl bg-[var(--soft-red)] px-4 py-3 text-sm text-red-800">
+        <p className="rounded-control bg-[var(--soft-red)] px-4 py-3 text-sm text-neg">
           {error}
         </p>
       ) : null}
 
       <SettingsCard>
-        <span className="block text-[15px] font-semibold">
+        <span className="block text-body font-bold">
           {t("defaultAddTypePref")}
         </span>
         <div className="grid grid-cols-2 gap-2">
@@ -81,9 +81,9 @@ export default function HabitsSettingsPage() {
                 disabled={Boolean(busyKey)}
                 onClick={() => void onAddType(opt.id)}
                 aria-pressed={active}
-                className={`min-h-12 rounded-[1.15rem] px-3 text-base font-bold transition active:scale-[0.99] disabled:opacity-60 ${
+                className={`min-h-12 rounded-control px-3 text-base font-bold transition active:scale-[0.99] disabled:opacity-60 ${
                   active
-                    ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                    ? "bg-[var(--accent-b)] text-[var(--accent-b-fg)]"
                     : "bg-[var(--panel-soft)] text-[var(--foreground)] ring-1 ring-[var(--input-border)]"
                 }`}
               >

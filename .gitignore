@@ -11,3 +11,4 @@ coverage
 api/prisma/family.seed.json
 web/.env.local
 
+.superpowers/

@@ -51,12 +51,12 @@ export function BottomSheet({
       }}
     >
       <div
-        className="surface flex max-h-[min(90dvh,720px)] w-full max-w-md flex-col overflow-hidden rounded-[1.75rem] shadow-2xl"
+        className="surface flex max-h-[min(90dvh,720px)] w-full max-w-md flex-col overflow-hidden rounded-hero shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 border-b border-[var(--surface-border)] px-4 pb-3.5 pt-2">
           <div
-            className="mx-auto mb-3 h-1 w-10 rounded-full bg-stone-300/90 dark:bg-stone-600 sm:hidden"
+            className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--input-border)] sm:hidden"
             aria-hidden
           />
           <p id="bottom-sheet-title" className="text-base font-semibold">

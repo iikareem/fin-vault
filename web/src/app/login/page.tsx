@@ -67,14 +67,14 @@ export default function LoginPage() {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-4">
         <Image
-          src="/icon.png"
+          src="/icon-192.png"
           alt="Fin Vault"
           width={64}
           height={64}
           priority
-          className="rounded-2xl shadow-sm"
+          className="rounded-card shadow-md"
         />
-        <p className="mt-4 text-stone-600">{t("loggingIn")}</p>
+        <p className="mt-4 text-muted">{t("loggingIn")}</p>
       </main>
     );
   }
@@ -82,20 +82,20 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
       <LanguageSwitch />
-      <div className="surface mt-6 rounded-[2rem] p-6">
+      <div className="surface mt-6 rounded-hero p-6">
         <Image
-          src="/icon.png"
+          src="/icon-192.png"
           alt="Fin Vault"
           width={72}
           height={72}
           priority
-          className="rounded-2xl shadow-sm"
+          className="rounded-card shadow-md"
         />
         <h1 className="page-title mt-3">{t("appTitle")}</h1>
-        <p className="mt-2 text-lg text-stone-600">{t("appSubtitle")}</p>
+        <p className="mt-2 text-lg text-muted">{t("appSubtitle")}</p>
         <form noValidate onSubmit={onSubmit} className="mt-8 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">{t("email")}</span>
+            <span className="mb-1.5 block text-body-sm font-semibold">{t("email")}</span>
             <input
               className="field text-lg"
               type="text"
@@ -112,7 +112,7 @@ export default function LoginPage() {
             <Hint>{t("emailHint")}</Hint>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">{t("password")}</span>
+            <span className="mb-1.5 block text-body-sm font-semibold">{t("password")}</span>
             <input
               className="field text-lg"
               type="password"
@@ -127,20 +127,20 @@ export default function LoginPage() {
             />
             <Hint>{t("passwordHint")}</Hint>
           </label>
-          {error ? <p className="text-red-700">{error}</p> : null}
+          {error ? <p className="rounded-control bg-neg-soft px-3.5 py-2.5 text-sm font-medium text-neg">{error}</p> : null}
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-2xl bg-emerald-800 px-4 py-4 text-lg font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+            className="w-full rounded-control bg-[var(--accent-b)] px-4 py-4 text-lg font-bold text-[var(--accent-b-fg)] shadow-[0_8px_20px_color-mix(in_srgb,var(--accent-b)_30%,transparent)] transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
           >
             {busy ? t("loggingIn") : `🔑 ${t("login")}`}
           </button>
         </form>
-        <p className="mt-5 text-center text-sm text-stone-600">
+        <p className="mt-5 text-center text-sm text-muted">
           {t("loginNeedAccount")}{" "}
           <Link
             href="/register"
-            className="font-semibold text-emerald-800 underline-offset-2 hover:underline"
+            className="font-bold text-[var(--accent-b-text)] underline-offset-2 hover:underline"
           >
             {t("register")}
           </Link>

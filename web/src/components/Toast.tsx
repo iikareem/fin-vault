@@ -152,7 +152,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           type="button"
           key={toast.id}
           onClick={dismiss}
-          className={`fb-toast pointer-events-auto w-full max-w-md rounded-2xl px-4 py-3.5 text-start text-[0.95rem] font-semibold shadow-xl transition duration-200 ease-out ${toneClass} ${
+          className={`fb-toast pointer-events-auto w-full max-w-md rounded-card px-4 py-3.5 text-start text-[0.95rem] font-semibold shadow-xl transition duration-200 ease-out ${toneClass} ${
             entered
               ? "translate-y-0 opacity-100"
               : "-translate-y-2 opacity-0"

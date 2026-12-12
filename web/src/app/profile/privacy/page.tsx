@@ -49,7 +49,7 @@ export default function PrivacySettingsPage() {
   return (
     <SettingsPage title={t("privacySection")} hint={t("privacySectionHint")}>
       {error ? (
-        <p className="rounded-2xl bg-[var(--soft-red)] px-4 py-3 text-sm text-red-800">
+        <p className="rounded-control bg-[var(--soft-red)] px-4 py-3 text-sm text-neg">
           {error}
         </p>
       ) : null}
