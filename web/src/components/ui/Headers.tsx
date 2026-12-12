@@ -24,9 +24,12 @@ export function SectionHeader({
       {action ? (
         <Link
           href={action.href}
-          className="shrink-0 text-body-sm font-bold text-[var(--accent-b-text)]"
+          className="inline-flex shrink-0 items-center gap-0.5 text-body-sm font-bold text-[var(--accent-b-text)]"
         >
           {action.label}
+          <span aria-hidden className="text-base leading-none">
+            ›
+          </span>
         </Link>
       ) : null}
     </div>

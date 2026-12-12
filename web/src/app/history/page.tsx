@@ -409,7 +409,7 @@ function HistoryInner() {
           <button
             type="button"
             aria-label={t("pickDayHint")}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-xl text-fg transition hover:opacity-80 rtl:-scale-x-100"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-xl text-fg transition hover:opacity-80"
             onClick={() => goDay(shiftDay(day, -1))}
           >
             ‹
@@ -431,7 +431,7 @@ function HistoryInner() {
           <button
             type="button"
             aria-label={t("pickDayHint")}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-xl text-fg transition hover:opacity-80 rtl:-scale-x-100"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-xl text-fg transition hover:opacity-80"
             onClick={() => goDay(shiftDay(day, 1))}
           >
             ›

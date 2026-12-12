@@ -11,7 +11,7 @@ import {
   personLabel,
 } from "@/lib/i18n";
 import { txTone } from "@/lib/tx-tone";
-import { Badge, IconTile, ListGroup, SectionHeader } from "@/components/ui";
+import { Badge, IconTile, ListGroup, SectionHeader, Skeleton } from "@/components/ui";
 import { useCalendarClock } from "@/hooks/useCalendarClock";
 import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
@@ -561,7 +561,8 @@ export default function HomePage() {
           </div>
           <Link
             href="/profile"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-b-soft)] text-base font-semibold text-[var(--accent-b-text)] ring-1 ring-[var(--chrome-edge)] transition hover:opacity-90 active:scale-[0.98]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold text-white shadow-md ring-2 ring-[var(--surface-bg)] transition hover:opacity-90 active:scale-[0.98]"
+            style={{ background: "var(--wallet-b)" }}
             aria-label={t("navProfile")}
           >
             {avatarLetter}
@@ -657,7 +658,7 @@ export default function HomePage() {
                 visible={moneyVisible}
               />
             ) : (
-              "…"
+              <Skeleton className="w-44" />
             )}
           </p>
           <div className="relative mt-4 grid grid-cols-2 gap-2.5">
@@ -675,7 +676,7 @@ export default function HomePage() {
                     visible={moneyVisible}
                   />
                 ) : (
-                  "…"
+                  <Skeleton className="w-24" />
                 )}
               </p>
             </div>
@@ -693,7 +694,7 @@ export default function HomePage() {
                     visible={moneyVisible}
                   />
                 ) : (
-                  "…"
+                  <Skeleton className="w-24" />
                 )}
               </p>
             </div>
@@ -717,7 +718,7 @@ export default function HomePage() {
                         visible={moneyVisible}
                       />
                     ) : (
-                      "…"
+                      <Skeleton className="w-24" />
                     )}
                   </p>
                 </button>
@@ -739,7 +740,7 @@ export default function HomePage() {
                         visible={moneyVisible}
                       />
                     ) : (
-                      "…"
+                      <Skeleton className="w-24" />
                     )}
                   </p>
                 </button>

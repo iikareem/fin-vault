@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { Skeleton } from "@/components/ui";
 import { api, parseAmount, todayISO } from "@/lib/api";
 import { useI18n } from "@/components/I18nProvider";
 import { PrivateMoney } from "@/components/PrivateMoney";
@@ -238,12 +239,12 @@ export function MonthSoftLimitCard({
             <p className="text-sm font-semibold text-[var(--foreground)]">
               {t("monthLimitThisMonth")}
             </p>
-            <span className="text-xs font-semibold text-[var(--muted)]">…</span>
+            <span className="text-xs font-semibold text-[var(--muted)]"><Skeleton className="w-16" /></span>
           </div>
           <div className="mt-2.5 h-1.5 rounded-full bg-[var(--panel-soft)]" />
           <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
-            <span>…</span>
-            <span>…</span>
+            <Skeleton className="w-24" />
+            <Skeleton className="w-10" />
           </div>
         </section>
       );
@@ -268,7 +269,7 @@ export function MonthSoftLimitCard({
           </span>
         </div>
         <div className="mt-3">
-          <p className="text-xs font-medium text-[var(--muted)]">…</p>
+          <p className="text-xs font-medium text-[var(--muted)]"><Skeleton className="w-24" /></p>
           <p className="mt-0.5 text-[1.65rem] font-bold leading-none text-[var(--muted)]">
             …
           </p>

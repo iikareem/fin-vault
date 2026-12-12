@@ -188,7 +188,7 @@ export function BottomNav() {
         >
           <span
             className={`flex h-7 w-12 items-center justify-center rounded-control transition-colors duration-150 ${
-              current && !blockedOffline ? activePill : ""
+              current && !blockedOffline ? `${activePill} nav-pill-active` : ""
             }`}
           >
             <NavGlyph

@@ -116,3 +116,13 @@ export function EmptyState({
     </div>
   );
 }
+
+/** Pulsing placeholder bar while a value loads; inherits the text color. */
+export function Skeleton({ className = "w-20" }: { className?: string }) {
+  return (
+    <>
+      <span aria-hidden className={`skeleton ${className}`} />
+      <span className="sr-only">…</span>
+    </>
+  );
+}

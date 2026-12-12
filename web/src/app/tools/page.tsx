@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { IconTile } from "@/components/ui";
+import { IconTile, Skeleton } from "@/components/ui";
 import type { Tone } from "@/lib/tx-tone";
 import { api, money } from "@/lib/api";
 import { BottomNav } from "@/components/BottomNav";
@@ -378,7 +378,7 @@ export default function ToolsPage() {
                             visible={moneyVisible}
                           />
                         ) : (
-                          "…"
+                          <Skeleton className="w-20" />
                         )}
                       </span>
                     )}
