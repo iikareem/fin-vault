@@ -67,7 +67,7 @@ export class TransactionsController {
     return this.txs.remove(membership.householdId, id);
   }
 
-  @Post(':id/attachment')
+  @Post(':id/attachments')
   @UseGuards(HouseholdAdminGuard)
   @UseInterceptors(
     FileInterceptor('file', {
@@ -79,15 +79,20 @@ export class TransactionsController {
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
   ) {
-    return this.txs.upsertAttachment(membership.householdId, id, file);
+    return this.txs.addAttachment(membership.householdId, id, file);
   }
 
-  @Get(':id/attachment')
+  @Get(':id/attachments/:attachmentId')
   async getAttachment(
     @CurrentMembership() membership: MembershipContext,
     @Param('id') id: string,
+    @Param('attachmentId') attachmentId: string,
   ) {
-    const row = await this.txs.getAttachment(membership.householdId, id);
+    const row = await this.txs.getAttachment(
+      membership.householdId,
+      id,
+      attachmentId,
+    );
     return new StreamableFile(Buffer.from(row.data), {
       type: row.mimeType,
       disposition: `inline; filename="${encodeURIComponent(row.filename)}"`,
@@ -95,12 +100,17 @@ export class TransactionsController {
     });
   }
 
-  @Delete(':id/attachment')
+  @Delete(':id/attachments/:attachmentId')
   @UseGuards(HouseholdAdminGuard)
   removeAttachment(
     @CurrentMembership() membership: MembershipContext,
     @Param('id') id: string,
+    @Param('attachmentId') attachmentId: string,
   ) {
-    return this.txs.removeAttachment(membership.householdId, id);
+    return this.txs.removeAttachment(
+      membership.householdId,
+      id,
+      attachmentId,
+    );
   }
 }

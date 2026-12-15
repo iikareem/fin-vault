@@ -46,7 +46,9 @@ async function proxy(
   req.headers.forEach((value, key) => {
     if (FORWARD.has(key.toLowerCase())) headers.set(key, value);
   });
-  const wantsBinary = path.some((segment) => segment === "attachment");
+  const wantsBinary = path.some((segment) =>
+    segment === "attachment" || segment === "attachments",
+  );
   if (!wantsBinary && !headers.has("accept")) {
     headers.set("accept", "application/json");
   }

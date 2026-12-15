@@ -1,4 +1,5 @@
 export const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+export const ATTACHMENT_MAX_COUNT = 5;
 
 export const ATTACHMENT_ACCEPT =
   "image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf";

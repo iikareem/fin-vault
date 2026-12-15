@@ -20,7 +20,10 @@ import {
   type MessageKey,
 } from "@/lib/i18n";
 import { CategoryPicker } from "@/components/CategoryPicker";
-import { AttachmentField } from "@/components/AttachmentField";
+import {
+  AttachmentField,
+  type PendingAttachment,
+} from "@/components/AttachmentField";
 import { useCalendarClock } from "@/hooks/useCalendarClock";
 import { formatItemDate, isoLocal } from "@/lib/calendar";
 import { householdPath } from "@/lib/space";
@@ -37,7 +40,6 @@ import {
 } from "@/lib/offline-queue";
 import { isCurrentWallet, isSavingsWallet } from "@/lib/wallets";
 import type { AttachmentMeta } from "@/lib/attachments";
-import { isImageMime } from "@/lib/attachments";
 
 type Tx = {
   id: string;
@@ -47,7 +49,7 @@ type Tx = {
   createdAt?: string;
   travelId?: string | null;
   travel?: { id: string; name: string } | null;
-  attachment?: AttachmentMeta | null;
+  attachments?: AttachmentMeta[];
   category: {
     id?: string;
     name: string;
@@ -190,61 +192,29 @@ function HistoryInner() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [offlineMode, setOfflineMode] = useState(false);
-  const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
-  const [attachmentRemoved, setAttachmentRemoved] = useState(false);
-  const [attachmentPreviewUrl, setAttachmentPreviewUrl] = useState<
-    string | null
-  >(null);
+  const [pendingAttachments, setPendingAttachments] = useState<
+    PendingAttachment[]
+  >([]);
+  const [removedAttachmentIds, setRemovedAttachmentIds] = useState<string[]>(
+    [],
+  );
   const currency = active?.currency ?? "EGP";
   const canEditHouse = active?.kind === "PERSONAL" || active?.role === "ADMIN";
   const hideAggregates = active?.kind === "HOUSE" && house?.role !== "ADMIN";
 
   function clearAttachmentEdit() {
-    setAttachmentFile(null);
-    setAttachmentRemoved(false);
-    setAttachmentPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
+    setPendingAttachments([]);
+    setRemovedAttachmentIds([]);
   }
 
-  async function loadAttachmentPreview(txId: string, meta?: AttachmentMeta | null) {
-    if (!active || !meta) {
-      setAttachmentPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      return;
-    }
-    if (!isImageMime(meta.mimeType)) {
-      setAttachmentPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      return;
-    }
-    try {
-      const blob = await apiBlob(
-        householdPath(active.householdId, `/transactions/${txId}/attachment`),
-      );
-      const url = URL.createObjectURL(blob);
-      setAttachmentPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return url;
-      });
-    } catch {
-      setAttachmentPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-    }
-  }
-
-  async function openAttachment(txId: string) {
+  async function openAttachment(txId: string, attachmentId: string) {
     if (!active) return;
     try {
       const blob = await apiBlob(
-        householdPath(active.householdId, `/transactions/${txId}/attachment`),
+        householdPath(
+          active.householdId,
+          `/transactions/${txId}/attachments/${attachmentId}`,
+        ),
       );
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank", "noopener,noreferrer");
@@ -327,7 +297,6 @@ function HistoryInner() {
     amt: number,
     n: string,
     cat?: string,
-    attachment?: AttachmentMeta | null,
   ) {
     if (openId === id) {
       setOpenId("");
@@ -340,9 +309,7 @@ function HistoryInner() {
     setAmount(String(amt));
     setNote(n);
     setCategoryId(cat ?? "");
-    setAttachmentFile(null);
-    setAttachmentRemoved(false);
-    void loadAttachmentPreview(id, attachment);
+    clearAttachmentEdit();
   }
 
   async function saveTx(id: string) {
@@ -358,24 +325,25 @@ function HistoryInner() {
           ...(categoryId ? { categoryId } : {}),
         }),
       });
-      if (attachmentFile) {
-        const form = new FormData();
-        form.append("file", attachmentFile);
-        await apiForm(
-          householdPath(
-            active.householdId,
-            `/transactions/${id}/attachment`,
-          ),
-          form,
-        );
-      } else if (attachmentRemoved) {
+      for (const attachmentId of removedAttachmentIds) {
         await api(
           householdPath(
             active.householdId,
-            `/transactions/${id}/attachment`,
+            `/transactions/${id}/attachments/${attachmentId}`,
           ),
           { method: "DELETE" },
         ).catch(() => undefined);
+      }
+      for (const item of pendingAttachments) {
+        const form = new FormData();
+        form.append("file", item.file);
+        await apiForm(
+          householdPath(
+            active.householdId,
+            `/transactions/${id}/attachments`,
+          ),
+          form,
+        );
       }
       setOpenId("");
       clearAttachmentEdit();
@@ -690,7 +658,6 @@ function HistoryInner() {
                           tx.amount,
                           tx.note,
                           tx.categoryId ?? tx.category.id,
-                          tx.attachment,
                         )
                       : undefined
                   }
@@ -720,9 +687,14 @@ function HistoryInner() {
                                 ✈️ {fill(t("travelsDayOnTrip"), { name: tripName })}
                               </Badge>
                             ) : null}
-                            {tx.attachment ? (
+                            {(tx.attachments?.length ?? 0) > 0 ? (
                               <Badge tone="neutral" className="shrink-0">
-                                📎 {t("attachmentHasFile")}
+                                📎{" "}
+                                {(tx.attachments?.length ?? 0) === 1
+                                  ? t("attachmentHasFile")
+                                  : fill(t("attachmentHasFiles"), {
+                                      count: String(tx.attachments?.length ?? 0),
+                                    })}
                               </Badge>
                             ) : null}
                           </div>
@@ -790,25 +762,21 @@ function HistoryInner() {
                       busy={busy}
                       confirm={confirmId === tx.id}
                       ctaStyle={ctaStyle}
-                      attachmentFile={attachmentFile}
-                      onAttachmentFileChange={(file) => {
-                        setAttachmentFile(file);
-                        if (file) setAttachmentRemoved(false);
+                      pendingAttachments={pendingAttachments}
+                      onPendingAttachmentsChange={setPendingAttachments}
+                      existingAttachments={(tx.attachments ?? []).filter(
+                        (a) => !removedAttachmentIds.includes(a.id),
+                      )}
+                      onRemoveExistingAttachment={(attachmentId) => {
+                        setRemovedAttachmentIds((prev) =>
+                          prev.includes(attachmentId)
+                            ? prev
+                            : [...prev, attachmentId],
+                        );
                       }}
-                      existingAttachment={
-                        attachmentRemoved ? null : tx.attachment
+                      onOpenAttachment={(attachmentId) =>
+                        void openAttachment(tx.id, attachmentId)
                       }
-                      attachmentRemoved={attachmentRemoved}
-                      onRemoveExistingAttachment={() => {
-                        setAttachmentFile(null);
-                        setAttachmentRemoved(true);
-                        setAttachmentPreviewUrl((prev) => {
-                          if (prev) URL.revokeObjectURL(prev);
-                          return null;
-                        });
-                      }}
-                      attachmentPreviewUrl={attachmentPreviewUrl}
-                      onOpenAttachment={() => void openAttachment(tx.id)}
                       onSave={() => saveTx(tx.id)}
                       onDelete={() =>
                         confirmId === tx.id
@@ -1021,12 +989,10 @@ function EditFields({
   ctaStyle,
   onSave,
   onDelete,
-  attachmentFile,
-  onAttachmentFileChange,
-  existingAttachment,
-  attachmentRemoved,
+  pendingAttachments,
+  onPendingAttachmentsChange,
+  existingAttachments,
   onRemoveExistingAttachment,
-  attachmentPreviewUrl,
   onOpenAttachment,
 }: {
   amount: string;
@@ -1042,15 +1008,13 @@ function EditFields({
   ctaStyle: { background: string; color: string };
   onSave: () => void;
   onDelete: () => void;
-  attachmentFile?: File | null;
-  onAttachmentFileChange?: (file: File | null) => void;
-  existingAttachment?: AttachmentMeta | null;
-  attachmentRemoved?: boolean;
-  onRemoveExistingAttachment?: () => void;
-  attachmentPreviewUrl?: string | null;
-  onOpenAttachment?: () => void;
+  pendingAttachments?: PendingAttachment[];
+  onPendingAttachmentsChange?: (next: PendingAttachment[]) => void;
+  existingAttachments?: AttachmentMeta[];
+  onRemoveExistingAttachment?: (id: string) => void;
+  onOpenAttachment?: (id: string) => void;
 }) {
-  const showAttachment = !!onAttachmentFileChange;
+  const showAttachment = !!onPendingAttachmentsChange;
   return (
     <div className="mt-3 space-y-3 pt-3">
       <label className="block">
@@ -1090,15 +1054,12 @@ function EditFields({
       {showAttachment ? (
         <AttachmentField
           t={t}
-          file={attachmentFile ?? null}
-          onFileChange={onAttachmentFileChange}
-          existing={existingAttachment}
-          removed={attachmentRemoved}
+          pending={pendingAttachments ?? []}
+          onPendingChange={onPendingAttachmentsChange}
+          existing={existingAttachments}
           onRemoveExisting={onRemoveExistingAttachment}
-          existingPreviewUrl={attachmentPreviewUrl}
           onOpenExisting={onOpenAttachment}
           disabled={busy}
-          compact
         />
       ) : null}
 

@@ -11,7 +11,10 @@ import { useBooks } from "@/components/BooksProvider";
 import { householdPath, type Space } from "@/lib/space";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { DateField } from "@/components/DateField";
-import { AttachmentField } from "@/components/AttachmentField";
+import {
+  AttachmentField,
+  type PendingAttachment,
+} from "@/components/AttachmentField";
 import { Money } from "@/components/Money";
 import { ItemDate } from "@/components/ItemDate";
 import {
@@ -114,7 +117,9 @@ function AddForm() {
   const [withdrawUseSavings, setWithdrawUseSavings] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [usingOfflineData, setUsingOfflineData] = useState(false);
-  const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
+  const [pendingAttachments, setPendingAttachments] = useState<
+    PendingAttachment[]
+  >([]);
 
   const houseAdmin = space?.kind === "HOUSE" && space.role === "ADMIN";
   const personalBooks = space?.kind === "PERSONAL";
@@ -421,18 +426,25 @@ function AddForm() {
       }
     };
 
-    const uploadAttachmentFor = async (txId: string | null) => {
-      if (!txId || !attachmentFile) return;
-      const form = new FormData();
-      form.append("file", attachmentFile);
-      try {
-        await apiForm(
-          householdPath(space.householdId, `/transactions/${txId}/attachment`),
-          form,
-        );
-      } catch {
-        setNavFlash("attachmentUploadFailed");
+    const uploadAttachmentsFor = async (txId: string | null) => {
+      if (!txId || pendingAttachments.length === 0) return;
+      let failed = false;
+      for (const item of pendingAttachments) {
+        const form = new FormData();
+        form.append("file", item.file);
+        try {
+          await apiForm(
+            householdPath(
+              space.householdId,
+              `/transactions/${txId}/attachments`,
+            ),
+            form,
+          );
+        } catch {
+          failed = true;
+        }
       }
+      if (failed) setNavFlash("attachmentUploadFailed");
     };
 
     try {
@@ -561,7 +573,7 @@ function AddForm() {
           });
           if (!firstId) firstId = created.id;
         }
-        await uploadAttachmentFor(firstId);
+        await uploadAttachmentsFor(firstId);
         if (personalBooks && typeof window !== "undefined") {
           pushRecentCategory(space.householdId, categoryId);
         }
@@ -586,7 +598,7 @@ function AddForm() {
           finishOfflineSave();
           return;
         }
-        await uploadAttachmentFor(result.id);
+        await uploadAttachmentsFor(result.id);
       }
       setConfirmOpen(false);
       router.replace("/");
@@ -1315,8 +1327,8 @@ function AddForm() {
         {mode === "wallet" && (type === "EXPENSE" || type === "INCOME") ? (
           <AttachmentField
             t={t}
-            file={attachmentFile}
-            onFileChange={setAttachmentFile}
+            pending={pendingAttachments}
+            onPendingChange={setPendingAttachments}
             disabled={busy || usingOfflineData}
           />
         ) : null}

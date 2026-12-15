@@ -1,4 +1,5 @@
 export const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+export const ATTACHMENT_MAX_COUNT = 5;
 
 export const ATTACHMENT_ALLOWED_MIME = new Set([
   'image/jpeg',
@@ -32,6 +33,26 @@ export function attachmentMeta(
     mimeType: row.mimeType,
     sizeBytes: row.sizeBytes,
   };
+}
+
+export function attachmentMetaList(
+  rows:
+    | {
+        id: string;
+        filename: string;
+        mimeType: string;
+        sizeBytes: number;
+      }[]
+    | null
+    | undefined,
+): AttachmentMeta[] {
+  if (!rows?.length) return [];
+  return rows.map((row) => ({
+    id: row.id,
+    filename: row.filename,
+    mimeType: row.mimeType,
+    sizeBytes: row.sizeBytes,
+  }));
 }
 
 export function assertAttachmentFile(file?: Express.Multer.File) {

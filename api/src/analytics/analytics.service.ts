@@ -16,7 +16,7 @@ import {
   nonSpendCategoryFilter,
 } from '../categories/non-spend-categories';
 import { MonthSoftLimitsService } from '../month-soft-limits/month-soft-limits.service';
-import { attachmentMeta } from '../transactions/attachment.constants';
+import { attachmentMetaList } from '../transactions/attachment.constants';
 
 @Injectable()
 export class AnalyticsService {
@@ -1060,13 +1060,14 @@ export class AnalyticsService {
         category: { select: { id: true, name: true, nameAr: true, color: true, emoji: true, kind: true } },
         user: { select: { id: true, name: true, nameAr: true } },
         travel: { select: { id: true, name: true } },
-        attachment: {
+        attachments: {
           select: {
             id: true,
             filename: true,
             mimeType: true,
             sizeBytes: true,
           },
+          orderBy: { createdAt: 'asc' },
         },
       },
       orderBy: { createdAt: 'asc' },
@@ -1114,13 +1115,13 @@ export class AnalyticsService {
       income,
       expense,
       txs: txs.map((t) => {
-        const { travel, travelId, attachment, ...rest } = t;
+        const { travel, travelId, attachments, ...rest } = t;
         return {
           ...actorForSpace(membership.kind, rest),
           amount: Number(t.amount),
           travelId: travelId,
           travel: travel ? { id: travel.id, name: travel.name } : null,
-          attachment: attachmentMeta(attachment),
+          attachments: attachmentMetaList(attachments),
           createdAt: t.createdAt.toISOString(),
         };
       }),
