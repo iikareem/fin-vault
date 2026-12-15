@@ -375,8 +375,12 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       setBudgetMonthStartDay(
         Math.min(28, Math.max(1, me.budgetMonthStartDay ?? 1)),
       );
-      setNotifyBillDue(Boolean(me.notifyBillDue));
-      setNotifyDailyLog(Boolean(me.notifyDailyLog));
+      if (typeof me.notifyBillDue === "boolean") {
+        setNotifyBillDue(me.notifyBillDue);
+      }
+      if (typeof me.notifyDailyLog === "boolean") {
+        setNotifyDailyLog(me.notifyDailyLog);
+      }
       if (!opts?.skipUiPrefs) {
         applyAccountUiPrefs(accountUiFromMe(me));
       } else {
@@ -399,8 +403,12 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       setBudgetMonthStartDay(
         Math.min(28, Math.max(1, res.budgetMonthStartDay ?? 1)),
       );
-      setNotifyBillDue(Boolean(res.notifyBillDue));
-      setNotifyDailyLog(Boolean(res.notifyDailyLog));
+      if (typeof res.notifyBillDue === "boolean") {
+        setNotifyBillDue(res.notifyBillDue);
+      }
+      if (typeof res.notifyDailyLog === "boolean") {
+        setNotifyDailyLog(res.notifyDailyLog);
+      }
       applyAccountUiPrefs(accountUiFromMe(res));
     },
     [applyAccountUiPrefs],
@@ -597,7 +605,33 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       });
       applyPreferenceResponse(res);
       if (userId) markUiPrefsSeeded(userId);
-      await refreshSpaces();
+      // Refresh spaces/currency, but keep PATCH prefs as source of truth so a
+      // partial /auth/me payload cannot flip notify toggles back off.
+      try {
+        await refreshSpaces();
+      } finally {
+        applyPreferenceResponse(res);
+        const cached = loadSessionCache();
+        if (cached) {
+          saveSessionCache({
+            ...cached,
+            preferredCurrency: res.preferredCurrency,
+            theme: res.theme,
+            budgetMonthStartDay: res.budgetMonthStartDay,
+            showPersonalMonthSpend: res.showPersonalMonthSpend,
+            hideBalances: res.hideBalances,
+            reduceMotion: res.reduceMotion,
+            compactUi: res.compactUi,
+            largeText: res.largeText,
+            showHomeTools: res.showHomeTools,
+            defaultAddType: normalizeAddType(res.defaultAddType),
+            skipAddConfirm: res.skipAddConfirm,
+            notifyBillDue: res.notifyBillDue,
+            notifyDailyLog: res.notifyDailyLog,
+            locale: res.locale === "ar" ? "ar" : "en",
+          });
+        }
+      }
     },
     [applyPreferenceResponse, refreshSpaces, userId],
   );

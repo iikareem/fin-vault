@@ -68,6 +68,8 @@ export type SessionCache = {
   showHomeTools?: boolean;
   defaultAddType?: "EXPENSE" | "INCOME";
   skipAddConfirm?: boolean;
+  notifyBillDue?: boolean;
+  notifyDailyLog?: boolean;
   locale?: string;
   spaces: Space[];
   space: Space | null;

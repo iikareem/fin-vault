@@ -44,6 +44,12 @@ export async function loadSpace() {
     hideBalances?: boolean;
     reduceMotion?: boolean;
     compactUi?: boolean;
+    largeText?: boolean;
+    showHomeTools?: boolean;
+    defaultAddType?: "EXPENSE" | "INCOME";
+    skipAddConfirm?: boolean;
+    notifyBillDue?: boolean;
+    notifyDailyLog?: boolean;
     locale?: string;
     spaces: Space[];
   }>("/auth/me");
@@ -78,6 +84,12 @@ export async function loadSpace() {
     hideBalances: Boolean(me.hideBalances),
     reduceMotion: Boolean(me.reduceMotion),
     compactUi: Boolean(me.compactUi),
+    largeText: Boolean(me.largeText),
+    showHomeTools: me.showHomeTools !== false,
+    defaultAddType: me.defaultAddType === "INCOME" ? "INCOME" : "EXPENSE",
+    skipAddConfirm: Boolean(me.skipAddConfirm),
+    notifyBillDue: Boolean(me.notifyBillDue),
+    notifyDailyLog: Boolean(me.notifyDailyLog),
     locale: me.locale === "ar" ? "ar" : "en",
     spaces: me.spaces,
     space,
