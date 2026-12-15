@@ -2,12 +2,13 @@ import {
   BadRequestException,
   Injectable,
   Logger,
+  OnModuleDestroy,
   OnModuleInit,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Cron } from '@nestjs/schedule';
 import { HouseholdKind, PushKind, Prisma } from '@prisma/client';
+import * as cron from 'node-cron';
 import * as webpush from 'web-push';
 import { PrismaService } from '../prisma/prisma.service';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service';
@@ -32,9 +33,10 @@ function normalizeVapidSubject(raw: string): string {
 }
 
 @Injectable()
-export class PushService implements OnModuleInit {
+export class PushService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger(PushService.name);
   private ready = false;
+  private readonly jobs: cron.ScheduledTask[] = [];
 
   constructor(
     private prisma: PrismaService,
@@ -55,19 +57,47 @@ export class PushService implements OnModuleInit {
         'VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY missing — push disabled',
       );
       this.ready = false;
-      return;
+    } else {
+      try {
+        webpush.setVapidDetails(subject, publicKey, privateKey);
+        this.ready = true;
+        this.log.log(`Web Push ready (subject ${subject}, TZ ${CAIRO_TZ})`);
+      } catch (e) {
+        this.ready = false;
+        this.log.error(
+          `Web Push init failed — push disabled: ${
+            e instanceof Error ? e.message : String(e)
+          }`,
+        );
+      }
     }
-    try {
-      webpush.setVapidDetails(subject, publicKey, privateKey);
-      this.ready = true;
-      this.log.log(`Web Push ready (subject ${subject}, TZ ${CAIRO_TZ})`);
-    } catch (e) {
-      this.ready = false;
-      this.log.error(
-        `Web Push init failed — push disabled: ${
-          e instanceof Error ? e.message : String(e)
-        }`,
-      );
+
+    // node-cron (CJS) — @nestjs/schedule v12 is ESM-only and breaks Nest CJS builds.
+    this.jobs.push(
+      cron.schedule(
+        '0 9 * * *',
+        () => {
+          void this.cronBillDue();
+        },
+        { timezone: CAIRO_TZ },
+      ),
+      cron.schedule(
+        '0 21 * * *',
+        () => {
+          void this.cronDailyLog();
+        },
+        { timezone: CAIRO_TZ },
+      ),
+    );
+  }
+
+  onModuleDestroy() {
+    for (const job of this.jobs) {
+      try {
+        job.stop();
+      } catch {
+        /* ignore */
+      }
     }
   }
 
@@ -170,7 +200,6 @@ export class PushService implements OnModuleInit {
   }
 
   /** 09:00 Africa/Cairo — commitments due today. */
-  @Cron('0 9 * * *', { timeZone: CAIRO_TZ })
   async cronBillDue() {
     try {
       await this.runBillDueSweep();
@@ -182,7 +211,6 @@ export class PushService implements OnModuleInit {
   }
 
   /** 21:00 Africa/Cairo — nothing logged today. */
-  @Cron('0 21 * * *', { timeZone: CAIRO_TZ })
   async cronDailyLog() {
     try {
       await this.runDailyLogSweep();
