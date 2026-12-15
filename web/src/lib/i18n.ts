@@ -790,6 +790,7 @@ const ar = {
   notifySection: "الإشعارات",
   notifySectionHint:
     "تذكير بالفواتير وتسجيل اليوم — يعمل على شاشة الرئيسية في الآيفون.",
+  notifyStatusForYou: "حالة الإشعارات لحسابك",
   notifyBillDuePref: "التزام مستحق اليوم",
   notifyBillDueHint: "صباحًا (9:00 بتوقيت القاهرة) إذا كان الالتزام غير مدفوع.",
   notifyDailyLogPref: "تذكير نهاية اليوم",
@@ -813,6 +814,8 @@ const ar = {
   settingsCurrentTheme: "المحدّد: {name}",
   settingsPaydaySummary: "يبدأ الشهر يوم {n}",
   prefsSaved: "تم حفظ الإعدادات",
+  prefOn: "تشغيل",
+  prefOff: "إيقاف",
   modeHintHouse: "دفتر المنزل: أموال المنزل ومصروفاته ومصروف العائلة.",
   modeHintMine: "أموالي: رصيدك وراتبك ومصروفاتك.",
   emailHint: "البريد الإلكتروني المستخدم لتسجيل الدخول.",
@@ -2129,6 +2132,7 @@ const en = {
   notifySection: "Notifications",
   notifySectionHint:
     "Bill reminders and a daily log nudge — works on iPhone Home Screen.",
+  notifyStatusForYou: "Notification status for your account",
   notifyBillDuePref: "Commitment due today",
   notifyBillDueHint:
     "Morning (9:00 Cairo time) if a commitment is still unpaid.",
@@ -2154,6 +2158,8 @@ const en = {
   settingsCurrentTheme: "Selected: {name}",
   settingsPaydaySummary: "Month starts on day {n}",
   prefsSaved: "Settings saved",
+  prefOn: "On",
+  prefOff: "Off",
   modeHintHouse: "House books: house cash, house spending, and family allowance.",
   modeHintMine: "My money: your cash, salary, and personal spending.",
   emailHint: "The email you sign in with.",

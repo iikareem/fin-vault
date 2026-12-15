@@ -75,6 +75,7 @@ export function PrefToggle({
   label: string;
   hint: string;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -85,22 +86,40 @@ export function PrefToggle({
       className="flex w-full items-start gap-3 rounded-control bg-[var(--panel-soft)] px-3.5 py-3.5 text-start transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-body font-bold leading-tight text-[var(--foreground)]">
-          {label}
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="text-body font-bold leading-tight text-[var(--foreground)]">
+            {label}
+          </span>
+          <span
+            className={`shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide ${
+              checked
+                ? "bg-[color-mix(in_srgb,var(--accent-b)_18%,transparent)] text-[var(--accent-b)]"
+                : "bg-[color-mix(in_srgb,var(--muted)_16%,transparent)] text-muted"
+            }`}
+          >
+            {checked ? t("prefOn") : t("prefOff")}
+          </span>
         </span>
-        <span className="mt-1 block text-caption text-muted">
-          {hint}
-        </span>
+        <span className="mt-1 block text-caption text-muted">{hint}</span>
       </span>
-      <span
-        className={`mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full px-0.5 transition ${
-          checked
-            ? "justify-end bg-[var(--accent-b)]"
-            : "justify-start bg-[var(--input-border)]"
-        }`}
-        aria-hidden
-      >
-        <span className="h-6 w-6 rounded-full bg-white shadow" />
+      <span className="mt-0.5 flex shrink-0 flex-col items-center gap-1">
+        <span
+          className={`inline-flex h-7 w-12 items-center rounded-full px-0.5 transition ${
+            checked
+              ? "justify-end bg-[var(--accent-b)]"
+              : "justify-start bg-[var(--input-border)]"
+          }`}
+          aria-hidden
+        >
+          <span className="h-6 w-6 rounded-full bg-white shadow" />
+        </span>
+        <span
+          className={`text-[0.65rem] font-bold ${
+            checked ? "text-[var(--accent-b)]" : "text-muted"
+          }`}
+        >
+          {checked ? t("prefOn") : t("prefOff")}
+        </span>
       </span>
     </button>
   );

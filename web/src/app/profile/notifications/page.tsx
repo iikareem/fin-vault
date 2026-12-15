@@ -22,7 +22,8 @@ import {
 export default function NotificationsSettingsPage() {
   const { t } = useI18n();
   const toast = useToast();
-  const { notifyBillDue, notifyDailyLog, setPreferences } = useBooks();
+  const { notifyBillDue, notifyDailyLog, setPreferences, displayName } =
+    useBooks();
   const [busyKey, setBusyKey] = useState("");
   const [error, setError] = useState("");
   const [supported, setSupported] = useState(true);
@@ -107,20 +108,39 @@ export default function NotificationsSettingsPage() {
       )}
 
       <SettingsCard>
-        <PrefToggle
-          checked={notifyBillDue}
-          disabled={!!busyKey || !supported}
-          onChange={(v) => void onToggle("notifyBillDue", v)}
-          label={t("notifyBillDuePref")}
-          hint={t("notifyBillDueHint")}
-        />
-        <PrefToggle
-          checked={notifyDailyLog}
-          disabled={!!busyKey || !supported}
-          onChange={(v) => void onToggle("notifyDailyLog", v)}
-          label={t("notifyDailyLogPref")}
-          hint={t("notifyDailyLogHint")}
-        />
+        <div className="flex items-center justify-between gap-3 rounded-control bg-[var(--panel-soft)] px-3.5 py-3">
+          <div className="min-w-0">
+            <p className="text-body-sm font-bold text-fg" dir="auto">
+              {displayName}
+            </p>
+            <p className="text-caption text-muted">{t("notifyStatusForYou")}</p>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-caption font-extrabold ${
+              notifyBillDue || notifyDailyLog
+                ? "bg-[color-mix(in_srgb,var(--accent-b)_18%,transparent)] text-[var(--accent-b)]"
+                : "bg-[color-mix(in_srgb,var(--muted)_16%,transparent)] text-muted"
+            }`}
+          >
+            {notifyBillDue || notifyDailyLog ? t("prefOn") : t("prefOff")}
+          </span>
+        </div>
+        <div className="space-y-2">
+          <PrefToggle
+            checked={notifyBillDue}
+            disabled={!!busyKey || !supported}
+            onChange={(v) => void onToggle("notifyBillDue", v)}
+            label={t("notifyBillDuePref")}
+            hint={t("notifyBillDueHint")}
+          />
+          <PrefToggle
+            checked={notifyDailyLog}
+            disabled={!!busyKey || !supported}
+            onChange={(v) => void onToggle("notifyDailyLog", v)}
+            label={t("notifyDailyLogPref")}
+            hint={t("notifyDailyLogHint")}
+          />
+        </div>
       </SettingsCard>
 
       <SettingsCard>

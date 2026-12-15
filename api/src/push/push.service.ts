@@ -32,6 +32,18 @@ function normalizeVapidSubject(raw: string): string {
   return `https://${s.replace(/^\/\//, '')}`;
 }
 
+function personFirstName(user: {
+  name: string;
+  nameAr?: string | null;
+  locale?: string | null;
+}) {
+  const ar = user.locale === 'ar';
+  const raw =
+    ar && user.nameAr?.trim() ? user.nameAr.trim() : user.name.trim();
+  if (!raw) return ar ? 'صديقنا' : 'there';
+  return raw.split(/\s+/)[0] || raw;
+}
+
 @Injectable()
 export class PushService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger(PushService.name);
@@ -147,15 +159,27 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
     return { ok: true };
   }
 
+  private async loadNotifyUser(userId: string) {
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, nameAr: true, locale: true },
+    });
+  }
+
   async sendTest(userId: string) {
     if (!this.ready) {
       throw new ServiceUnavailableException(
         'Push notifications are not configured',
       );
     }
+    const user = await this.loadNotifyUser(userId);
+    const name = personFirstName(user ?? { name: '', locale: 'en' });
+    const ar = user?.locale === 'ar';
     const delivered = await this.deliverToUser(userId, {
       title: 'Fin Vault',
-      body: 'Notifications are working.',
+      body: ar
+        ? `${name}، الإشعارات تعمل بشكل جيد.`
+        : `${name}, notifications are working.`,
       url: '/profile/notifications',
       kind: PushKind.DAILY_LOG,
     });
@@ -180,15 +204,19 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
     const delaySec = seconds === 10 ? 10 : 5;
     const delayMs = delaySec * 1000;
     setTimeout(() => {
-      void this.deliverToUser(userId, {
-        title: 'Fin Vault',
-        body:
-          delaySec === 10
-            ? 'Delayed test (10s) — notifications work.'
-            : 'Delayed test (5s) — notifications work.',
-        url: '/profile/notifications',
-        kind: PushKind.DAILY_LOG,
-      }).catch((e) =>
+      void (async () => {
+        const user = await this.loadNotifyUser(userId);
+        const name = personFirstName(user ?? { name: '', locale: 'en' });
+        const ar = user?.locale === 'ar';
+        await this.deliverToUser(userId, {
+          title: 'Fin Vault',
+          body: ar
+            ? `${name}، هذا اختبار متأخر (${delaySec} ثوانٍ) — الإشعارات تعمل.`
+            : `${name}, delayed test (${delaySec}s) — notifications work.`,
+          url: '/profile/notifications',
+          kind: PushKind.DAILY_LOG,
+        });
+      })().catch((e) =>
         this.log.warn(
           `Delayed test failed for ${userId}: ${
             e instanceof Error ? e.message : String(e)
@@ -231,6 +259,8 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
       },
       select: {
         id: true,
+        name: true,
+        nameAr: true,
         locale: true,
         memberships: {
           where: { household: { kind: HouseholdKind.PERSONAL } },
@@ -259,15 +289,16 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
         if (dueToday.length === 0) continue;
 
         const ar = user.locale === 'ar';
+        const name = personFirstName(user);
         const first = dueToday[0].name;
         const body =
           dueToday.length === 1
             ? ar
-              ? `${first} مستحق اليوم`
-              : `${first} is due today`
+              ? `${name}، ${first} مستحق اليوم`
+              : `${name}, ${first} is due today`
             : ar
-              ? `${dueToday.length} التزامات مستحقة اليوم`
-              : `${dueToday.length} commitments due today`;
+              ? `${name}، لديك ${dueToday.length} التزامات مستحقة اليوم`
+              : `${name}, you have ${dueToday.length} commitments due today`;
 
         const ok = await this.claimAndSend(user.id, PushKind.BILL_DUE, dayKey, {
           title: ar ? 'Fin Vault — التزامات' : 'Fin Vault — Commitments',
@@ -299,6 +330,8 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
       },
       select: {
         id: true,
+        name: true,
+        nameAr: true,
         locale: true,
         memberships: {
           where: { household: { kind: HouseholdKind.PERSONAL } },
@@ -326,11 +359,12 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
         if (count > 0) continue;
 
         const ar = user.locale === 'ar';
+        const name = personFirstName(user);
         const ok = await this.claimAndSend(user.id, PushKind.DAILY_LOG, dayKey, {
           title: 'Fin Vault',
           body: ar
-            ? 'لا تنسَ تسجيل شيء اليوم'
-            : "Don't forget to log something today",
+            ? `${name}، لا تنسَ تسجيل شيء اليوم`
+            : `${name}, don't forget to log something today`,
           url: '/add',
           kind: PushKind.DAILY_LOG,
         });
