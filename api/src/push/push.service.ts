@@ -8,7 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
 import { HouseholdKind, PushKind, Prisma } from '@prisma/client';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { PrismaService } from '../prisma/prisma.service';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service';
 import { cairoDayKey, CAIRO_TZ } from './cairo';
@@ -20,6 +20,16 @@ type PushPayload = {
   url: string;
   kind: PushKind;
 };
+
+/** web-push only accepts mailto: or https: subjects. */
+function normalizeVapidSubject(raw: string): string {
+  const s = raw.trim();
+  if (!s) return 'mailto:support@fin-vault.local';
+  if (s.startsWith('mailto:') || s.startsWith('https://')) return s;
+  if (s.includes('@')) return `mailto:${s}`;
+  if (s.startsWith('http://')) return `https://${s.slice('http://'.length)}`;
+  return `https://${s.replace(/^\/\//, '')}`;
+}
 
 @Injectable()
 export class PushService implements OnModuleInit {
@@ -35,10 +45,11 @@ export class PushService implements OnModuleInit {
   onModuleInit() {
     const publicKey = this.config.get<string>('VAPID_PUBLIC_KEY')?.trim();
     const privateKey = this.config.get<string>('VAPID_PRIVATE_KEY')?.trim();
-    const subject =
+    const subject = normalizeVapidSubject(
       this.config.get<string>('VAPID_SUBJECT')?.trim() ||
-      this.config.get<string>('WEB_ORIGIN')?.trim() ||
-      'mailto:support@fin-vault.local';
+        this.config.get<string>('WEB_ORIGIN')?.trim() ||
+        '',
+    );
     if (!publicKey || !privateKey) {
       this.log.warn(
         'VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY missing — push disabled',
@@ -46,22 +57,35 @@ export class PushService implements OnModuleInit {
       this.ready = false;
       return;
     }
-    webpush.setVapidDetails(subject, publicKey, privateKey);
-    this.ready = true;
-    this.log.log(`Web Push ready (schedule TZ ${CAIRO_TZ})`);
+    try {
+      webpush.setVapidDetails(subject, publicKey, privateKey);
+      this.ready = true;
+      this.log.log(`Web Push ready (subject ${subject}, TZ ${CAIRO_TZ})`);
+    } catch (e) {
+      this.ready = false;
+      this.log.error(
+        `Web Push init failed — push disabled: ${
+          e instanceof Error ? e.message : String(e)
+        }`,
+      );
+    }
   }
 
   vapidPublicKey() {
     const key = this.config.get<string>('VAPID_PUBLIC_KEY')?.trim();
     if (!key || !this.ready) {
-      throw new ServiceUnavailableException('Push notifications are not configured');
+      throw new ServiceUnavailableException(
+        'Push notifications are not configured',
+      );
     }
     return { publicKey: key };
   }
 
   async subscribe(userId: string, dto: SubscribePushDto) {
     if (!this.ready) {
-      throw new ServiceUnavailableException('Push notifications are not configured');
+      throw new ServiceUnavailableException(
+        'Push notifications are not configured',
+      );
     }
     if (!dto.endpoint?.startsWith('https://')) {
       throw new BadRequestException('Invalid push endpoint');
@@ -94,12 +118,22 @@ export class PushService implements OnModuleInit {
   }
 
   async sendTest(userId: string) {
-    await this.deliverToUser(userId, {
+    if (!this.ready) {
+      throw new ServiceUnavailableException(
+        'Push notifications are not configured',
+      );
+    }
+    const delivered = await this.deliverToUser(userId, {
       title: 'Fin Vault',
       body: 'Notifications are working.',
       url: '/profile/notifications',
       kind: PushKind.DAILY_LOG,
     });
+    if (!delivered) {
+      throw new BadRequestException(
+        'No push subscription on this account — enable a notification toggle first',
+      );
+    }
     return { ok: true };
   }
 
@@ -108,6 +142,11 @@ export class PushService implements OnModuleInit {
    * (iOS suspends page timers).
    */
   scheduleTest(userId: string, seconds: number) {
+    if (!this.ready) {
+      throw new ServiceUnavailableException(
+        'Push notifications are not configured',
+      );
+    }
     const delaySec = seconds === 10 ? 10 : 5;
     const delayMs = delaySec * 1000;
     setTimeout(() => {
@@ -133,13 +172,25 @@ export class PushService implements OnModuleInit {
   /** 09:00 Africa/Cairo — commitments due today. */
   @Cron('0 9 * * *', { timeZone: CAIRO_TZ })
   async cronBillDue() {
-    await this.runBillDueSweep();
+    try {
+      await this.runBillDueSweep();
+    } catch (e) {
+      this.log.error(
+        `Bill due cron crashed: ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
   }
 
   /** 21:00 Africa/Cairo — nothing logged today. */
   @Cron('0 21 * * *', { timeZone: CAIRO_TZ })
   async cronDailyLog() {
-    await this.runDailyLogSweep();
+    try {
+      await this.runDailyLogSweep();
+    } catch (e) {
+      this.log.error(
+        `Daily log cron crashed: ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
   }
 
   async runBillDueSweep(now = new Date()) {
@@ -235,26 +286,34 @@ export class PushService implements OnModuleInit {
       if (!householdId) continue;
       if (await this.alreadySent(user.id, PushKind.DAILY_LOG, dayKey)) continue;
 
-      const count = await this.prisma.transaction.count({
-        where: {
-          householdId,
-          userId: user.id,
-          occurredOn: dayDate,
-          type: { in: ['EXPENSE', 'INCOME', 'TRACK'] },
-        },
-      });
-      if (count > 0) continue;
+      try {
+        const count = await this.prisma.transaction.count({
+          where: {
+            householdId,
+            userId: user.id,
+            occurredOn: dayDate,
+            type: { in: ['EXPENSE', 'INCOME', 'TRACK'] },
+          },
+        });
+        if (count > 0) continue;
 
-      const ar = user.locale === 'ar';
-      const ok = await this.claimAndSend(user.id, PushKind.DAILY_LOG, dayKey, {
-        title: ar ? 'Fin Vault' : 'Fin Vault',
-        body: ar
-          ? 'لا تنسَ تسجيل شيء اليوم'
-          : "Don't forget to log something today",
-        url: '/add',
-        kind: PushKind.DAILY_LOG,
-      });
-      if (ok) sent += 1;
+        const ar = user.locale === 'ar';
+        const ok = await this.claimAndSend(user.id, PushKind.DAILY_LOG, dayKey, {
+          title: 'Fin Vault',
+          body: ar
+            ? 'لا تنسَ تسجيل شيء اليوم'
+            : "Don't forget to log something today",
+          url: '/add',
+          kind: PushKind.DAILY_LOG,
+        });
+        if (ok) sent += 1;
+      } catch (e) {
+        this.log.warn(
+          `Daily log sweep failed for ${user.id}: ${
+            e instanceof Error ? e.message : String(e)
+          }`,
+        );
+      }
     }
     return { sent };
   }
@@ -301,9 +360,32 @@ export class PushService implements OnModuleInit {
   }
 
   private async deliverToUser(userId: string, payload: PushPayload) {
-    const subs = await this.prisma.pushSubscription.findMany({
-      where: { userId },
-    });
+    if (!this.ready) return false;
+
+    let subs: {
+      id: string;
+      endpoint: string;
+      p256dh: string;
+      auth: string;
+    }[] = [];
+    try {
+      subs = await this.prisma.pushSubscription.findMany({
+        where: { userId },
+        select: {
+          id: true,
+          endpoint: true,
+          p256dh: true,
+          auth: true,
+        },
+      });
+    } catch (e) {
+      this.log.error(
+        `Load subscriptions failed: ${
+          e instanceof Error ? e.message : String(e)
+        }`,
+      );
+      return false;
+    }
     if (subs.length === 0) return false;
 
     const body = JSON.stringify({
@@ -331,7 +413,13 @@ export class PushService implements OnModuleInit {
             ? Number((e as { statusCode?: number }).statusCode)
             : 0;
         if (status === 404 || status === 410) {
-          await this.prisma.pushSubscription.delete({ where: { id: sub.id } });
+          try {
+            await this.prisma.pushSubscription.delete({
+              where: { id: sub.id },
+            });
+          } catch {
+            /* ignore */
+          }
         } else {
           this.log.warn(
             `Push failed ${sub.id}: ${

@@ -28,9 +28,10 @@ export class PushController {
 
   /** Sends a one-off test notification to this user's devices. */
   @Post('test')
-  test(@CurrentUser() user: AuthUser, @Body() dto: TestPushDto) {
-    if (dto.seconds === 5 || dto.seconds === 10) {
-      return this.push.scheduleTest(user.id, dto.seconds);
+  test(@CurrentUser() user: AuthUser, @Body() dto: TestPushDto = {}) {
+    const seconds = dto?.seconds;
+    if (seconds === 5 || seconds === 10) {
+      return this.push.scheduleTest(user.id, seconds);
     }
     return this.push.sendTest(user.id);
   }
