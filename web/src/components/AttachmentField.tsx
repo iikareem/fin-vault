@@ -57,6 +57,7 @@ export function AttachmentField({
 
   const showingExisting = !!existing && !removed && !file;
   const hasSomething = !!file || showingExisting;
+  const canOpen = !!file || (!!showingExisting && !!onOpenExisting);
 
   function pickFile(next: File | null) {
     setLocalError("");
@@ -89,6 +90,17 @@ export function AttachmentField({
     if (existing) onRemoveExisting?.();
   }
 
+  function openAttachment() {
+    if (disabled || !canOpen) return;
+    if (file) {
+      const url = URL.createObjectURL(file);
+      window.open(url, "_blank", "noopener,noreferrer");
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return;
+    }
+    onOpenExisting?.();
+  }
+
   const previewUrl = localPreview || (showingExisting ? existingPreviewUrl : null);
   const labelName = file?.name || existing?.filename || "";
   const labelSize = file
@@ -97,6 +109,7 @@ export function AttachmentField({
       ? formatFileSize(existing.sizeBytes)
       : "";
   const mime = file?.type || existing?.mimeType || "";
+  const isImage = isImageMime(mime);
 
   return (
     <div className="block">
@@ -140,72 +153,64 @@ export function AttachmentField({
           </span>
         </label>
       ) : (
-        <div
-          className={`overflow-hidden rounded-tile bg-[var(--surface-bg)] ring-1 ring-line ${
-            compact ? "" : ""
-          }`}
-        >
-          <div className="flex items-stretch gap-0">
-            {previewUrl && isImageMime(mime) ? (
-              <button
-                type="button"
-                className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden bg-[color-mix(in_srgb,var(--line)_40%,transparent)]"
-                onClick={() => {
-                  if (file) return;
-                  onOpenExisting?.();
-                }}
-                disabled={disabled || !!file}
-                aria-label={t("attachmentOpen")}
-              >
+        <div className="overflow-hidden rounded-tile bg-[var(--surface-bg)] ring-1 ring-line">
+          <button
+            type="button"
+            disabled={disabled || !canOpen}
+            onClick={openAttachment}
+            className="flex w-full items-stretch gap-0 text-start disabled:opacity-70"
+            aria-label={t("attachmentOpen")}
+          >
+            {previewUrl && isImage ? (
+              <span className="relative h-20 w-20 shrink-0 overflow-hidden bg-[color-mix(in_srgb,var(--line)_40%,transparent)] sm:h-24 sm:w-24">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewUrl}
                   alt=""
                   className="h-full w-full object-cover"
                 />
-              </button>
+              </span>
             ) : (
-              <div className="flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center bg-[color-mix(in_srgb,var(--accent-b)_10%,transparent)] text-2xl">
+              <span className="flex h-20 w-20 shrink-0 items-center justify-center bg-[color-mix(in_srgb,var(--accent-b)_10%,transparent)] text-3xl sm:h-24 sm:w-24">
                 {mime === "application/pdf" ? "📄" : "📎"}
-              </div>
+              </span>
             )}
-            <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-2">
-              <p className="truncate text-body-sm font-semibold text-fg" dir="auto">
+            <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3.5 py-3">
+              <span
+                className="truncate text-body-sm font-bold text-fg"
+                dir="auto"
+              >
                 {labelName}
-              </p>
-              <p className="text-caption text-muted" dir="ltr">
+              </span>
+              <span className="text-caption text-muted" dir="ltr">
                 {labelSize}
                 {file ? ` · ${t("attachmentPending")}` : ""}
-              </p>
-              <div className="mt-0.5 flex flex-wrap gap-2">
-                {!file && showingExisting && onOpenExisting ? (
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={onOpenExisting}
-                    className="text-caption font-semibold text-[var(--accent-b)] disabled:opacity-60"
-                  >
-                    {t("attachmentOpen")}
-                  </button>
-                ) : null}
-                <label
-                  htmlFor={inputId}
-                  className={`text-caption font-semibold text-fg ${
-                    disabled ? "pointer-events-none opacity-60" : "cursor-pointer"
-                  }`}
-                >
-                  {t("attachmentReplace")}
-                </label>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={clearAll}
-                  className="text-caption font-semibold text-neg disabled:opacity-60"
-                >
-                  {t("attachmentRemove")}
-                </button>
-              </div>
-            </div>
+              </span>
+              {canOpen ? (
+                <span className="mt-0.5 text-caption font-semibold text-[var(--accent-b)]">
+                  {t("attachmentTapToOpen")}
+                </span>
+              ) : null}
+            </span>
+          </button>
+
+          <div className="grid grid-cols-2 gap-2 border-t border-line p-2.5">
+            <label
+              htmlFor={inputId}
+              className={`flex min-h-11 cursor-pointer items-center justify-center rounded-control bg-panel text-body-sm font-bold text-fg ring-1 ring-line transition active:scale-[0.99] ${
+                disabled ? "pointer-events-none opacity-60" : ""
+              }`}
+            >
+              {t("attachmentReplace")}
+            </label>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={clearAll}
+              className="flex min-h-11 items-center justify-center rounded-control bg-neg-soft text-body-sm font-bold text-neg ring-1 ring-[color-mix(in_srgb,var(--neg)_25%,transparent)] transition active:scale-[0.99] disabled:opacity-60"
+            >
+              {t("attachmentRemove")}
+            </button>
           </div>
         </div>
       )}
