@@ -787,6 +787,27 @@ const ar = {
   showHomeToolsPref: "اختصارات الأدوات في الرئيسية",
   showHomeToolsHint:
     "يعرض شريط الأهداف والذهب وغيرها في الصفحة الرئيسية. يُحفظ مع حسابك على كل الأجهزة.",
+  notifySection: "الإشعارات",
+  notifySectionHint:
+    "تذكير بالفواتير وتسجيل اليوم — يعمل على شاشة الرئيسية في الآيفون.",
+  notifyBillDuePref: "التزام مستحق اليوم",
+  notifyBillDueHint: "صباحًا (9:00 بتوقيت القاهرة) إذا كان الالتزام غير مدفوع.",
+  notifyDailyLogPref: "تذكير نهاية اليوم",
+  notifyDailyLogHint:
+    "مساءً (9:00 م) إذا لم تسجّل أي مصروف أو دخل ذلك اليوم.",
+  notifyIosHomeHint:
+    "على الآيفون: أضف Fin Vault إلى الشاشة الرئيسية أولًا، ثم فعّل الإشعارات من داخل التطبيق.",
+  notifyReadyHint: "الإشعارات جاهزة على هذا الجهاز بعد التفعيل.",
+  notifyUnsupported: "هذا المتصفح لا يدعم إشعارات الدفع.",
+  notifyPermissionDenied: "تم رفض إذن الإشعارات. يمكنك تفعيله من إعدادات النظام.",
+  notifySetupFailed: "تعذّر إعداد الإشعارات. حاول مجددًا.",
+  notifySendTest: "تجربة الإشعارات",
+  notifyTestHint: "اضغط ثم اخرج من التطبيق لترى الإشعار يصل.",
+  notifySendNow: "إرسال الآن",
+  notifyTestSent: "تم إرسال إشعار تجريبي",
+  notifyTestIn5: "بعد 5 ثوانٍ",
+  notifyTestIn10: "بعد 10 ثوانٍ",
+  notifyTestScheduled: "سيصل الإشعار بعد {n} ثوانٍ — اخرج من التطبيق لتجربته",
   settingsQuickLinks: "اختصارات",
   settingsBack: "الإعدادات",
   settingsCurrentTheme: "المحدّد: {name}",
@@ -2105,6 +2126,29 @@ const en = {
   showHomeToolsPref: "Home tool shortcuts",
   showHomeToolsHint:
     "Show the goals, gold, and tools strip on Home. Saved to your account across devices.",
+  notifySection: "Notifications",
+  notifySectionHint:
+    "Bill reminders and a daily log nudge — works on iPhone Home Screen.",
+  notifyBillDuePref: "Commitment due today",
+  notifyBillDueHint:
+    "Morning (9:00 Cairo time) if a commitment is still unpaid.",
+  notifyDailyLogPref: "End-of-day reminder",
+  notifyDailyLogHint:
+    "Evening (21:00) if you haven’t logged any spend or income that day.",
+  notifyIosHomeHint:
+    "On iPhone: add Fin Vault to the Home Screen first, then turn notifications on inside the app.",
+  notifyReadyHint: "This device is ready for notifications once you enable them.",
+  notifyUnsupported: "This browser doesn’t support push notifications.",
+  notifyPermissionDenied:
+    "Notification permission was denied. You can enable it in system settings.",
+  notifySetupFailed: "Couldn’t set up notifications. Try again.",
+  notifySendTest: "Test notifications",
+  notifyTestHint: "Tap, then leave the app so you can see the notification arrive.",
+  notifySendNow: "Send now",
+  notifyTestSent: "Test notification sent",
+  notifyTestIn5: "In 5 seconds",
+  notifyTestIn10: "In 10 seconds",
+  notifyTestScheduled: "Notification in {n}s — leave the app to see it",
   settingsQuickLinks: "Shortcuts",
   settingsBack: "Settings",
   settingsCurrentTheme: "Selected: {name}",

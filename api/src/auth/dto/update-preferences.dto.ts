@@ -94,6 +94,14 @@ export class UpdatePreferencesDto {
   skipAddConfirm?: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  notifyBillDue?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  notifyDailyLog?: boolean;
+
+  @IsOptional()
   @IsString()
   @IsIn([...LOCALES])
   locale?: (typeof LOCALES)[number];

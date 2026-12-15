@@ -39,6 +39,7 @@ const SECTION_ICON: Record<string, { icon: string; tone: Tone }> = {
   "/profile/money": { icon: "💵", tone: "green" },
   "/profile/privacy": { icon: "🔒", tone: "sky" },
   "/profile/habits": { icon: "⚡", tone: "amber" },
+  "/profile/notifications": { icon: "🔔", tone: "sky" },
   "/profile/categories": { icon: "🏷️", tone: "violet" },
   "/profile/security": { icon: "🔑", tone: "amber" },
   "/profile/activity": { icon: "📊", tone: "green" },
@@ -91,6 +92,12 @@ export default function ProfilePage() {
       titleKey: "habitsSection",
       hintKey: "habitsSectionHint",
       tone: "good",
+    },
+    {
+      href: "/profile/notifications",
+      titleKey: "notifySection",
+      hintKey: "notifySectionHint",
+      tone: "info",
     },
     {
       href: "/profile/categories",

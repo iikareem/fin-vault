@@ -135,6 +135,10 @@ model User {
   skipAddConfirm      Boolean         @default(false)
   /** UI language: en | ar. */
   locale              String          @default("en")
+  /** Web Push: remind on commitment due day (Africa/Cairo). */
+  notifyBillDue       Boolean         @default(false)
+  /** Web Push: evening nudge if nothing logged that day (Africa/Cairo). */
+  notifyDailyLog      Boolean         @default(false)
   /** Last successful password login. */
   lastLoginAt         DateTime?
   /** Last authenticated app ping (throttled on /auth/me). */
@@ -157,6 +161,41 @@ model User {
   outsideLoans      OutsideLoan[]
   savingsGoals      SavingsGoal[]
   subscriptions     Subscription[]
+  pushSubscriptions PushSubscription[]
+  pushDeliveryLogs  PushDeliveryLog[]
+}
+
+enum PushKind {
+  BILL_DUE
+  DAILY_LOG
+}
+
+/** Browser / iOS Home Screen Web Push subscription. */
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+/** Dedupes push sends (one of each kind per user per Cairo day). */
+model PushDeliveryLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      PushKind
+  dayKey    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, kind, dayKey])
+  @@index([userId, dayKey])
 }
 
 model Membership {

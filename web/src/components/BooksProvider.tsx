@@ -64,6 +64,8 @@ type PreferencePatch = {
   showHomeTools?: boolean;
   defaultAddType?: AddTypePref;
   skipAddConfirm?: boolean;
+  notifyBillDue?: boolean;
+  notifyDailyLog?: boolean;
   locale?: Locale;
 };
 
@@ -79,6 +81,8 @@ type PreferenceResponse = {
   showHomeTools: boolean;
   defaultAddType: string;
   skipAddConfirm: boolean;
+  notifyBillDue: boolean;
+  notifyDailyLog: boolean;
   locale: string;
 };
 
@@ -190,6 +194,10 @@ type BooksValue = {
   defaultAddType: AddTypePref;
   /** Skip the review step when saving a transaction. */
   skipAddConfirm: boolean;
+  /** Web Push: bill due morning reminder. */
+  notifyBillDue: boolean;
+  /** Web Push: evening nudge if nothing logged. */
+  notifyDailyLog: boolean;
   setKind: (kind: "HOUSE" | "PERSONAL") => void;
   refreshSpaces: () => Promise<void>;
   setPreferences: (prefs: PreferencePatch) => Promise<void>;
@@ -288,6 +296,8 @@ export function BooksProvider({ children }: { children: ReactNode }) {
   const [showHomeTools, setShowHomeTools] = useState(true);
   const [defaultAddType, setDefaultAddType] = useState<AddTypePref>("EXPENSE");
   const [skipAddConfirm, setSkipAddConfirm] = useState(false);
+  const [notifyBillDue, setNotifyBillDue] = useState(false);
+  const [notifyDailyLog, setNotifyDailyLog] = useState(false);
   const seedingRef = useRef(false);
 
   const applyAccountUiPrefs = useCallback(
@@ -330,6 +340,8 @@ export function BooksProvider({ children }: { children: ReactNode }) {
         showHomeTools?: boolean;
         defaultAddType?: string;
         skipAddConfirm?: boolean;
+        notifyBillDue?: boolean;
+        notifyDailyLog?: boolean;
         locale?: string;
         spaces: Space[];
         space: Space | null;
@@ -363,6 +375,8 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       setBudgetMonthStartDay(
         Math.min(28, Math.max(1, me.budgetMonthStartDay ?? 1)),
       );
+      setNotifyBillDue(Boolean(me.notifyBillDue));
+      setNotifyDailyLog(Boolean(me.notifyDailyLog));
       if (!opts?.skipUiPrefs) {
         applyAccountUiPrefs(accountUiFromMe(me));
       } else {
@@ -385,6 +399,8 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       setBudgetMonthStartDay(
         Math.min(28, Math.max(1, res.budgetMonthStartDay ?? 1)),
       );
+      setNotifyBillDue(Boolean(res.notifyBillDue));
+      setNotifyDailyLog(Boolean(res.notifyDailyLog));
       applyAccountUiPrefs(accountUiFromMe(res));
     },
     [applyAccountUiPrefs],
@@ -612,6 +628,8 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       showHomeTools,
       defaultAddType,
       skipAddConfirm,
+      notifyBillDue,
+      notifyDailyLog,
       setKind,
       refreshSpaces,
       setPreferences,
@@ -639,6 +657,8 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       showHomeTools,
       defaultAddType,
       skipAddConfirm,
+      notifyBillDue,
+      notifyDailyLog,
       setKind,
       refreshSpaces,
       setPreferences,

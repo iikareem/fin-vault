@@ -223,3 +223,61 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirstDocument(request));
   }
 });
+
+self.addEventListener("push", (event) => {
+  let data = {
+    title: "Fin Vault",
+    body: "",
+    url: "/",
+  };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      data = {
+        title: parsed.title || data.title,
+        body: parsed.body || "",
+        url: typeof parsed.url === "string" ? parsed.url : "/",
+      };
+    }
+  } catch {
+    try {
+      const text = event.data && event.data.text();
+      if (text) data.body = text;
+    } catch {
+      /* ignore */
+    }
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      data: { url: data.url },
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw =
+    event.notification &&
+    event.notification.data &&
+    event.notification.data.url;
+  const path =
+    typeof raw === "string" && raw.startsWith("/") ? raw : "/";
+  const target = new URL(path, self.location.origin).href;
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          if ("focus" in client && client.url.startsWith(self.location.origin)) {
+            client.navigate(target);
+            return client.focus();
+          }
+        }
+        if (self.clients.openWindow) return self.clients.openWindow(target);
+        return undefined;
+      }),
+  );
+});

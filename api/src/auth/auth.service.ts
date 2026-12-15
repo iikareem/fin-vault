@@ -33,6 +33,8 @@ function userPrefs(user: {
   showHomeTools: boolean;
   defaultAddType: string;
   skipAddConfirm: boolean;
+  notifyBillDue: boolean;
+  notifyDailyLog: boolean;
   locale: string;
 }) {
   return {
@@ -47,6 +49,8 @@ function userPrefs(user: {
     showHomeTools: user.showHomeTools,
     defaultAddType: normalizeAddType(user.defaultAddType),
     skipAddConfirm: user.skipAddConfirm,
+    notifyBillDue: user.notifyBillDue,
+    notifyDailyLog: user.notifyDailyLog,
     locale: user.locale === 'ar' ? 'ar' : 'en',
   };
 }
@@ -182,6 +186,8 @@ export class AuthService {
       showHomeTools?: boolean;
       defaultAddType?: string;
       skipAddConfirm?: boolean;
+      notifyBillDue?: boolean;
+      notifyDailyLog?: boolean;
       locale?: string;
     } = {};
     if (dto.preferredCurrency) data.preferredCurrency = dto.preferredCurrency;
@@ -199,6 +205,8 @@ export class AuthService {
     if (dto.showHomeTools != null) data.showHomeTools = dto.showHomeTools;
     if (dto.defaultAddType) data.defaultAddType = dto.defaultAddType;
     if (dto.skipAddConfirm != null) data.skipAddConfirm = dto.skipAddConfirm;
+    if (dto.notifyBillDue != null) data.notifyBillDue = dto.notifyBillDue;
+    if (dto.notifyDailyLog != null) data.notifyDailyLog = dto.notifyDailyLog;
     if (dto.locale) data.locale = dto.locale;
 
     const user = await this.prisma.user.update({

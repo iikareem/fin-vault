@@ -162,6 +162,11 @@ Configure these values in `api/.env`:
 | `JWT_SECRET` | Yes | — | Signs authentication tokens |
 | `PORT` | No | `3001` | API listening port |
 | `WEB_ORIGIN` | Yes | `http://localhost:3000` | Allowed browser origin for CORS |
+| `VAPID_PUBLIC_KEY` | For push | — | Web Push public key (`npx web-push generate-vapid-keys`) |
+| `VAPID_PRIVATE_KEY` | For push | — | Web Push private key |
+| `VAPID_SUBJECT` | No | `WEB_ORIGIN` or mailto | VAPID contact (`mailto:` or site URL) |
+
+Set the VAPID keys to enable **Profile → Notifications** (iPhone Home Screen / PWA).
 
 ### Web
 
@@ -192,6 +197,9 @@ Set the following variables on the **API service**:
 | `JWT_SECRET` | Unique production secret |
 | `WEB_ORIGIN` | Public web origin, without a trailing slash |
 | `PORT` | Platform-provided service port |
+| `VAPID_PUBLIC_KEY` | From `npx web-push generate-vapid-keys` |
+| `VAPID_PRIVATE_KEY` | Matching private key |
+| `VAPID_SUBJECT` | `mailto:` contact or the public site URL |
 
 Set the following variables on the **web service**:
 

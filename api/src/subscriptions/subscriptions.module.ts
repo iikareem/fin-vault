@@ -7,5 +7,7 @@ import { HouseholdsModule } from '../households/households.module';
   imports: [HouseholdsModule],
   providers: [SubscriptionsService],
   controllers: [SubscriptionsController],
+  exports: [SubscriptionsService],
 })
 export class SubscriptionsModule {}
+
