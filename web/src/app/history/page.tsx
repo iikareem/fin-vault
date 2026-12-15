@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Badge, EmptyState, IconTile } from "@/components/ui";
 import { txTone, type Tone } from "@/lib/tx-tone";
-import { api, parseAmount } from "@/lib/api";
+import { api, apiBlob, apiForm, parseAmount } from "@/lib/api";
 import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
 import { Money } from "@/components/Money";
@@ -20,6 +20,7 @@ import {
   type MessageKey,
 } from "@/lib/i18n";
 import { CategoryPicker } from "@/components/CategoryPicker";
+import { AttachmentField } from "@/components/AttachmentField";
 import { useCalendarClock } from "@/hooks/useCalendarClock";
 import { formatItemDate, isoLocal } from "@/lib/calendar";
 import { householdPath } from "@/lib/space";
@@ -35,6 +36,8 @@ import {
   loadAddSnapshot,
 } from "@/lib/offline-queue";
 import { isCurrentWallet, isSavingsWallet } from "@/lib/wallets";
+import type { AttachmentMeta } from "@/lib/attachments";
+import { isImageMime } from "@/lib/attachments";
 
 type Tx = {
   id: string;
@@ -44,6 +47,7 @@ type Tx = {
   createdAt?: string;
   travelId?: string | null;
   travel?: { id: string; name: string } | null;
+  attachment?: AttachmentMeta | null;
   category: {
     id?: string;
     name: string;
@@ -186,9 +190,69 @@ function HistoryInner() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [offlineMode, setOfflineMode] = useState(false);
+  const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
+  const [attachmentRemoved, setAttachmentRemoved] = useState(false);
+  const [attachmentPreviewUrl, setAttachmentPreviewUrl] = useState<
+    string | null
+  >(null);
   const currency = active?.currency ?? "EGP";
   const canEditHouse = active?.kind === "PERSONAL" || active?.role === "ADMIN";
   const hideAggregates = active?.kind === "HOUSE" && house?.role !== "ADMIN";
+
+  function clearAttachmentEdit() {
+    setAttachmentFile(null);
+    setAttachmentRemoved(false);
+    setAttachmentPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+  }
+
+  async function loadAttachmentPreview(txId: string, meta?: AttachmentMeta | null) {
+    if (!active || !meta) {
+      setAttachmentPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      return;
+    }
+    if (!isImageMime(meta.mimeType)) {
+      setAttachmentPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      return;
+    }
+    try {
+      const blob = await apiBlob(
+        householdPath(active.householdId, `/transactions/${txId}/attachment`),
+      );
+      const url = URL.createObjectURL(blob);
+      setAttachmentPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return url;
+      });
+    } catch {
+      setAttachmentPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+    }
+  }
+
+  async function openAttachment(txId: string) {
+    if (!active) return;
+    try {
+      const blob = await apiBlob(
+        householdPath(active.householdId, `/transactions/${txId}/attachment`),
+      );
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("couldNotSave"));
+    }
+  }
 
   function loadDay(hid: string, on: string) {
     return api<DayLog>(householdPath(hid, `/analytics/day?on=${on}`)).then(
@@ -250,6 +314,7 @@ function HistoryInner() {
     setDay(next);
     setOpenId("");
     setConfirmId("");
+    clearAttachmentEdit();
     setDatePickerOpen(false);
     const params = new URLSearchParams();
     params.set("on", next);
@@ -262,10 +327,12 @@ function HistoryInner() {
     amt: number,
     n: string,
     cat?: string,
+    attachment?: AttachmentMeta | null,
   ) {
     if (openId === id) {
       setOpenId("");
       setConfirmId("");
+      clearAttachmentEdit();
       return;
     }
     setOpenId(id);
@@ -273,6 +340,9 @@ function HistoryInner() {
     setAmount(String(amt));
     setNote(n);
     setCategoryId(cat ?? "");
+    setAttachmentFile(null);
+    setAttachmentRemoved(false);
+    void loadAttachmentPreview(id, attachment);
   }
 
   async function saveTx(id: string) {
@@ -288,7 +358,27 @@ function HistoryInner() {
           ...(categoryId ? { categoryId } : {}),
         }),
       });
+      if (attachmentFile) {
+        const form = new FormData();
+        form.append("file", attachmentFile);
+        await apiForm(
+          householdPath(
+            active.householdId,
+            `/transactions/${id}/attachment`,
+          ),
+          form,
+        );
+      } else if (attachmentRemoved) {
+        await api(
+          householdPath(
+            active.householdId,
+            `/transactions/${id}/attachment`,
+          ),
+          { method: "DELETE" },
+        ).catch(() => undefined);
+      }
       setOpenId("");
+      clearAttachmentEdit();
       await loadDay(active.householdId, day);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("couldNotSave"));
@@ -345,6 +435,7 @@ function HistoryInner() {
       await api(householdPath(active.householdId, path), { method: "DELETE" });
       setOpenId("");
       setConfirmId("");
+      clearAttachmentEdit();
       await loadDay(active.householdId, day);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("couldNotSave"));
@@ -599,6 +690,7 @@ function HistoryInner() {
                           tx.amount,
                           tx.note,
                           tx.categoryId ?? tx.category.id,
+                          tx.attachment,
                         )
                       : undefined
                   }
@@ -626,6 +718,11 @@ function HistoryInner() {
                             {tripName ? (
                               <Badge tone="sky">
                                 ✈️ {fill(t("travelsDayOnTrip"), { name: tripName })}
+                              </Badge>
+                            ) : null}
+                            {tx.attachment ? (
+                              <Badge tone="neutral" className="shrink-0">
+                                📎 {t("attachmentHasFile")}
                               </Badge>
                             ) : null}
                           </div>
@@ -693,6 +790,25 @@ function HistoryInner() {
                       busy={busy}
                       confirm={confirmId === tx.id}
                       ctaStyle={ctaStyle}
+                      attachmentFile={attachmentFile}
+                      onAttachmentFileChange={(file) => {
+                        setAttachmentFile(file);
+                        if (file) setAttachmentRemoved(false);
+                      }}
+                      existingAttachment={
+                        attachmentRemoved ? null : tx.attachment
+                      }
+                      attachmentRemoved={attachmentRemoved}
+                      onRemoveExistingAttachment={() => {
+                        setAttachmentFile(null);
+                        setAttachmentRemoved(true);
+                        setAttachmentPreviewUrl((prev) => {
+                          if (prev) URL.revokeObjectURL(prev);
+                          return null;
+                        });
+                      }}
+                      attachmentPreviewUrl={attachmentPreviewUrl}
+                      onOpenAttachment={() => void openAttachment(tx.id)}
                       onSave={() => saveTx(tx.id)}
                       onDelete={() =>
                         confirmId === tx.id
@@ -905,6 +1021,13 @@ function EditFields({
   ctaStyle,
   onSave,
   onDelete,
+  attachmentFile,
+  onAttachmentFileChange,
+  existingAttachment,
+  attachmentRemoved,
+  onRemoveExistingAttachment,
+  attachmentPreviewUrl,
+  onOpenAttachment,
 }: {
   amount: string;
   note: string;
@@ -919,7 +1042,15 @@ function EditFields({
   ctaStyle: { background: string; color: string };
   onSave: () => void;
   onDelete: () => void;
+  attachmentFile?: File | null;
+  onAttachmentFileChange?: (file: File | null) => void;
+  existingAttachment?: AttachmentMeta | null;
+  attachmentRemoved?: boolean;
+  onRemoveExistingAttachment?: () => void;
+  attachmentPreviewUrl?: string | null;
+  onOpenAttachment?: () => void;
 }) {
+  const showAttachment = !!onAttachmentFileChange;
   return (
     <div className="mt-3 space-y-3 pt-3">
       <label className="block">
@@ -955,6 +1086,21 @@ function EditFields({
           placeholder={t("noteOptional")}
         />
       </label>
+
+      {showAttachment ? (
+        <AttachmentField
+          t={t}
+          file={attachmentFile ?? null}
+          onFileChange={onAttachmentFileChange}
+          existing={existingAttachment}
+          removed={attachmentRemoved}
+          onRemoveExisting={onRemoveExistingAttachment}
+          existingPreviewUrl={attachmentPreviewUrl}
+          onOpenExisting={onOpenAttachment}
+          disabled={busy}
+          compact
+        />
+      ) : null}
 
       <div className="flex items-center gap-2 pt-1">
         <button

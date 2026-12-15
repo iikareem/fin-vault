@@ -12,13 +12,25 @@ function goLogin() {
   window.location.href = "/login";
 }
 
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+async function request(
+  path: string,
+  init?: RequestInit,
+  opts?: { jsonContentType?: boolean; timeoutMs?: number },
+): Promise<Response> {
   const headers = new Headers(init?.headers);
-  if (init?.body && !headers.has("Content-Type")) {
+  if (
+    opts?.jsonContentType !== false &&
+    init?.body &&
+    !(init.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
     headers.set("Content-Type", "application/json");
   }
   const timed = new AbortController();
-  const timer = setTimeout(() => timed.abort(), TIMEOUT_MS);
+  const timer = setTimeout(
+    () => timed.abort(),
+    opts?.timeoutMs ?? TIMEOUT_MS,
+  );
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {
@@ -49,15 +61,53 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     goLogin();
     throw new Error(AUTH_REQUIRED);
   }
+  return res;
+}
+
+function errorFromBody(body: { message?: string | string[] }) {
+  const message = Array.isArray(body.message)
+    ? body.message.join(", ")
+    : body.message || "Request failed";
+  return new Error(message);
+}
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await request(path, init);
   if (!res.ok) {
     const body = await res.json().catch(() => ({ message: "Request failed" }));
-    const message = Array.isArray(body.message)
-      ? body.message.join(", ")
-      : body.message || "Request failed";
-    throw new Error(message);
+    throw errorFromBody(body);
   }
   if (res.status === 204) return undefined as T;
   return res.json();
+}
+
+/** Multipart upload — do not set Content-Type (browser sets boundary). */
+export async function apiForm<T>(
+  path: string,
+  form: FormData,
+  init?: Omit<RequestInit, "body">,
+): Promise<T> {
+  const res = await request(
+    path,
+    { ...init, method: init?.method ?? "POST", body: form },
+    { jsonContentType: false, timeoutMs: 60000 },
+  );
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ message: "Request failed" }));
+    throw errorFromBody(body);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json();
+}
+
+/** Authenticated binary download (attachment preview/open). */
+export async function apiBlob(path: string): Promise<Blob> {
+  const res = await request(path, undefined, { jsonContentType: false });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ message: "Request failed" }));
+    throw errorFromBody(body);
+  }
+  return res.blob();
 }
 
 function digits(amount: number) {

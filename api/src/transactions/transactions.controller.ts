@@ -7,8 +7,12 @@ import {
   Patch,
   Post,
   Query,
+  StreamableFile,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { TransactionsService } from './transactions.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { HouseholdGuard } from '../households/household.guard';
@@ -19,6 +23,7 @@ import { AuthUser } from '../auth/auth-user';
 import { MembershipContext } from '../households/membership-context';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
+import { ATTACHMENT_MAX_BYTES } from './attachment.constants';
 
 @Controller('households/:householdId/transactions')
 @UseGuards(JwtAuthGuard, HouseholdGuard)
@@ -60,5 +65,42 @@ export class TransactionsController {
     @Param('id') id: string,
   ) {
     return this.txs.remove(membership.householdId, id);
+  }
+
+  @Post(':id/attachment')
+  @UseGuards(HouseholdAdminGuard)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: ATTACHMENT_MAX_BYTES },
+    }),
+  )
+  uploadAttachment(
+    @CurrentMembership() membership: MembershipContext,
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.txs.upsertAttachment(membership.householdId, id, file);
+  }
+
+  @Get(':id/attachment')
+  async getAttachment(
+    @CurrentMembership() membership: MembershipContext,
+    @Param('id') id: string,
+  ) {
+    const row = await this.txs.getAttachment(membership.householdId, id);
+    return new StreamableFile(Buffer.from(row.data), {
+      type: row.mimeType,
+      disposition: `inline; filename="${encodeURIComponent(row.filename)}"`,
+      length: row.sizeBytes,
+    });
+  }
+
+  @Delete(':id/attachment')
+  @UseGuards(HouseholdAdminGuard)
+  removeAttachment(
+    @CurrentMembership() membership: MembershipContext,
+    @Param('id') id: string,
+  ) {
+    return this.txs.removeAttachment(membership.householdId, id);
   }
 }

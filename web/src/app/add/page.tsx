@@ -3,7 +3,7 @@
 import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { api, money, parseAmount, todayISO, yesterdayISO } from "@/lib/api";
+import { api, apiForm, money, parseAmount, todayISO, yesterdayISO } from "@/lib/api";
 import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
 import { useI18n } from "@/components/I18nProvider";
@@ -11,6 +11,7 @@ import { useBooks } from "@/components/BooksProvider";
 import { householdPath, type Space } from "@/lib/space";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { DateField } from "@/components/DateField";
+import { AttachmentField } from "@/components/AttachmentField";
 import { Money } from "@/components/Money";
 import { ItemDate } from "@/components/ItemDate";
 import {
@@ -113,6 +114,7 @@ function AddForm() {
   const [withdrawUseSavings, setWithdrawUseSavings] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [usingOfflineData, setUsingOfflineData] = useState(false);
+  const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
 
   const houseAdmin = space?.kind === "HOUSE" && space.role === "ADMIN";
   const personalBooks = space?.kind === "PERSONAL";
@@ -402,20 +404,34 @@ function AddForm() {
           throw new Error(t("offlineSpendOnly"));
         }
         await enqueueTransaction(path, body);
-        return "queued" as const;
+        return { status: "queued" as const, id: null as string | null };
       }
       try {
-        await api(path, {
+        const created = await api<{ id: string }>(path, {
           method: "POST",
           body: JSON.stringify(body),
         });
-        return "sent" as const;
+        return { status: "sent" as const, id: created.id };
       } catch (error) {
         if (isOfflineNetworkError(error) && canQueueOffline) {
           await enqueueTransaction(path, body);
-          return "queued" as const;
+          return { status: "queued" as const, id: null as string | null };
         }
         throw error;
+      }
+    };
+
+    const uploadAttachmentFor = async (txId: string | null) => {
+      if (!txId || !attachmentFile) return;
+      const form = new FormData();
+      form.append("file", attachmentFile);
+      try {
+        await apiForm(
+          householdPath(space.householdId, `/transactions/${txId}/attachment`),
+          form,
+        );
+      } catch {
+        setNavFlash("attachmentUploadFailed");
       }
     };
 
@@ -537,12 +553,15 @@ function AddForm() {
           setBusy(false);
           return;
         }
+        let firstId: string | null = null;
         for (const body of payloads) {
-          await api(txPath, {
+          const created = await api<{ id: string }>(txPath, {
             method: "POST",
             body: JSON.stringify(body),
           });
+          if (!firstId) firstId = created.id;
         }
+        await uploadAttachmentFor(firstId);
         if (personalBooks && typeof window !== "undefined") {
           pushRecentCategory(space.householdId, categoryId);
         }
@@ -563,10 +582,11 @@ function AddForm() {
             writeLastWalletId(space.householdId, accountId);
           }
         }
-        if (result === "queued") {
+        if (result.status === "queued") {
           finishOfflineSave();
           return;
         }
+        await uploadAttachmentFor(result.id);
       }
       setConfirmOpen(false);
       router.replace("/");
@@ -1291,6 +1311,15 @@ function AddForm() {
             placeholder={t("notePlaceholder")}
           />
         </label>
+
+        {mode === "wallet" && (type === "EXPENSE" || type === "INCOME") ? (
+          <AttachmentField
+            t={t}
+            file={attachmentFile}
+            onFileChange={setAttachmentFile}
+            disabled={busy || usingOfflineData}
+          />
+        ) : null}
 
         {usingOfflineData ? (
           <p className="text-sm text-[var(--muted)]">{t("usingOfflineData")}</p>

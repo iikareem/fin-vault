@@ -44,6 +44,9 @@ const NAV_FLASH_KEYS = new Set<string>([
   "savedOffline",
 ]);
 
+/** Cross-page error keys (same sessionStorage slot; shown as error tone). */
+const NAV_FLASH_ERROR_KEYS = new Set<string>(["attachmentUploadFailed"]);
+
 const DISMISS_MS: Record<ToastTone, number> = {
   success: 3200,
   info: 3600,
@@ -128,6 +131,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     }
     if (key && NAV_FLASH_KEYS.has(key)) {
       show(t(key as MessageKey), "success");
+    } else if (key && NAV_FLASH_ERROR_KEYS.has(key)) {
+      show(t(key as MessageKey), "error");
     }
   }, [pathname, show, t]);
 

@@ -8,6 +8,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { actorForSpace } from '../households/house-actor';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
+import {
+  assertAttachmentFile,
+  attachmentMeta,
+} from './attachment.constants';
+
+const ATTACHMENT_META_SELECT = {
+  id: true,
+  filename: true,
+  mimeType: true,
+  sizeBytes: true,
+} as const;
 
 @Injectable()
 export class TransactionsService {
@@ -24,6 +35,7 @@ export class TransactionsService {
         category: { select: { id: true, name: true, nameAr: true, color: true, kind: true } },
         user: { select: { id: true, name: true, nameAr: true } },
         travel: { select: { id: true, name: true } },
+        attachment: { select: ATTACHMENT_META_SELECT },
       },
       orderBy: [{ occurredOn: 'desc' }, { createdAt: 'desc' }],
       take: day ? 200 : 80,
@@ -35,6 +47,7 @@ export class TransactionsService {
         travel: row.travel
           ? { id: row.travel.id, name: row.travel.name }
           : null,
+        attachment: attachmentMeta(row.attachment),
       };
     });
   }
@@ -99,9 +112,14 @@ export class TransactionsService {
         account: { select: { id: true, name: true, type: true } },
         category: { select: { id: true, name: true, nameAr: true, color: true, kind: true } },
         user: { select: { id: true, name: true, nameAr: true } },
+        attachment: { select: ATTACHMENT_META_SELECT },
       },
     });
-    return actorForSpace(kind, created);
+    const shaped = actorForSpace(kind, created);
+    return {
+      ...shaped,
+      attachment: attachmentMeta(created.attachment),
+    };
   }
 
   async update(
@@ -228,9 +246,98 @@ export class TransactionsService {
         account: { select: { id: true, name: true, type: true } },
         category: { select: { id: true, name: true, nameAr: true, color: true, kind: true } },
         user: { select: { id: true, name: true, nameAr: true } },
+        attachment: { select: ATTACHMENT_META_SELECT },
       },
     });
-    return actorForSpace(kind, updated);
+    const shaped = actorForSpace(kind, updated);
+    return {
+      ...shaped,
+      attachment: attachmentMeta(updated.attachment),
+    };
+  }
+
+  async upsertAttachment(
+    householdId: string,
+    transactionId: string,
+    file: Express.Multer.File | undefined,
+  ) {
+    try {
+      assertAttachmentFile(file);
+    } catch (e) {
+      const code = e instanceof Error ? e.message : '';
+      if (code === 'NO_FILE') throw new BadRequestException('Choose a file');
+      if (code === 'BAD_MIME') {
+        throw new BadRequestException('Only images (JPEG, PNG, WebP) or PDF');
+      }
+      if (code === 'TOO_LARGE') {
+        throw new BadRequestException('File must be 5 MB or smaller');
+      }
+      throw new BadRequestException('Invalid file');
+    }
+    const safe = file!;
+
+    const tx = await this.prisma.transaction.findFirst({
+      where: { id: transactionId, householdId },
+      select: { id: true },
+    });
+    if (!tx) throw new NotFoundException();
+
+    const filename = (safe.originalname || 'attachment')
+      .replace(/[/\\]/g, '_')
+      .slice(0, 180);
+
+    const bytes = Uint8Array.from(safe.buffer);
+
+    const row = await this.prisma.transactionAttachment.upsert({
+      where: { transactionId },
+      create: {
+        transactionId,
+        filename,
+        mimeType: safe.mimetype,
+        sizeBytes: safe.size,
+        data: bytes,
+      },
+      update: {
+        filename,
+        mimeType: safe.mimetype,
+        sizeBytes: safe.size,
+        data: bytes,
+      },
+      select: ATTACHMENT_META_SELECT,
+    });
+    return attachmentMeta(row);
+  }
+
+  async getAttachment(householdId: string, transactionId: string) {
+    const tx = await this.prisma.transaction.findFirst({
+      where: { id: transactionId, householdId },
+      select: {
+        attachment: {
+          select: {
+            filename: true,
+            mimeType: true,
+            sizeBytes: true,
+            data: true,
+          },
+        },
+      },
+    });
+    if (!tx) throw new NotFoundException();
+    if (!tx.attachment) throw new NotFoundException();
+    return tx.attachment;
+  }
+
+  async removeAttachment(householdId: string, transactionId: string) {
+    const tx = await this.prisma.transaction.findFirst({
+      where: { id: transactionId, householdId },
+      select: { attachment: { select: { id: true } } },
+    });
+    if (!tx) throw new NotFoundException();
+    if (!tx.attachment) throw new NotFoundException();
+    await this.prisma.transactionAttachment.delete({
+      where: { id: tx.attachment.id },
+    });
+    return { ok: true };
   }
 
   async remove(householdId: string, id: string) {
