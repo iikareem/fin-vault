@@ -21,8 +21,6 @@ const PROTECTED_SEED_KEYS = new Set<string>([
   'Loan repayment',
   'Loan collected',
   'Loan received',
-  'Outside loan',
-  'Loan repaid',
   'Member payback',
   'Given to member',
   'Allowance',

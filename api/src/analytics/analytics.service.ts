@@ -13,6 +13,9 @@ import {
 } from '../common/calendar';
 import {
   NON_SPEND_CATEGORY_NAMES,
+  isNonPeriodIncomeCategory,
+  nonPeriodCashFlowCategoryFilter,
+  nonPeriodIncomeCategoryFilter,
   nonSpendCategoryFilter,
 } from '../categories/non-spend-categories';
 import { MonthSoftLimitsService } from '../month-soft-limits/month-soft-limits.service';
@@ -123,7 +126,7 @@ export class AnalyticsService {
           where: {
             householdId,
             accountId: { in: ids },
-            category: { name: { not: 'Wallet transfer' } },
+            category: nonPeriodCashFlowCategoryFilter,
           },
           select: { occurredOn: true, type: true, amount: true, accountId: true },
         })
@@ -407,7 +410,14 @@ export class AnalyticsService {
         AND t."occurredOn" >= ${dateOnlyUtc(from)}
         AND t."occurredOn" <= ${dateOnlyUtc(to)}
         AND t.type IN ('INCOME', 'EXPENSE', 'TRACK')
-        AND c.name NOT IN ('Wallet transfer', 'Cash withdrawal')
+        AND c.name NOT IN (
+          'Wallet transfer',
+          'Cash withdrawal',
+          'Outside loan',
+          'Loan repaid',
+          'Loan collected',
+          'Loan received'
+        )
       GROUP BY t."occurredOn", t.type, a.name
       ORDER BY t."occurredOn" ASC
     `;
@@ -1097,9 +1107,12 @@ export class AnalyticsService {
         : [];
 
     const income = txs
-      .filter((t) => t.type === 'INCOME')
+      .filter(
+        (t) =>
+          t.type === 'INCOME' && !isNonPeriodIncomeCategory(t.category?.name),
+      )
       .reduce((s, t) => s + Number(t.amount), 0);
-    // TRACK counts as spending; cash withdrawal / wallet transfer do not.
+    // TRACK counts as spending; cash withdrawal / wallet transfer / outside loans do not.
     const expense =
       txs
         .filter((t) => this.isSpendTx(t))
@@ -1287,11 +1300,7 @@ export class AnalyticsService {
           gte: dateOnlyUtc(range.from),
           lte: dateOnlyUtc(range.to),
         },
-        category: {
-          name: {
-            notIn: ['Wallet transfer', 'Loan collected', 'Loan received'],
-          },
-        },
+        category: nonPeriodIncomeCategoryFilter,
       },
       orderBy: [{ occurredOn: 'desc' }, { createdAt: 'desc' }],
       take: 500,

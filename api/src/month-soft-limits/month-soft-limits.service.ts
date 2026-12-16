@@ -11,7 +11,10 @@ import {
   dateOnlyUtc,
   shiftBudgetMonthKey,
 } from '../common/calendar';
-import { nonSpendCategoryFilter } from '../categories/non-spend-categories';
+import {
+  nonPeriodCashFlowCategoryFilter,
+  nonSpendCategoryFilter,
+} from '../categories/non-spend-categories';
 import { nameArFor } from '../categories/category-labels';
 import { UpsertMonthSoftLimitDto } from './dto/upsert-month-soft-limit.dto';
 
@@ -104,7 +107,7 @@ export class MonthSoftLimitsService {
         householdId,
         accountId: { in: ids },
         occurredOn: { gte: dateOnlyUtc(from), lte: dateOnlyUtc(to) },
-        category: { name: { not: 'Wallet transfer' } },
+        category: nonPeriodCashFlowCategoryFilter,
         type: { in: ['INCOME', 'EXPENSE', 'REIMBURSEMENT'] },
       },
       _sum: { amount: true },

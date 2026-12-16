@@ -9,6 +9,8 @@ test("txTone follows the spec tint rules", () => {
   assert.equal(txTone({ type: "EXPENSE", fromSavings: true }), "amber");
   assert.equal(txTone({ type: "EXPENSE", categoryName: "Wallet transfer" }), "sky");
   assert.equal(txTone({ type: "EXPENSE", categoryName: "Cash withdrawal" }), "sky");
+  assert.equal(txTone({ type: "EXPENSE", categoryName: "Outside loan" }), "sky");
+  assert.equal(txTone({ type: "INCOME", categoryName: "Loan collected" }), "sky");
   assert.equal(txTone({ type: "TRACK" }), "neutral");
   assert.equal(txTone({ type: "SOMETHING_NEW" }), "neutral");
 });
