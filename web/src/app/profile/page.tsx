@@ -42,6 +42,7 @@ const SECTION_ICON: Record<string, { icon: string; tone: Tone }> = {
   "/profile/notifications": { icon: "🔔", tone: "sky" },
   "/profile/categories": { icon: "🏷️", tone: "violet" },
   "/profile/security": { icon: "🔑", tone: "amber" },
+  "/profile/admin": { icon: "🛠️", tone: "violet" },
   "/profile/activity": { icon: "📊", tone: "green" },
   "/profile/account": { icon: "👤", tone: "neutral" },
 };
@@ -120,12 +121,22 @@ export default function ProfilePage() {
   ];
 
   if (isAppAdmin) {
-    sections.splice(sections.length - 1, 0, {
-      href: "/profile/activity",
-      titleKey: "activitySection",
-      hintKey: "activitySectionHint",
-      tone: "good",
-    });
+    sections.splice(
+      sections.length - 1,
+      0,
+      {
+        href: "/profile/admin",
+        titleKey: "adminSection",
+        hintKey: "adminSectionHint",
+        tone: "good",
+      },
+      {
+        href: "/profile/activity",
+        titleKey: "activitySection",
+        hintKey: "activitySectionHint",
+        tone: "good",
+      },
+    );
   }
 
   return (
@@ -163,9 +174,7 @@ export default function ProfilePage() {
       <IosHomeScreenTip />
 
       <section className="mt-5">
-        <h2 className="mb-2.5 text-section text-fg">
-          {t("settingsTitle")}
-        </h2>
+        <h2 className="mb-2.5 text-section text-fg">{t("settingsTitle")}</h2>
         <ul className="space-y-2.5">
           {sections.map((section) => (
             <li key={section.href}>
