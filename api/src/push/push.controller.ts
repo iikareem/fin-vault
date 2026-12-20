@@ -5,11 +5,15 @@ import { AuthUser } from '../auth/auth-user';
 import { PushService } from './push.service';
 import { SubscribePushDto, UnsubscribePushDto } from './dto/subscribe-push.dto';
 import { TestPushDto } from './dto/test-push.dto';
+import { HelperScheduler } from './helper-scheduler.service';
 
 @Controller('push')
 @UseGuards(JwtAuthGuard)
 export class PushController {
-  constructor(private push: PushService) {}
+  constructor(
+    private push: PushService,
+    private scheduler: HelperScheduler,
+  ) {}
 
   @Get('vapid-public-key')
   vapidPublicKey() {
@@ -17,13 +21,20 @@ export class PushController {
   }
 
   @Post('subscribe')
-  subscribe(@CurrentUser() user: AuthUser, @Body() dto: SubscribePushDto) {
-    return this.push.subscribe(user.id, dto);
+  async subscribe(@CurrentUser() user: AuthUser, @Body() dto: SubscribePushDto) {
+    const result = await this.push.subscribe(user.id, dto);
+    void this.scheduler.reschedule('push-subscribe');
+    return result;
   }
 
   @Delete('subscribe')
-  unsubscribe(@CurrentUser() user: AuthUser, @Body() dto: UnsubscribePushDto) {
-    return this.push.unsubscribe(user.id, dto.endpoint);
+  async unsubscribe(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UnsubscribePushDto,
+  ) {
+    const result = await this.push.unsubscribe(user.id, dto.endpoint);
+    void this.scheduler.reschedule('push-unsubscribe');
+    return result;
   }
 
   /** Sends a one-off test notification to this user's devices. */

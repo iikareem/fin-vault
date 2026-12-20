@@ -1,11 +1,5 @@
-import {
-  Injectable,
-  Logger,
-  OnModuleDestroy,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { setTimeout as delay } from 'node:timers/promises';
-import * as cron from 'node-cron';
 import { PrismaService } from '../prisma/prisma.service';
 import { personFirstName, PushService } from './push.service';
 import {
@@ -17,31 +11,12 @@ import {
 } from './vox';
 
 @Injectable()
-export class VoxService implements OnModuleInit, OnModuleDestroy {
-  private job?: cron.ScheduledTask;
+export class VoxService {
   private log = new Logger(VoxService.name);
   constructor(
     private prisma: PrismaService,
     private push: PushService,
   ) {}
-
-  onModuleInit() {
-    this.job = cron.schedule(
-      '*/2 * * * *',
-      async () => {
-        try {
-          await this.sweep();
-        } catch (error) {
-          this.log.error(error);
-        }
-      },
-      { noOverlap: true },
-    );
-  }
-
-  onModuleDestroy() {
-    void this.job?.stop();
-  }
 
   async sweep() {
     const now = cairoNow();
@@ -61,6 +36,7 @@ export class VoxService implements OnModuleInit, OnModuleDestroy {
       include: { user: { select: { locale: true, name: true, nameAr: true } } },
     });
     const schedules = new Map<string, Session[]>();
+    let failed = 0;
     for (const alert of alerts) {
       const { id, userId, cinema, day, end } = alert;
       if (day === now.day && end <= now.time) continue;
@@ -84,6 +60,7 @@ export class VoxService implements OnModuleInit, OnModuleDestroy {
           userId,
           voxNotification(alert, show.title),
         );
+        if (!sent) failed += 1;
         await this.prisma.voxAlert.updateMany({
           where: { id, claimedAt },
           data: sent
@@ -97,8 +74,10 @@ export class VoxService implements OnModuleInit, OnModuleDestroy {
         });
       } catch (error) {
         this.log.warn(error);
+        failed += 1;
       }
     }
+    return { failed };
   }
 }
 

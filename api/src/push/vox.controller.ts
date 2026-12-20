@@ -14,6 +14,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { AuthUser } from '../auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { cairoNow, cinemas, scheduleUrl } from './vox';
+import { HelperScheduler } from './helper-scheduler.service';
 
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -28,7 +29,10 @@ class CreateAlert {
 @Controller('helpers/vox')
 @UseGuards(JwtAuthGuard)
 export class VoxController {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private scheduler: HelperScheduler,
+  ) {}
 
   @Get()
   async list(@CurrentUser() user: AuthUser) {
@@ -65,15 +69,21 @@ export class VoxController {
         'Choose a future VOX showtime in Cairo time',
       );
     const data = { ...dto, movie: dto.movie.trim(), userId: user.id };
-    return this.prisma.voxAlert.upsert({
+    const created = await this.prisma.voxAlert.upsert({
       where: { userId_movie_cinema_day_start_end: data },
       create: data,
       update: {},
     });
+    void this.scheduler.reschedule('vox-create');
+    return created;
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: AuthUser, @Param('id') id: string) {
-    return this.prisma.voxAlert.deleteMany({ where: { id, userId: user.id } });
+  async remove(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    const result = await this.prisma.voxAlert.deleteMany({
+      where: { id, userId: user.id },
+    });
+    void this.scheduler.reschedule('vox-delete');
+    return result;
   }
 }

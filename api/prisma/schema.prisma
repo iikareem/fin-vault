@@ -162,6 +162,10 @@ model User {
   savingsGoals      SavingsGoal[]
   subscriptions     Subscription[]
   voxAlerts         VoxAlert[]
+  subscriptionReminders SubscriptionReminder[]
+  expiryReminders   ExpiryReminder[]
+  currencyWatches   CurrencyWatch[]
+  goldWatches       GoldWatch[]
   pushSubscriptions PushSubscription[]
   pushDeliveryLogs  PushDeliveryLog[]
 }
@@ -648,6 +652,7 @@ model Subscription {
   updatedAt   DateTime               @updatedAt
   payments    SubscriptionPayment[]
   skips       SubscriptionSkip[]
+  reminders   SubscriptionReminder[]
 
   @@index([householdId, active])
   @@index([userId])
@@ -698,4 +703,82 @@ model VoxAlert {
 
   @@unique([userId, movie, cinema, day, start, end])
   @@index([notifiedAt, day])
+}
+
+enum WatchDirection {
+  AT_OR_ABOVE
+  AT_OR_BELOW
+}
+
+/** Advance reminder for a monthly renewal. Does not create financial entries. */
+model SubscriptionReminder {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  /** Original calendar day 1–31. Short months clamp without losing this day. */
+  renewalDay     Int
+  /** First renewal date chosen by the user. Later months keep the original day. */
+  firstRenewsOn  String
+  leadDays       Int
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  claimedAt      DateTime?
+  /** YYYY-MM of the renewal month already notified. */
+  notifiedPeriod String?
+  createdAt      DateTime      @default(now())
+
+  @@unique([userId, name, renewalDay, leadDays])
+  @@index([userId])
+  @@index([notifiedPeriod])
+}
+
+/** One-shot reminder ahead of a chosen expiry date. Label and dates only. */
+model ExpiryReminder {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String
+  expiresOn  String
+  leadDays   Int
+  claimedAt  DateTime?
+  notifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([userId, label, expiresOn, leadDays])
+  @@index([userId, notifiedAt, expiresOn])
+}
+
+/** Notify once when a daily FX reference rate meets a target. */
+model CurrencyWatch {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currency   String
+  direction  WatchDirection
+  targetEgp  Decimal        @db.Decimal(14, 4)
+  claimedAt  DateTime?
+  notifiedAt DateTime?
+  lastQuote  Decimal?       @db.Decimal(14, 4)
+  createdAt  DateTime       @default(now())
+
+  @@unique([userId, currency, direction, targetEgp])
+  @@index([userId, notifiedAt])
+}
+
+/** Notify once when a cached gold quote meets a target. */
+model GoldWatch {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  karat      Int
+  direction  WatchDirection
+  targetEgp  Decimal        @db.Decimal(14, 4)
+  claimedAt  DateTime?
+  notifiedAt DateTime?
+  lastQuote  Decimal?       @db.Decimal(14, 4)
+  createdAt  DateTime       @default(now())
+
+  @@unique([userId, karat, direction, targetEgp])
+  @@index([userId, notifiedAt])
 }

@@ -8,5 +8,6 @@ import { HouseholdsModule } from '../households/households.module';
   imports: [HouseholdsModule],
   providers: [GoldService, GoldPriceService],
   controllers: [GoldController],
+  exports: [GoldPriceService],
 })
 export class GoldModule {}

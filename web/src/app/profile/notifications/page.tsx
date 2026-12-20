@@ -60,9 +60,11 @@ export default function NotificationsSettingsPage() {
       const nextBill = key === "notifyBillDue" ? value : notifyBillDue;
       const nextDaily = key === "notifyDailyLog" ? value : notifyDailyLog;
       if (!nextBill && !nextDaily) {
-        // VOX alerts share this device subscription with reminders.
-        const vox = await api<{ active: boolean }>("/helpers/vox").catch(() => null);
-        if (vox && !vox.active) await dropPushSubscription();
+        // Movie alerts and Daily Helper tools share this device subscription.
+        const helpers = await api<{ active: boolean }>("/helpers/status").catch(
+          () => null,
+        );
+        if (helpers && !helpers.active) await dropPushSubscription();
       }
       toast.success(t("prefsSaved"));
     } catch (err) {

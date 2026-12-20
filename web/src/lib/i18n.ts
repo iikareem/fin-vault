@@ -881,7 +881,7 @@ const ar = {
     "يعرض شريط الأهداف والذهب وغيرها في الصفحة الرئيسية. يُحفظ مع حسابك على كل الأجهزة.",
   helpers: "المساعد اليومي",
   movieTools: "أدوات الأفلام",
-  helpersHint: "تنبيهات مواعيد الأفلام في سينمات VOX مصر",
+  helpersHint: "تذكيرات يومية ومراقبة الأسعار وتنبيهات الأفلام",
   notifySection: "الإشعارات",
   notifySectionHint:
     "تذكير بالفواتير وتسجيل اليوم — يعمل على شاشة الرئيسية في الآيفون.",
@@ -2318,7 +2318,7 @@ const en = {
     "Show the goals, gold, and tools strip on Home. Saved to your account across devices.",
   helpers: "Daily Helper",
   movieTools: "Movie Tools",
-  helpersHint: "Movie alerts for VOX Cinemas Egypt",
+  helpersHint: "Daily reminders, price watches, and movie alerts",
   notifySection: "Notifications",
   notifySectionHint:
     "Bill reminders and a daily log nudge — works on iPhone Home Screen.",

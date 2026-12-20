@@ -275,6 +275,10 @@ export async function purgeUserData(
     await deleteHouseholdCompletely(tx, householdId);
   }
   await tx.pushDeliveryLog.deleteMany({ where: { userId } });
+  await tx.subscriptionReminder.deleteMany({ where: { userId } });
+  await tx.expiryReminder.deleteMany({ where: { userId } });
+  await tx.currencyWatch.deleteMany({ where: { userId } });
+  await tx.goldWatch.deleteMany({ where: { userId } });
   return { householdsDeleted: solo.length, linkedEntriesDeleted };
 }
 
