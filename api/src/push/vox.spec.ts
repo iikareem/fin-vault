@@ -1,5 +1,5 @@
 import { findMatch, sessions } from './vox';
-import { VoxService } from './vox.service';
+import { loadSchedule, VoxService } from './vox.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PushService } from './push.service';
 
@@ -79,6 +79,42 @@ describe('VOX alerts', () => {
     );
     expect(updateMany).toHaveBeenLastCalledWith(
       expect.objectContaining({ data: { claimedAt: null } }),
+    );
+  });
+});
+
+describe('private VOX worker', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+  const worker = 'http://vox-worker.railway.internal:8080';
+  it('sends only cinema and day with worker authentication', async () => {
+    const request = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(Response.json(shows));
+    await expect(loadSchedule(cinema, day, worker, 'secret')).resolves.toEqual(
+      shows,
+    );
+    expect(request).toHaveBeenCalledWith(
+      worker + '/sessions?cinema=mall-of-egypt&day=2099-01-01',
+      expect.objectContaining({
+        headers: { Authorization: 'Bearer secret' },
+        redirect: 'error',
+      }),
+    );
+  });
+  it('rejects unsafe booking links and worker failures', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(
+        Response.json([{ ...shows[0], booking: 'https://example.org' }]),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 502 }));
+    await expect(loadSchedule(cinema, day, worker, 'secret')).rejects.toThrow(
+      'Invalid',
+    );
+    await expect(loadSchedule(cinema, day, worker, 'secret')).rejects.toThrow(
+      '502',
     );
   });
 });

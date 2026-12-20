@@ -104,3 +104,9 @@ Every signed-in user can add private alerts in Settings → Helpers. Enter part 
 Production startup applies the Prisma migration. Keep the API running with Web Push configured (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` or `WEB_ORIGIN`) and allow outbound HTTPS to `egy.voxcinemas.com`. The built-in job runs every two minutes and shares each cinema/date lookup across users in that process. A matching booking link triggers one notification per alert. Opening the notification takes the user to Helpers for the booking link. VOX can change availability before checkout.
 
 If alerts stop matching, compare the live schedule with the selectors and cinema names in `src/push/vox.ts`. Run `npm test -- vox.spec` for the parser and delivery tests.
+
+### Private VOX worker
+
+Production keeps scheduling, matching, subscriptions and notifications in the US API. Set `VOX_WORKER_URL=http://vox-worker.railway.internal:8080` and reference the worker's `VOX_WORKER_TOKEN` from the API. Use a random token of at least 32 characters. The private EU West worker receives only cinema and day. It needs no public domain, database, push keys or cron. With both variables absent the API fetches VOX directly for local development.
+
+Test with `cd vox-worker && go test ./...` from the repository root. The worker is deployed separately with `railway up vox-worker --path-as-root -e production -s vox-worker` from a directory linked to the Fin Vault project. Keep one EU West replica with serverless sleep enabled. Check deployment settings after uploading. The API waits up to 30 seconds for worker startup and lookup. Failed checks retry at the next scheduled sweep.

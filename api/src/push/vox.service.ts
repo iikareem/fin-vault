@@ -7,7 +7,7 @@ import {
 import * as cron from 'node-cron';
 import { PrismaService } from '../prisma/prisma.service';
 import { PushService } from './push.service';
-import { cairoNow, cinemas, findMatch, sessions } from './vox';
+import { cairoNow, cinemas, findMatch, sessions, type Session } from './vox';
 
 @Injectable()
 export class VoxService implements OnModuleInit, OnModuleDestroy {
@@ -53,25 +53,18 @@ export class VoxService implements OnModuleInit, OnModuleDestroy {
       },
       include: { user: { select: { locale: true } } },
     });
-    const schedules = new Map<string, ReturnType<typeof sessions>>();
+    const schedules = new Map<string, Session[]>();
     for (const alert of alerts) {
       const { id, userId, cinema, day, end } = alert;
       if (day === now.day && end <= now.time) continue;
-      const url =
-        'https://egy.voxcinemas.com/showtimes?c=' +
-        encodeURIComponent(cinema) +
-        '&d=' +
-        day.replaceAll('-', '');
+      const key = cinema + '/' + day;
       try {
-        if (!schedules.has(url)) {
-          schedules.set(url, []);
-          const response = await fetch(url, {
-            signal: AbortSignal.timeout(15000),
-          });
-          if (!response.ok) throw new Error('VOX HTTP ' + response.status);
-          schedules.set(url, sessions(await response.text(), cinema, day));
+        if (!schedules.has(key)) {
+          // Avoid repeating a failed upstream request for every matching alert.
+          schedules.set(key, []);
+          schedules.set(key, await loadSchedule(cinema, day));
         }
-        const show = findMatch(schedules.get(url)!, alert);
+        const show = findMatch(schedules.get(key)!, alert);
         if (!show) continue;
         // Claim once across API replicas. A crashed worker's lease expires after ten minutes.
         const claimedAt = new Date();
@@ -105,4 +98,51 @@ export class VoxService implements OnModuleInit, OnModuleDestroy {
       }
     }
   }
+}
+
+function isSession(value: unknown): value is Session {
+  if (!value || typeof value !== 'object') return false;
+  const s = value as Partial<Session>;
+  return (
+    typeof s.title === 'string' &&
+    s.title.length > 0 &&
+    typeof s.time === 'string' &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time) &&
+    typeof s.booking === 'string' &&
+    /^https:\/\/egy\.voxcinemas\.com\/booking\/\d+-\d+$/.test(s.booking)
+  );
+}
+
+export async function loadSchedule(
+  cinema: string,
+  day: string,
+  worker = process.env.VOX_WORKER_URL,
+  token = process.env.VOX_WORKER_TOKEN,
+): Promise<Session[]> {
+  if (!worker && !token) {
+    // Local development can query VOX directly.
+    const url = new URL('https://egy.voxcinemas.com/showtimes');
+    url.search = new URLSearchParams({
+      c: cinema,
+      d: day.replaceAll('-', ''),
+    }).toString();
+    const response = await fetch(url.toString(), {
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error('VOX HTTP ' + response.status);
+    return sessions(await response.text(), cinema, day);
+  }
+  if (!worker || !token) throw new Error('Incomplete VOX worker configuration');
+  const url = new URL('/sessions', worker);
+  url.search = new URLSearchParams({ cinema, day }).toString();
+  const response = await fetch(url.toString(), {
+    headers: { Authorization: 'Bearer ' + token },
+    redirect: 'error',
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error('VOX worker HTTP ' + response.status);
+  const data: unknown = await response.json();
+  if (!Array.isArray(data) || !data.every(isSession))
+    throw new Error('Invalid VOX worker response');
+  return data;
 }
