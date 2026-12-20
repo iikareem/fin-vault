@@ -77,7 +77,8 @@ describe('VOX alerts', () => {
       'two',
       expect.objectContaining({
         kind: 'VOX',
-        title: 'Hey Kareem, tickets are available! 🍿',
+        title: 'Kareem, I got you bro 🍿',
+        body: 'Thu, Jan 1',
         url: 'https://egy.voxcinemas.com/showtimes?c=mall-of-egypt&d=20990101',
       }),
     );
@@ -136,18 +137,14 @@ describe('private VOX worker', () => {
   });
 });
 
-it('uses the Arabic first name and preserves the selected cinema and day at midnight', () => {
-  const message = voxNotification(
-    {
-      ...alert,
-      day: '2026-12-21',
-      user: { name: 'Kareem Example', nameAr: 'كريم أحمد', locale: 'ar' },
-    },
-    { ...shows[0], time: '00:15' },
-  );
-  expect(message.title).toBe('يا كريم، الحجز فتح! 🍿');
-  expect(message.body).toContain('٢١ ديسمبر');
-  expect(message.body).toContain('١٢:١٥');
+it('uses the Arabic first name and shows only the selected date', () => {
+  const message = voxNotification({
+    ...alert,
+    day: '2026-12-21',
+    user: { name: 'Kareem Example', nameAr: 'كريم أحمد', locale: 'ar' },
+  });
+  expect(message.title).toBe('يا كريم، أنا معاك يا برو 🍿');
+  expect(message.body).toBe('الاثنين، ٢١ ديسمبر');
   expect(message.url).toBe(
     'https://egy.voxcinemas.com/showtimes?c=mall-of-egypt&d=20261221',
   );

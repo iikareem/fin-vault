@@ -10,7 +10,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { personFirstName, PushService } from './push.service';
 import {
   cairoNow,
-  cinemas,
   findMatch,
   scheduleUrl,
   sessions,
@@ -83,7 +82,7 @@ export class VoxService implements OnModuleInit, OnModuleDestroy {
         if (!claim.count) continue;
         const sent = await this.push.deliverToUser(
           userId,
-          voxNotification(alert, show),
+          voxNotification(alert),
         );
         await this.prisma.voxAlert.updateMany({
           where: { id, claimedAt },
@@ -154,33 +153,23 @@ export async function loadSchedule(
   return data;
 }
 
-export function voxNotification(
-  alert: {
-    cinema: string;
-    day: string;
-    user: Parameters<typeof personFirstName>[0];
-  },
-  show: Session,
-) {
+export function voxNotification(alert: {
+  cinema: string;
+  day: string;
+  user: Parameters<typeof personFirstName>[0];
+}) {
   const { user, cinema, day } = alert;
   const name = personFirstName(user);
   const ar = user.locale === 'ar';
-  // VOX already gives Cairo wall time. Keep its date and hour on any host.
-  const when = new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-US', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZone: 'UTC',
-  }).format(new Date(day + 'T' + show.time + ':00Z'));
   return {
     kind: 'VOX' as const,
-    title: ar
-      ? `يا ${name}، الحجز فتح! 🍿`
-      : `Hey ${name}, tickets are available! 🍿`,
-    body: `${show.title} · ${cinemas[cinema]}\n${when}`,
+    title: ar ? `يا ${name}، أنا معاك يا برو 🍿` : `${name}, I got you bro 🍿`,
+    body: new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-US', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(new Date(day)),
     url: scheduleUrl(cinema, day),
   };
 }
