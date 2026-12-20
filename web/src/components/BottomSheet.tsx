@@ -12,6 +12,7 @@ type BottomSheetProps = {
   footer?: ReactNode;
   /** When true, backdrop click and Escape do not close (e.g. while saving). */
   lockDismiss?: boolean;
+  panelClassName?: string;
 };
 
 export function BottomSheet({
@@ -22,6 +23,7 @@ export function BottomSheet({
   children,
   footer,
   lockDismiss = false,
+  panelClassName = "",
 }: BottomSheetProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -51,7 +53,7 @@ export function BottomSheet({
       }}
     >
       <div
-        className="surface flex max-h-[min(90dvh,720px)] w-full max-w-md flex-col overflow-hidden rounded-hero shadow-2xl"
+        className={`surface flex max-h-[min(90dvh,720px)] w-full max-w-md flex-col overflow-hidden rounded-hero shadow-2xl ${panelClassName}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 border-b border-[var(--surface-border)] px-4 pb-3.5 pt-2">
