@@ -17,6 +17,7 @@ type Alert = {
   start: string;
   end: string;
   booking: string | null;
+  scheduleUrl: string;
   matchedTime: string | null;
 };
 type Schedule = {
@@ -266,12 +267,12 @@ export default function Helpers() {
                 </p>
                 {a.booking ? (
                   <a
-                    href={a.booking}
+                    href={a.scheduleUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-bold underline"
                   >
-                    {ar ? "تم إرسال التنبيه · افتح VOX" : "Notified · Open VOX"}{" "}
+                    {ar ? "عروض اليوم المحدد على VOX" : "View VOX showtimes for this date"}{" "}
                     ({a.matchedTime}) ↗
                   </a>
                 ) : expired ? (

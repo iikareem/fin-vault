@@ -13,7 +13,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { AuthUser } from '../auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
-import { cairoNow, cinemas } from './vox';
+import { cairoNow, cinemas, scheduleUrl } from './vox';
 
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -42,7 +42,15 @@ export class VoxController {
         !a.notifiedAt &&
         (a.day > now.day || (a.day === now.day && a.end > now.time)),
     );
-    return { cinemas, alerts, now, active };
+    return {
+      cinemas,
+      now,
+      active,
+      alerts: alerts.map((a) => ({
+        ...a,
+        scheduleUrl: scheduleUrl(a.cinema, a.day),
+      })),
+    };
   }
 
   @Post()

@@ -32,7 +32,7 @@ function normalizeVapidSubject(raw: string): string {
   return `https://${s.replace(/^\/\//, '')}`;
 }
 
-function personFirstName(user: {
+export function personFirstName(user: {
   name: string;
   nameAr?: string | null;
   locale?: string | null;

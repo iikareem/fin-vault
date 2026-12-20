@@ -7,6 +7,11 @@ export const cinemas = {
   'mall-of-egypt': 'Mall of Egypt',
 };
 
+export function scheduleUrl(cinema: string, day: string) {
+  const params = new URLSearchParams({ c: cinema, d: day.replaceAll('-', '') });
+  return 'https://egy.voxcinemas.com/showtimes?' + params.toString();
+}
+
 export function cairoNow(date = new Date()) {
   const time = new Intl.DateTimeFormat('en-GB', {
     timeZone: CAIRO_TZ,

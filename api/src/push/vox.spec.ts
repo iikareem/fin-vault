@@ -1,5 +1,5 @@
 import { findMatch, sessions } from './vox';
-import { loadSchedule, VoxService } from './vox.service';
+import { loadSchedule, voxNotification, VoxService } from './vox.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PushService } from './push.service';
 
@@ -62,7 +62,7 @@ describe('VOX alerts', () => {
         ...alert,
         id,
         userId: id,
-        user: { locale: 'en' },
+        user: { locale: 'en', name: 'Kareem Example' },
       })),
     );
     const deliverToUser = jest.fn().mockResolvedValue(false);
@@ -75,7 +75,11 @@ describe('VOX alerts', () => {
     expect(deliverToUser).toHaveBeenCalledTimes(1);
     expect(deliverToUser).toHaveBeenCalledWith(
       'two',
-      expect.objectContaining({ kind: 'VOX' }),
+      expect.objectContaining({
+        kind: 'VOX',
+        title: 'Hey Kareem, tickets are available! 🍿',
+        url: 'https://egy.voxcinemas.com/showtimes?c=mall-of-egypt&d=20990101',
+      }),
     );
     expect(updateMany).toHaveBeenLastCalledWith(
       expect.objectContaining({ data: { claimedAt: null } }),
@@ -130,4 +134,21 @@ describe('private VOX worker', () => {
       '502',
     );
   });
+});
+
+it('uses the Arabic first name and preserves the selected cinema and day at midnight', () => {
+  const message = voxNotification(
+    {
+      ...alert,
+      day: '2026-12-21',
+      user: { name: 'Kareem Example', nameAr: 'كريم أحمد', locale: 'ar' },
+    },
+    { ...shows[0], time: '00:15' },
+  );
+  expect(message.title).toBe('يا كريم، الحجز فتح! 🍿');
+  expect(message.body).toContain('٢١ ديسمبر');
+  expect(message.body).toContain('١٢:١٥');
+  expect(message.url).toBe(
+    'https://egy.voxcinemas.com/showtimes?c=mall-of-egypt&d=20261221',
+  );
 });

@@ -263,9 +263,21 @@ self.addEventListener("notificationclick", (event) => {
     event.notification &&
     event.notification.data &&
     event.notification.data.url;
-  const path =
-    typeof raw === "string" && raw.startsWith("/") ? raw : "/";
-  const target = new URL(path, self.location.origin).href;
+  // Open only dated VOX schedules externally. Keep Fin Vault open for other alerts.
+  if (
+    typeof raw === "string" &&
+    /^https:\/\/egy\.voxcinemas\.com\/showtimes\?c=[a-z0-9-]+&d=\d{8}$/.test(raw)
+  ) {
+    event.waitUntil(
+      self.clients.openWindow(raw).catch(() =>
+        self.clients.openWindow("/profile/helpers"),
+      ),
+    );
+    return;
+  }
+  const path = typeof raw === "string" && raw.startsWith("/") ? raw : "/";
+  const local = new URL(path, self.location.origin);
+  const target = local.origin === self.location.origin ? local.href : self.location.origin + "/";
   event.waitUntil(
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })

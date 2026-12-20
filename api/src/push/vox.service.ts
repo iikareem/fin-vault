@@ -7,8 +7,15 @@ import {
 import { setTimeout as delay } from 'node:timers/promises';
 import * as cron from 'node-cron';
 import { PrismaService } from '../prisma/prisma.service';
-import { PushService } from './push.service';
-import { cairoNow, cinemas, findMatch, sessions, type Session } from './vox';
+import { personFirstName, PushService } from './push.service';
+import {
+  cairoNow,
+  cinemas,
+  findMatch,
+  scheduleUrl,
+  sessions,
+  type Session,
+} from './vox';
 
 @Injectable()
 export class VoxService implements OnModuleInit, OnModuleDestroy {
@@ -52,7 +59,7 @@ export class VoxService implements OnModuleInit, OnModuleDestroy {
         day: { gte: now.day },
         user: { pushSubscriptions: { some: {} } },
       },
-      include: { user: { select: { locale: true } } },
+      include: { user: { select: { locale: true, name: true, nameAr: true } } },
     });
     const schedules = new Map<string, Session[]>();
     for (const alert of alerts) {
@@ -74,15 +81,10 @@ export class VoxService implements OnModuleInit, OnModuleDestroy {
           data: { claimedAt },
         });
         if (!claim.count) continue;
-        const sent = await this.push.deliverToUser(userId, {
-          kind: 'VOX',
-          title:
-            alert.user.locale === 'ar'
-              ? 'عرض متاح في VOX'
-              : 'VOX showtime available',
-          body: [show.title, cinemas[cinema], day, show.time].join(' · '),
-          url: '/profile/helpers',
-        });
+        const sent = await this.push.deliverToUser(
+          userId,
+          voxNotification(alert, show),
+        );
         await this.prisma.voxAlert.updateMany({
           where: { id, claimedAt },
           data: sent
@@ -122,12 +124,7 @@ export async function loadSchedule(
 ): Promise<Session[]> {
   if (!worker && !token) {
     // Local development can query VOX directly.
-    const url = new URL('https://egy.voxcinemas.com/showtimes');
-    url.search = new URLSearchParams({
-      c: cinema,
-      d: day.replaceAll('-', ''),
-    }).toString();
-    const response = await fetch(url.toString(), {
+    const response = await fetch(scheduleUrl(cinema, day), {
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error('VOX HTTP ' + response.status);
@@ -155,4 +152,35 @@ export async function loadSchedule(
   if (!Array.isArray(data) || !data.every(isSession))
     throw new Error('Invalid VOX worker response');
   return data;
+}
+
+export function voxNotification(
+  alert: {
+    cinema: string;
+    day: string;
+    user: Parameters<typeof personFirstName>[0];
+  },
+  show: Session,
+) {
+  const { user, cinema, day } = alert;
+  const name = personFirstName(user);
+  const ar = user.locale === 'ar';
+  // VOX already gives Cairo wall time. Keep its date and hour on any host.
+  const when = new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-US', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'UTC',
+  }).format(new Date(day + 'T' + show.time + ':00Z'));
+  return {
+    kind: 'VOX' as const,
+    title: ar
+      ? `يا ${name}، الحجز فتح! 🍿`
+      : `Hey ${name}, tickets are available! 🍿`,
+    body: `${show.title} · ${cinemas[cinema]}\n${when}`,
+    url: scheduleUrl(cinema, day),
+  };
 }
