@@ -103,6 +103,19 @@ describe('private VOX worker', () => {
       }),
     );
   });
+  it('retries a cold connection once within the original deadline', async () => {
+    const request = jest
+      .spyOn(global, 'fetch')
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(Response.json(shows));
+    await expect(loadSchedule(cinema, day, worker, 'secret')).resolves.toEqual(
+      shows,
+    );
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request.mock.calls[1][1]?.signal).toBe(
+      request.mock.calls[0][1]?.signal,
+    );
+  });
   it('rejects unsafe booking links and worker failures', async () => {
     jest
       .spyOn(global, 'fetch')

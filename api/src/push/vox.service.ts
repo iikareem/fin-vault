@@ -4,6 +4,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
+import { setTimeout as delay } from 'node:timers/promises';
 import * as cron from 'node-cron';
 import { PrismaService } from '../prisma/prisma.service';
 import { PushService } from './push.service';
@@ -135,10 +136,19 @@ export async function loadSchedule(
   if (!worker || !token) throw new Error('Incomplete VOX worker configuration');
   const url = new URL('/sessions', worker);
   url.search = new URLSearchParams({ cinema, day }).toString();
-  const response = await fetch(url.toString(), {
-    headers: { Authorization: 'Bearer ' + token },
-    redirect: 'error',
-    signal: AbortSignal.timeout(30000),
+  const signal = AbortSignal.timeout(30000);
+  const request = () =>
+    fetch(url.toString(), {
+      headers: { Authorization: 'Bearer ' + token },
+      redirect: 'error',
+      signal,
+    });
+  // Railway may wake a sleeping replica after the first connection has failed.
+  // Retry the read only, sharing the deadline and never retrying push delivery.
+  const response = await request().catch(async (error: unknown) => {
+    if (!(error instanceof TypeError) || signal.aborted) throw error;
+    await delay(1200, undefined, { signal });
+    return request();
   });
   if (!response.ok) throw new Error('VOX worker HTTP ' + response.status);
   const data: unknown = await response.json();
