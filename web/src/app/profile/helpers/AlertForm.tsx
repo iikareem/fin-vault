@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BottomSheet } from "@/components/BottomSheet";
 import { useI18n } from "@/components/I18nProvider";
 import { api } from "@/lib/api";
@@ -41,6 +41,10 @@ export function AlertForm({
         ? "exact"
         : "range",
   );
+  const timeFields = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    timeFields.current?.scrollIntoView({ block: "nearest" });
+  }, [mode]);
   const [from, setFrom] = useState(source?.start ?? "");
   const [until, setUntil] = useState(source?.end ?? "");
   const [busy, setBusy] = useState(false);
@@ -276,7 +280,10 @@ export function AlertForm({
             ))}
           </div>
           {mode !== "any" && (
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div
+              ref={timeFields}
+              className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2"
+            >
               <label className="min-w-0">
                 {mode === "range"
                   ? ar
@@ -288,7 +295,7 @@ export function AlertForm({
                 <input
                   type="time"
                   required
-                  className="field mt-1 text-base!"
+                  className="field mt-1 block min-h-12 px-2 text-base!"
                   value={from}
                   onChange={(e) => setFrom(e.target.value)}
                 />
@@ -299,7 +306,7 @@ export function AlertForm({
                   <input
                     type="time"
                     required
-                    className="field mt-1 text-base!"
+                    className="field mt-1 block min-h-12 px-2 text-base!"
                     value={until}
                     onChange={(e) => setUntil(e.target.value)}
                   />

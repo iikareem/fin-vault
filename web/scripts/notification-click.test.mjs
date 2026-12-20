@@ -33,7 +33,7 @@ async function click(url, rejectExternal = false) {
 
 test("opens the dated VOX schedule and falls back to Helpers on failure", async () => {
   assert.deepEqual(await click(schedule), [schedule]);
-  assert.deepEqual(await click(schedule, true), ["/profile/helpers"]);
+  assert.deepEqual(await click(schedule, true), ["/profile/helpers/movies"]);
 });
 
 test("keeps reminders local and rejects unrelated external targets", async () => {

@@ -270,7 +270,7 @@ self.addEventListener("notificationclick", (event) => {
   ) {
     event.waitUntil(
       self.clients.openWindow(raw).catch(() =>
-        self.clients.openWindow("/profile/helpers"),
+        self.clients.openWindow("/profile/helpers/movies"),
       ),
     );
     return;

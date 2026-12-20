@@ -879,7 +879,8 @@ const ar = {
   showHomeToolsPref: "اختصارات الأدوات في الرئيسية",
   showHomeToolsHint:
     "يعرض شريط الأهداف والذهب وغيرها في الصفحة الرئيسية. يُحفظ مع حسابك على كل الأجهزة.",
-  helpers: "المساعدات",
+  helpers: "المساعد اليومي",
+  movieTools: "أدوات الأفلام",
   helpersHint: "تنبيهات مواعيد الأفلام في سينمات VOX مصر",
   notifySection: "الإشعارات",
   notifySectionHint:
@@ -2315,7 +2316,8 @@ const en = {
   showHomeToolsPref: "Home tool shortcuts",
   showHomeToolsHint:
     "Show the goals, gold, and tools strip on Home. Saved to your account across devices.",
-  helpers: "Helpers",
+  helpers: "Daily Helper",
+  movieTools: "Movie Tools",
   helpersHint: "Movie alerts for VOX Cinemas Egypt",
   notifySection: "Notifications",
   notifySectionHint:

@@ -39,7 +39,7 @@ const SECTION_ICON: Record<string, { icon: string; tone: Tone }> = {
   "/profile/money": { icon: "💵", tone: "green" },
   "/profile/privacy": { icon: "🔒", tone: "sky" },
   "/profile/habits": { icon: "⚡", tone: "amber" },
-  "/profile/helpers": { icon: "🎬", tone: "violet" },
+  "/profile/helpers": { icon: "✨", tone: "violet" },
   "/profile/notifications": { icon: "🔔", tone: "sky" },
   "/profile/categories": { icon: "🏷️", tone: "violet" },
   "/profile/security": { icon: "🔑", tone: "amber" },

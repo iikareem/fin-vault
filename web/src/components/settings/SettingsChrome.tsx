@@ -6,30 +6,34 @@ import { BottomNav } from "@/components/BottomNav";
 import { PageShell } from "@/components/PageShell";
 import { useI18n } from "@/components/I18nProvider";
 
-export function SettingsBack() {
+type BackLink = { href: string; label: string };
+
+export function SettingsBack({ back }: { back?: BackLink }) {
   const { t } = useI18n();
   return (
     <Link
-      href="/profile"
+      href={back?.href ?? "/profile"}
       className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-[var(--accent-b-text)]"
     >
-      ← {t("settingsBack")}
+      <span aria-hidden className="rtl:rotate-180">←</span> {back?.label ?? t("settingsBack")}
     </Link>
   );
 }
 
 export function SettingsPage({
   title,
+  back,
   hint,
   children,
 }: {
   title: string;
+  back?: BackLink;
   hint?: string;
   children: ReactNode;
 }) {
   return (
     <PageShell>
-      <SettingsBack />
+      <SettingsBack back={back} />
       <header className="mt-1">
         <h1 className="text-[1.65rem] font-extrabold leading-tight tracking-tight text-fg">
           {title}
