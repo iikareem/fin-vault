@@ -39,6 +39,16 @@ describe('VOX alerts', () => {
     ).toBeUndefined();
     expect(findMatch(shows, alert, { day, time: '19:00' })).toBeUndefined();
   });
+  it('selects the first remaining session for a whole-day alert', () => {
+    const allDay = { ...alert, start: '00:00', end: '23:59' };
+    expect(findMatch(shows, allDay, { day, time: '08:00' })?.time).toBe(
+      '12:15',
+    );
+    expect(findMatch(shows, allDay, { day, time: '13:00' })?.time).toBe(
+      '19:00',
+    );
+    expect(findMatch(shows, allDay, { day, time: '20:00' })).toBeUndefined();
+  });
   it('shares a schedule, respects claims and releases failed pushes for retry', async () => {
     const fetchPage = jest
       .spyOn(global, 'fetch')

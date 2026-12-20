@@ -99,7 +99,7 @@ Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
 
 ### VOX Egypt alerts
 
-Every signed-in user can add private alerts in Settings → Helpers. Enter part of the movie title as listed on the English VOX Egypt site, choose a cinema and show date, then choose an exact time or an inclusive same-day range in Cairo time.
+Every signed-in user can add private alerts in Settings → Helpers. Enter part of the movie title as listed on the English VOX Egypt site, choose a cinema and show date, then leave “Any time that day” selected or choose an exact time or an inclusive same-day range in Cairo time.
 
 Production startup applies the Prisma migration. Keep the API running with Web Push configured (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` or `WEB_ORIGIN`) and allow outbound HTTPS to `egy.voxcinemas.com`. The built-in job runs every two minutes and shares each cinema/date lookup across users in that process. A matching booking link triggers one notification per alert. Opening the notification takes the user to Helpers for the booking link. VOX can change availability before checkout.
 

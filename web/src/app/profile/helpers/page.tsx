@@ -34,7 +34,8 @@ export default function Helpers() {
   const [data, setData] = useState<Schedule>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [range, setRange] = useState(false);
+  const [mode, setMode] = useState("any");
+  const anyTime = ar ? "أي وقت خلال اليوم" : "Any time that day";
   const failure = ar
     ? "تعذّر تحميل التنبيهات. حاول مرة أخرى."
     : "Couldn’t load alerts. Please try again.";
@@ -62,7 +63,12 @@ export default function Helpers() {
     event.preventDefault();
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
-    if (!range) values.end = values.start;
+    if (mode === "any") {
+      values.start = "00:00";
+      values.end = "23:59";
+    } else if (mode === "exact") {
+      values.end = values.start;
+    }
     if (
       !data ||
       values.start > values.end ||
@@ -92,7 +98,7 @@ export default function Helpers() {
       await api(path, { method: "POST", body: JSON.stringify(values) });
       setData(await api<Schedule>(path));
       form.reset();
-      setRange(false);
+      setMode("any");
     } catch {
       setError(t("couldNotSave"));
     } finally {
@@ -160,26 +166,52 @@ export default function Helpers() {
                   min={data.now.day}
                 />
               </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={range}
-                  onChange={(e) => setRange(e.target.checked)}
-                />
-                {ar ? "البحث خلال فترة زمنية" : "Match a time range"}
+              <label>
+                {ar ? "وقت العرض" : "Showtime"}
+                <select
+                  className={field}
+                  value={mode}
+                  onChange={(e) => setMode(e.target.value)}
+                >
+                  <option value="any">{anyTime}</option>
+                  <option value="exact">
+                    {ar ? "وقت محدد" : "Exact time"}
+                  </option>
+                  <option value="range">
+                    {ar ? "فترة زمنية" : "Time range"}
+                  </option>
+                </select>
               </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="min-w-0">
-                  {range ? (ar ? "من" : "From") : ar ? "وقت العرض" : "Showtime"}
-                  <input className={field} type="time" required name="start" />
-                </label>
-                {range && (
+              {mode !== "any" && (
+                <div className="grid grid-cols-2 gap-3">
                   <label className="min-w-0">
-                    {ar ? "إلى" : "Until"}
-                    <input className={field} type="time" required name="end" />
+                    {mode === "range"
+                      ? ar
+                        ? "من"
+                        : "From"
+                      : ar
+                        ? "الوقت"
+                        : "Time"}
+                    <input
+                      className={field}
+                      type="time"
+                      required
+                      name="start"
+                    />
                   </label>
-                )}
-              </div>
+                  {mode === "range" && (
+                    <label className="min-w-0">
+                      {ar ? "إلى" : "Until"}
+                      <input
+                        className={field}
+                        type="time"
+                        required
+                        name="end"
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
               <button
                 disabled={busy}
                 className="min-h-12 rounded-control bg-[var(--accent-b)] font-bold text-[var(--accent-b-fg)] disabled:opacity-60"
@@ -224,8 +256,12 @@ export default function Helpers() {
                 <p>{data.cinemas[a.cinema]}</p>
                 <p className="mb-2 text-muted">
                   <bdi>
-                    {a.day} · {a.start}
-                    {a.start !== a.end && " – " + a.end}
+                    {a.day} ·{" "}
+                    {a.start === "00:00" && a.end === "23:59"
+                      ? anyTime
+                      : a.start === a.end
+                        ? a.start
+                        : a.start + " – " + a.end}
                   </bdi>
                 </p>
                 {a.booking ? (
