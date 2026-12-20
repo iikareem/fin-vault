@@ -19,7 +19,7 @@ type PushPayload = {
   title: string;
   body: string;
   url: string;
-  kind: PushKind;
+  kind: PushKind | 'VOX';
 };
 
 /** web-push only accepts mailto: or https: subjects. */
@@ -421,7 +421,7 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
     return true;
   }
 
-  private async deliverToUser(userId: string, payload: PushPayload) {
+  async deliverToUser(userId: string, payload: PushPayload) {
     if (!this.ready) return false;
 
     let subs: {

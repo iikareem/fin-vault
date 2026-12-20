@@ -10,6 +10,7 @@ import {
   SettingsCard,
   SettingsPage,
 } from "@/components/settings/SettingsChrome";
+import { api } from "@/lib/api";
 import { fill } from "@/lib/i18n";
 import {
   dropPushSubscription,
@@ -59,7 +60,9 @@ export default function NotificationsSettingsPage() {
       const nextBill = key === "notifyBillDue" ? value : notifyBillDue;
       const nextDaily = key === "notifyDailyLog" ? value : notifyDailyLog;
       if (!nextBill && !nextDaily) {
-        await dropPushSubscription();
+        // VOX alerts share this device subscription with reminders.
+        const vox = await api<{ active: boolean }>("/helpers/vox").catch(() => null);
+        if (vox && !vox.active) await dropPushSubscription();
       }
       toast.success(t("prefsSaved"));
     } catch (err) {

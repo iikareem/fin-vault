@@ -161,6 +161,7 @@ model User {
   outsideLoans      OutsideLoan[]
   savingsGoals      SavingsGoal[]
   subscriptions     Subscription[]
+  voxAlerts         VoxAlert[]
   pushSubscriptions PushSubscription[]
   pushDeliveryLogs  PushDeliveryLog[]
 }
@@ -679,4 +680,22 @@ model SubscriptionSkip {
 
   @@unique([subscriptionId, periodKey])
   @@index([subscriptionId])
+}
+
+model VoxAlert {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie       String
+  cinema      String
+  day         String
+  start       String
+  end         String
+  claimedAt   DateTime?
+  notifiedAt  DateTime?
+  booking     String?
+  matchedTime String?
+
+  @@unique([userId, movie, cinema, day, start, end])
+  @@index([notifiedAt, day])
 }

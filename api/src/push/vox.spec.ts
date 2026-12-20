@@ -1,0 +1,74 @@
+import { findMatch, sessions } from './vox';
+import { VoxService } from './vox.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { PushService } from './push.service';
+
+const cinema = 'mall-of-egypt';
+const day = '2099-01-01';
+const booking = 'https://egy.voxcinemas.com/booking/0028-12345';
+const html = `<input name="d" value="20990101">
+<article class="movie-compare"><h2>Dune: Part Three</h2>
+<div class="dates"><h3>Mall of Egypt</h3>
+<a class="action showtime" href="${booking}">12:15pm </a>
+<span class="action showtime unavailable">6:30pm</span>
+<a class="action showtime unavailable" href="${booking}">6:30pm</a>
+<a class="action showtime" href="https://example.org">6:30pm</a>
+<a class="action showtime" href="${booking}">7:00pm</a>
+</div></article>`;
+const alert = { cinema, day, movie: 'dune part', start: '19:00', end: '19:00' };
+const shows = sessions(html, cinema, day);
+
+describe('VOX alerts', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+  it('accepts only bookable sessions at the requested cinema and date', () => {
+    expect(shows.map((s) => s.time)).toEqual(['12:15', '19:00']);
+    expect(sessions(html, 'city-centre-almaza', day)).toEqual([]);
+    expect(() => sessions(html, cinema, '2099-01-02')).toThrow();
+  });
+  it('matches the title and inclusive time range, skipping past sessions', () => {
+    const now = { day, time: '13:00' };
+    expect(findMatch(shows, alert, now)?.booking).toBe(booking);
+    expect(findMatch(shows, { ...alert, start: '12:15' }, now)?.time).toBe(
+      '19:00',
+    );
+    expect(findMatch(shows, { ...alert, movie: 'other' }, now)).toBeUndefined();
+    expect(
+      findMatch(shows, { ...alert, start: '18:00', end: '18:59' }, now),
+    ).toBeUndefined();
+    expect(findMatch(shows, alert, { day, time: '19:00' })).toBeUndefined();
+  });
+  it('shares a schedule, respects claims and releases failed pushes for retry', async () => {
+    const fetchPage = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(new Response(html));
+    const updateMany = jest
+      .fn()
+      .mockResolvedValueOnce({ count: 0 })
+      .mockResolvedValue({ count: 1 });
+    const findMany = jest.fn().mockResolvedValue(
+      ['one', 'two'].map((id) => ({
+        ...alert,
+        id,
+        userId: id,
+        user: { locale: 'en' },
+      })),
+    );
+    const deliverToUser = jest.fn().mockResolvedValue(false);
+    const service = new VoxService(
+      { voxAlert: { findMany, updateMany } } as unknown as PrismaService,
+      { deliverToUser } as unknown as PushService,
+    );
+    await service.sweep();
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+    expect(deliverToUser).toHaveBeenCalledTimes(1);
+    expect(deliverToUser).toHaveBeenCalledWith(
+      'two',
+      expect.objectContaining({ kind: 'VOX' }),
+    );
+    expect(updateMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: { claimedAt: null } }),
+    );
+  });
+});
