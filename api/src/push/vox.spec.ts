@@ -77,8 +77,8 @@ describe('VOX alerts', () => {
       'two',
       expect.objectContaining({
         kind: 'VOX',
-        title: 'Kareem, I got you bro 🍿',
-        body: 'Thu, Jan 1',
+        title: 'Kareem, I got you bro 🍿🤝',
+        body: 'Dune: Part Three\nThu, Jan 1',
         url: 'https://egy.voxcinemas.com/showtimes?c=mall-of-egypt&d=20990101',
       }),
     );
@@ -137,14 +137,17 @@ describe('private VOX worker', () => {
   });
 });
 
-it('uses the Arabic first name and shows only the selected date', () => {
-  const message = voxNotification({
-    ...alert,
-    day: '2026-12-21',
-    user: { name: 'Kareem Example', nameAr: 'كريم أحمد', locale: 'ar' },
-  });
-  expect(message.title).toBe('يا كريم، أنا معاك يا برو 🍿');
-  expect(message.body).toBe('الاثنين، ٢١ ديسمبر');
+it('uses the Arabic first name and shows the matched movie and date without a time', () => {
+  const message = voxNotification(
+    {
+      ...alert,
+      day: '2026-12-21',
+      user: { name: 'Kareem Example', nameAr: 'كريم أحمد', locale: 'ar' },
+    },
+    'Avengers: Doomsday',
+  );
+  expect(message.title).toBe('يا كريم، أنا معاك يا برو 🍿🤝');
+  expect(message.body).toBe('Avengers: Doomsday\nالاثنين، ٢١ ديسمبر');
   expect(message.url).toBe(
     'https://egy.voxcinemas.com/showtimes?c=mall-of-egypt&d=20261221',
   );
