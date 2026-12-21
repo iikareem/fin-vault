@@ -149,6 +149,9 @@ export const PERSONAL_EXPENSE: ExpenseDef[] = [
   { name: 'Trousseau furniture', color: '#d97706', group: "Daughters' trousseau" },
   { name: 'Other trousseau', color: '#a8a29e', group: "Daughters' trousseau" },
 
+  // Gold and other assets: still cash out, highlighted as investment in analytics.
+  { name: 'Investment', color: '#d97706' },
+
   { name: 'Other', color: '#64748b' },
 ];
 

@@ -31,9 +31,15 @@ type DayRow = {
   day: string;
   income: number;
   expense: number;
+  invested?: number;
   expenseFromCurrent?: number;
   expenseFromSavings?: number;
 };
+
+function dayInvested(d: DayRow) {
+  return d.invested ?? 0;
+}
+
 type CatChild = {
   categoryId: string;
   name: string;
@@ -384,6 +390,81 @@ function OutflowSourceSplit({
   );
 }
 
+/** Out stays the full amount that left; this splits everyday spend vs investment. */
+function SpendInvestSplit({
+  spent,
+  invested,
+  total,
+  currency,
+  locale,
+  t,
+}: {
+  spent: number;
+  invested: number;
+  total: number;
+  currency: string;
+  locale: "en" | "ar";
+  t: (
+    key:
+      | "chartsSpentShort"
+      | "chartsInvestedShort"
+      | "chartsSpendInvestHint"
+      | "chartsShareOfOut",
+  ) => string;
+}) {
+  if (total < 0.005) return null;
+  const safeTotal = Math.max(total, spent + invested, 0.001);
+  const spentPct = Math.min(
+    100,
+    Math.max(0, Math.round((spent / safeTotal) * 100)),
+  );
+  const investedPct = Math.max(0, 100 - spentPct);
+
+  return (
+    <div className="mt-3 border-t border-line pt-3">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="min-w-0 rounded-control bg-[var(--panel-soft)] px-2.5 py-2.5">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent-b)]"
+              aria-hidden
+            />
+            <span className="min-w-0 truncate text-caption font-medium text-[var(--muted)]">
+              {t("chartsSpentShort")}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[0.95rem] font-semibold leading-none tabular-nums text-neg">
+            <Money amount={spent} currency={currency} locale={locale} />
+          </p>
+          <p className="mt-1 text-caption tabular-nums text-muted">
+            {fill(t("chartsShareOfOut"), { pct: String(spentPct) })}
+          </p>
+        </div>
+        <div className="min-w-0 rounded-control bg-[color-mix(in_srgb,#d97706_12%,var(--panel-soft))] px-2.5 py-2.5 ring-1 ring-inset ring-[color-mix(in_srgb,#d97706_28%,transparent)]">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-[#d97706]"
+              aria-hidden
+            />
+            <span className="min-w-0 truncate text-caption font-medium text-[#b45309]">
+              {t("chartsInvestedShort")}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[0.95rem] font-semibold leading-none tabular-nums text-[var(--foreground)]">
+            <Money amount={invested} currency={currency} locale={locale} />
+          </p>
+          <p className="mt-1 text-caption tabular-nums text-muted">
+            {fill(t("chartsShareOfOut"), { pct: String(investedPct) })}
+          </p>
+        </div>
+      </div>
+      <p className="mt-2 text-caption leading-snug text-[var(--muted)]" dir="auto">
+        {t("chartsSpendInvestHint")}
+      </p>
+    </div>
+  );
+}
+
 function ShareRing({
   pct,
   label,
@@ -653,12 +734,16 @@ export default function AnalyticsPage() {
   }
 
   const months = useMemo(() => {
-    const map = new Map<string, { key: string; income: number; expense: number }>();
+    const map = new Map<
+      string,
+      { key: string; income: number; expense: number; invested: number }
+    >();
     for (const d of days) {
       const key = d.day.slice(0, 7);
-      const cur = map.get(key) ?? { key, income: 0, expense: 0 };
+      const cur = map.get(key) ?? { key, income: 0, expense: 0, invested: 0 };
       cur.income += d.income;
       cur.expense += d.expense;
+      cur.invested += dayInvested(d);
       map.set(key, cur);
     }
     return [...map.values()];
@@ -669,6 +754,8 @@ export default function AnalyticsPage() {
   const catOut = cats.reduce((s, c) => s + c.total, 0);
   // When commitment payments are excluded, category totals are the period base.
   const totalOut = excludeCommitments ? catOut : dayOut || catOut;
+  const totalInvested = days.reduce((s, d) => s + dayInvested(d), 0);
+  const totalSpent = Math.max(0, totalOut - totalInvested);
   const outFromSavings = days.reduce(
     (s, d) => s + (d.expenseFromSavings ?? 0),
     0,
@@ -737,9 +824,7 @@ export default function AnalyticsPage() {
 
   const heroIsSpend = period === "day" || period === "week";
   const heroLabel = heroIsSpend
-    ? period === "day"
-      ? t("spentThisDay")
-      : t("spentThisWeek")
+    ? t("chartsOutShort")
     : period === "month"
       ? t("savedThisMonth")
       : period === "year"
@@ -749,6 +834,7 @@ export default function AnalyticsPage() {
   type ChartBar = {
     key: string;
     expense: number;
+    invested: number;
     label: string;
     detailLabel: string;
     weekend?: boolean;
@@ -774,13 +860,15 @@ export default function AnalyticsPage() {
               );
             })()
           : eachIsoDay(from, to);
-      const byDay = new Map(days.map((d) => [d.day, d.expense]));
+      const byDay = new Map(days.map((d) => [d.day, d]));
       return dayKeys.map((key) => {
         const date = parseIso(key);
         const weekday = date.getDay();
+        const row = byDay.get(key);
         return {
           key,
-          expense: byDay.get(key) ?? 0,
+          expense: row?.expense ?? 0,
+          invested: row ? dayInvested(row) : 0,
           label: String(date.getDate()),
           detailLabel: date.toLocaleDateString(loc, {
             weekday: "long",
@@ -800,12 +888,14 @@ export default function AnalyticsPage() {
               (_, i) => `${cursor.getFullYear()}-${pad(i + 1)}`,
             )
           : eachMonthKey(from, to);
-      const byMonth = new Map(months.map((m) => [m.key, m.expense]));
+      const byMonth = new Map(months.map((m) => [m.key, m]));
       return monthKeys.map((key, i) => {
         const [, m] = key.split("-").map(Number);
+        const row = byMonth.get(key);
         return {
           key,
-          expense: byMonth.get(key) ?? 0,
+          expense: row?.expense ?? 0,
+          invested: row?.invested ?? 0,
           label: String(m),
           detailLabel: monthLabel(key, locale),
           dayNum: i + 1,
@@ -1152,6 +1242,15 @@ export default function AnalyticsPage() {
               />
             ) : null}
 
+            <SpendInvestSplit
+              spent={totalSpent}
+              invested={totalInvested}
+              total={totalOut}
+              currency={currency}
+              locale={locale}
+              t={t}
+            />
+
             {period === "month" ? (
               <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-line pt-3 text-xs">
                 <p className="flex min-w-0 items-baseline justify-between gap-2">
@@ -1302,6 +1401,33 @@ export default function AnalyticsPage() {
                         />
                       )}
                     </p>
+                    {!hideAggregates && selectedBar ? (
+                      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[var(--muted)]">
+                        <span>
+                          {t("chartsSpentShort")}{" "}
+                          <span className="font-semibold tabular-nums text-[var(--foreground)]">
+                            <Money
+                              amount={Math.max(
+                                0,
+                                selectedBar.expense - selectedBar.invested,
+                              )}
+                              currency={currency}
+                              locale={locale}
+                            />
+                          </span>
+                        </span>
+                        <span>
+                          {t("chartsInvestedShort")}{" "}
+                          <span className="font-semibold tabular-nums text-[var(--foreground)]">
+                            <Money
+                              amount={selectedBar.invested}
+                              currency={currency}
+                              locale={locale}
+                            />
+                          </span>
+                        </span>
+                      </p>
+                    ) : null}
                   </div>
 
                   {!hideAggregates ? (
@@ -1374,7 +1500,7 @@ export default function AnalyticsPage() {
                               <span className="pointer-events-none absolute inset-x-[15%] bottom-0 top-0 rounded-md bg-[var(--accent-b)] opacity-[0.07]" />
                             ) : null}
                             <span
-                              className={`spend-bar relative z-[1] block w-full ${
+                              className={`spend-bar relative z-[1] flex w-full flex-col-reverse overflow-hidden ${
                                 chartByMonth
                                   ? "max-w-[2rem]"
                                   : "max-w-[24px]"
@@ -1390,7 +1516,31 @@ export default function AnalyticsPage() {
                                       : "spend-bar-empty"
                               }`}
                               style={{ height: `${pct}%` }}
-                            />
+                            >
+                              {hasSpend ? (
+                                <>
+                                  <span
+                                    className="spend-bar-spend min-h-0 w-full"
+                                    style={{
+                                      flexGrow: Math.max(
+                                        0,
+                                        b.expense - b.invested,
+                                      ),
+                                      flexBasis: 0,
+                                    }}
+                                  />
+                                  {b.invested > 0.001 ? (
+                                    <span
+                                      className="spend-bar-invest min-h-0 w-full"
+                                      style={{
+                                        flexGrow: b.invested,
+                                        flexBasis: 0,
+                                      }}
+                                    />
+                                  ) : null}
+                                </>
+                              ) : null}
+                            </span>
                           </button>
                         );
                       })}
@@ -1448,6 +1598,25 @@ export default function AnalyticsPage() {
                     })}
                   </div>
                 </div>
+
+                {!hideAggregates ? (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5 text-caption text-[var(--muted)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 rounded-full bg-[var(--accent-b)]"
+                        aria-hidden
+                      />
+                      {t("spendBarLegend")}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 rounded-full bg-[#d97706]"
+                        aria-hidden
+                      />
+                      {t("investBarLegend")}
+                    </span>
+                  </div>
+                ) : null}
 
                 <div className="mt-3 flex items-center justify-between gap-2 px-0.5 text-center text-xs">
                   <button

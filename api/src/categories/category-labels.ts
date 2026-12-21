@@ -93,6 +93,7 @@ export const CATEGORY_NAME_AR: Record<string, string> = {
   'Trousseau clothes': 'الملابس',
   'Trousseau furniture': 'أثاث',
   'Other trousseau': 'مستلزمات تجهيز أخرى',
+  Investment: 'استثمار',
   Other: 'أخرى',
   Groceries: 'البقالة والمواد الغذائية',
   'Family gift': 'هدية عائلية',

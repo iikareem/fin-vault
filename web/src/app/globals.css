@@ -1182,41 +1182,45 @@ html.dark .shadow-lg {
     transform 180ms ease;
 }
 .spend-bar-active {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent-b) 72%, white) 0%,
-    var(--accent-b) 100%
-  );
   opacity: 0.58;
 }
 .spend-bar-weekend {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent-b) 55%, var(--muted)) 0%,
-    color-mix(in srgb, var(--accent-b) 78%, transparent) 100%
-  );
   opacity: 0.4;
 }
 .spend-bar-peak {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent-b) 85%, white) 0%,
-    var(--accent-b) 100%
-  );
   opacity: 0.92;
 }
 .spend-bar-selected {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent-b) 70%, white) 0%,
-    var(--accent-b) 48%,
-    color-mix(in srgb, var(--accent-b) 75%, black) 100%
-  );
   opacity: 1;
   box-shadow:
     0 0 0 2px var(--ring),
     0 6px 14px color-mix(in srgb, var(--accent-b) 28%, transparent);
   transform: scaleX(1.18) translateY(-1px);
+}
+.spend-bar-spend {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-b) 72%, white) 0%,
+    var(--accent-b) 100%
+  );
+}
+.spend-bar-weekend .spend-bar-spend {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-b) 55%, var(--muted)) 0%,
+    color-mix(in srgb, var(--accent-b) 78%, transparent) 100%
+  );
+}
+.spend-bar-peak .spend-bar-spend,
+.spend-bar-selected .spend-bar-spend {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-b) 85%, white) 0%,
+    var(--accent-b) 100%
+  );
+}
+.spend-bar-invest {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
 }
 .spend-bar-empty {
   background: color-mix(in srgb, var(--input-border) 80%, transparent);

@@ -20,6 +20,7 @@ import {
 } from '../categories/non-spend-categories';
 import { MonthSoftLimitsService } from '../month-soft-limits/month-soft-limits.service';
 import { attachmentMetaList } from '../transactions/attachment.constants';
+import { isInvestmentSpend } from './investment-spend';
 
 @Injectable()
 export class AnalyticsService {
@@ -400,12 +401,34 @@ export class AnalyticsService {
   async byDay(membership: MembershipContext, from: string, to: string) {
     const householdId = membership.householdId;
     const rows = await this.prisma.$queryRaw<
-      { day: Date; type: string; accountName: string; total: unknown }[]
+      {
+        day: Date;
+        type: string;
+        accountName: string;
+        categoryName: string;
+        categoryNameAr: string;
+        categorySeedKey: string | null;
+        parentName: string | null;
+        parentNameAr: string | null;
+        parentSeedKey: string | null;
+        total: unknown;
+      }[]
     >`
-      SELECT t."occurredOn" as day, t.type, a.name as "accountName", SUM(t.amount) as total
+      SELECT
+        t."occurredOn" as day,
+        t.type,
+        a.name as "accountName",
+        c.name as "categoryName",
+        c."nameAr" as "categoryNameAr",
+        c."seedKey" as "categorySeedKey",
+        p.name as "parentName",
+        p."nameAr" as "parentNameAr",
+        p."seedKey" as "parentSeedKey",
+        SUM(t.amount) as total
       FROM "Transaction" t
       INNER JOIN "Category" c ON c.id = t."categoryId"
       INNER JOIN "Account" a ON a.id = t."accountId"
+      LEFT JOIN "Category" p ON p.id = c."parentId"
       WHERE t."householdId" = ${householdId}
         AND t."occurredOn" >= ${dateOnlyUtc(from)}
         AND t."occurredOn" <= ${dateOnlyUtc(to)}
@@ -418,33 +441,58 @@ export class AnalyticsService {
           'Loan collected',
           'Loan received'
         )
-      GROUP BY t."occurredOn", t.type, a.name
+      GROUP BY
+        t."occurredOn",
+        t.type,
+        a.name,
+        c.name,
+        c."nameAr",
+        c."seedKey",
+        p.name,
+        p."nameAr",
+        p."seedKey"
       ORDER BY t."occurredOn" ASC
     `;
     type DayAcc = {
       day: string;
       income: number;
       expense: number;
+      invested: number;
       expenseFromCurrent: number;
       expenseFromSavings: number;
     };
+    const emptyDay = (day: string): DayAcc => ({
+      day,
+      income: 0,
+      expense: 0,
+      invested: 0,
+      expenseFromCurrent: 0,
+      expenseFromSavings: 0,
+    });
     const map = new Map<string, DayAcc>();
     for (const row of rows) {
       const key = isoFromDbDate(row.day);
-      const cur =
-        map.get(key) ?? {
-          day: key,
-          income: 0,
-          expense: 0,
-          expenseFromCurrent: 0,
-          expenseFromSavings: 0,
-        };
+      const cur = map.get(key) ?? emptyDay(key);
       const amount = Number(row.total);
       if (row.type === 'INCOME') {
         cur.income += amount;
       } else {
         // EXPENSE + TRACK (not cash withdraw)
         cur.expense += amount;
+        if (
+          isInvestmentSpend({
+            name: row.categoryName,
+            nameAr: row.categoryNameAr,
+            seedKey: row.categorySeedKey,
+            parent: {
+              name: row.parentName,
+              nameAr: row.parentNameAr,
+              seedKey: row.parentSeedKey,
+            },
+          })
+        ) {
+          cur.invested += amount;
+        }
         if (row.accountName === 'Savings') {
           cur.expenseFromSavings += amount;
         } else {
@@ -462,14 +510,7 @@ export class AnalyticsService {
       });
       for (const claim of claims) {
         const key = isoFromDbDate(claim.occurredOn);
-        const cur =
-          map.get(key) ?? {
-            day: key,
-            income: 0,
-            expense: 0,
-            expenseFromCurrent: 0,
-            expenseFromSavings: 0,
-          };
+        const cur = map.get(key) ?? emptyDay(key);
         const amount = Number(claim.amount);
         cur.expense += amount;
         cur.expenseFromCurrent += amount;
