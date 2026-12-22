@@ -20,7 +20,7 @@ import {
 } from '../categories/non-spend-categories';
 import { MonthSoftLimitsService } from '../month-soft-limits/month-soft-limits.service';
 import { attachmentMetaList } from '../transactions/attachment.constants';
-import { isInvestmentSpend } from './investment-spend';
+import { goldPaidAmount, goldPaidDay } from './gold-paid';
 
 @Injectable()
 export class AnalyticsService {
@@ -401,34 +401,12 @@ export class AnalyticsService {
   async byDay(membership: MembershipContext, from: string, to: string) {
     const householdId = membership.householdId;
     const rows = await this.prisma.$queryRaw<
-      {
-        day: Date;
-        type: string;
-        accountName: string;
-        categoryName: string;
-        categoryNameAr: string;
-        categorySeedKey: string | null;
-        parentName: string | null;
-        parentNameAr: string | null;
-        parentSeedKey: string | null;
-        total: unknown;
-      }[]
+      { day: Date; type: string; accountName: string; total: unknown }[]
     >`
-      SELECT
-        t."occurredOn" as day,
-        t.type,
-        a.name as "accountName",
-        c.name as "categoryName",
-        c."nameAr" as "categoryNameAr",
-        c."seedKey" as "categorySeedKey",
-        p.name as "parentName",
-        p."nameAr" as "parentNameAr",
-        p."seedKey" as "parentSeedKey",
-        SUM(t.amount) as total
+      SELECT t."occurredOn" as day, t.type, a.name as "accountName", SUM(t.amount) as total
       FROM "Transaction" t
       INNER JOIN "Category" c ON c.id = t."categoryId"
       INNER JOIN "Account" a ON a.id = t."accountId"
-      LEFT JOIN "Category" p ON p.id = c."parentId"
       WHERE t."householdId" = ${householdId}
         AND t."occurredOn" >= ${dateOnlyUtc(from)}
         AND t."occurredOn" <= ${dateOnlyUtc(to)}
@@ -441,23 +419,14 @@ export class AnalyticsService {
           'Loan collected',
           'Loan received'
         )
-      GROUP BY
-        t."occurredOn",
-        t.type,
-        a.name,
-        c.name,
-        c."nameAr",
-        c."seedKey",
-        p.name,
-        p."nameAr",
-        p."seedKey"
+      GROUP BY t."occurredOn", t.type, a.name
       ORDER BY t."occurredOn" ASC
     `;
     type DayAcc = {
       day: string;
       income: number;
       expense: number;
-      invested: number;
+      gold: number;
       expenseFromCurrent: number;
       expenseFromSavings: number;
     };
@@ -465,7 +434,7 @@ export class AnalyticsService {
       day,
       income: 0,
       expense: 0,
-      invested: 0,
+      gold: 0,
       expenseFromCurrent: 0,
       expenseFromSavings: 0,
     });
@@ -479,26 +448,25 @@ export class AnalyticsService {
       } else {
         // EXPENSE + TRACK (not cash withdraw)
         cur.expense += amount;
-        if (
-          isInvestmentSpend({
-            name: row.categoryName,
-            nameAr: row.categoryNameAr,
-            seedKey: row.categorySeedKey,
-            parent: {
-              name: row.parentName,
-              nameAr: row.parentNameAr,
-              seedKey: row.parentSeedKey,
-            },
-          })
-        ) {
-          cur.invested += amount;
-        }
         if (row.accountName === 'Savings') {
           cur.expenseFromSavings += amount;
         } else {
           cur.expenseFromCurrent += amount;
         }
       }
+      map.set(key, cur);
+    }
+    const holdings = await this.prisma.goldHolding.findMany({
+      where: { householdId, paidAmount: { not: null } },
+      select: { paidAmount: true, acquiredOn: true, createdAt: true },
+    });
+    for (const holding of holdings) {
+      const key = goldPaidDay(holding);
+      if (key < from || key > to) continue;
+      const amount = goldPaidAmount(holding.paidAmount);
+      if (!(amount > 0)) continue;
+      const cur = map.get(key) ?? emptyDay(key);
+      cur.gold += amount;
       map.set(key, cur);
     }
     if (membership.kind === 'HOUSE') {

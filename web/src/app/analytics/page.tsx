@@ -31,13 +31,13 @@ type DayRow = {
   day: string;
   income: number;
   expense: number;
-  invested?: number;
+  gold?: number;
   expenseFromCurrent?: number;
   expenseFromSavings?: number;
 };
 
-function dayInvested(d: DayRow) {
-  return d.invested ?? 0;
+function dayGold(d: DayRow) {
+  return d.gold ?? 0;
 }
 
 type CatChild = {
@@ -390,35 +390,23 @@ function OutflowSourceSplit({
   );
 }
 
-/** Out stays the full amount that left; this splits everyday spend vs investment. */
-function SpendInvestSplit({
+/** Wallet spend stays the Out total; gold comes from recorded gold pieces. */
+function SpendGoldSplit({
   spent,
-  invested,
-  total,
+  gold,
   currency,
   locale,
   t,
 }: {
   spent: number;
-  invested: number;
-  total: number;
+  gold: number;
   currency: string;
   locale: "en" | "ar";
   t: (
-    key:
-      | "chartsSpentShort"
-      | "chartsInvestedShort"
-      | "chartsSpendInvestHint"
-      | "chartsShareOfOut",
+    key: "chartsSpentShort" | "chartsGoldShort" | "chartsSpendGoldHint",
   ) => string;
 }) {
-  if (total < 0.005) return null;
-  const safeTotal = Math.max(total, spent + invested, 0.001);
-  const spentPct = Math.min(
-    100,
-    Math.max(0, Math.round((spent / safeTotal) * 100)),
-  );
-  const investedPct = Math.max(0, 100 - spentPct);
+  if (spent < 0.005 && gold < 0.005) return null;
 
   return (
     <div className="mt-3 border-t border-line pt-3">
@@ -436,9 +424,6 @@ function SpendInvestSplit({
           <p className="mt-1.5 text-[0.95rem] font-semibold leading-none tabular-nums text-neg">
             <Money amount={spent} currency={currency} locale={locale} />
           </p>
-          <p className="mt-1 text-caption tabular-nums text-muted">
-            {fill(t("chartsShareOfOut"), { pct: String(spentPct) })}
-          </p>
         </div>
         <div className="min-w-0 rounded-control bg-[color-mix(in_srgb,#d97706_12%,var(--panel-soft))] px-2.5 py-2.5 ring-1 ring-inset ring-[color-mix(in_srgb,#d97706_28%,transparent)]">
           <div className="flex items-center gap-1.5">
@@ -447,19 +432,16 @@ function SpendInvestSplit({
               aria-hidden
             />
             <span className="min-w-0 truncate text-caption font-medium text-[#b45309]">
-              {t("chartsInvestedShort")}
+              {t("chartsGoldShort")}
             </span>
           </div>
           <p className="mt-1.5 text-[0.95rem] font-semibold leading-none tabular-nums text-[var(--foreground)]">
-            <Money amount={invested} currency={currency} locale={locale} />
-          </p>
-          <p className="mt-1 text-caption tabular-nums text-muted">
-            {fill(t("chartsShareOfOut"), { pct: String(investedPct) })}
+            <Money amount={gold} currency={currency} locale={locale} />
           </p>
         </div>
       </div>
       <p className="mt-2 text-caption leading-snug text-[var(--muted)]" dir="auto">
-        {t("chartsSpendInvestHint")}
+        {t("chartsSpendGoldHint")}
       </p>
     </div>
   );
@@ -736,14 +718,14 @@ export default function AnalyticsPage() {
   const months = useMemo(() => {
     const map = new Map<
       string,
-      { key: string; income: number; expense: number; invested: number }
+      { key: string; income: number; expense: number; gold: number }
     >();
     for (const d of days) {
       const key = d.day.slice(0, 7);
-      const cur = map.get(key) ?? { key, income: 0, expense: 0, invested: 0 };
+      const cur = map.get(key) ?? { key, income: 0, expense: 0, gold: 0 };
       cur.income += d.income;
       cur.expense += d.expense;
-      cur.invested += dayInvested(d);
+      cur.gold += dayGold(d);
       map.set(key, cur);
     }
     return [...map.values()];
@@ -754,8 +736,8 @@ export default function AnalyticsPage() {
   const catOut = cats.reduce((s, c) => s + c.total, 0);
   // When commitment payments are excluded, category totals are the period base.
   const totalOut = excludeCommitments ? catOut : dayOut || catOut;
-  const totalInvested = days.reduce((s, d) => s + dayInvested(d), 0);
-  const totalSpent = Math.max(0, totalOut - totalInvested);
+  const totalGold = days.reduce((s, d) => s + dayGold(d), 0);
+  const totalSpent = totalOut;
   const outFromSavings = days.reduce(
     (s, d) => s + (d.expenseFromSavings ?? 0),
     0,
@@ -834,7 +816,7 @@ export default function AnalyticsPage() {
   type ChartBar = {
     key: string;
     expense: number;
-    invested: number;
+    gold: number;
     label: string;
     detailLabel: string;
     weekend?: boolean;
@@ -868,7 +850,7 @@ export default function AnalyticsPage() {
         return {
           key,
           expense: row?.expense ?? 0,
-          invested: row ? dayInvested(row) : 0,
+          gold: row ? dayGold(row) : 0,
           label: String(date.getDate()),
           detailLabel: date.toLocaleDateString(loc, {
             weekday: "long",
@@ -895,7 +877,7 @@ export default function AnalyticsPage() {
         return {
           key,
           expense: row?.expense ?? 0,
-          invested: row?.invested ?? 0,
+          gold: row?.gold ?? 0,
           label: String(m),
           detailLabel: monthLabel(key, locale),
           dayNum: i + 1,
@@ -1242,10 +1224,9 @@ export default function AnalyticsPage() {
               />
             ) : null}
 
-            <SpendInvestSplit
+            <SpendGoldSplit
               spent={totalSpent}
-              invested={totalInvested}
-              total={totalOut}
+              gold={totalGold}
               currency={currency}
               locale={locale}
               t={t}
@@ -1407,20 +1388,17 @@ export default function AnalyticsPage() {
                           {t("chartsSpentShort")}{" "}
                           <span className="font-semibold tabular-nums text-[var(--foreground)]">
                             <Money
-                              amount={Math.max(
-                                0,
-                                selectedBar.expense - selectedBar.invested,
-                              )}
+                              amount={selectedBar.expense}
                               currency={currency}
                               locale={locale}
                             />
                           </span>
                         </span>
                         <span>
-                          {t("chartsInvestedShort")}{" "}
+                          {t("chartsGoldShort")}{" "}
                           <span className="font-semibold tabular-nums text-[var(--foreground)]">
                             <Money
-                              amount={selectedBar.invested}
+                              amount={selectedBar.gold}
                               currency={currency}
                               locale={locale}
                             />
@@ -1462,7 +1440,7 @@ export default function AnalyticsPage() {
                     <div className="pointer-events-none absolute inset-x-1 bottom-0 h-px bg-[var(--input-border)] opacity-70" />
                     {avgLinePct > 0 && !hideAggregates ? (
                       <div
-                        className="pointer-events-none absolute inset-x-1 z-[1] flex items-center gap-1.5"
+                        className="pointer-events-none absolute inset-x-1 z-[3] flex items-center gap-1.5"
                         style={{ bottom: `${avgLinePct}%` }}
                       >
                         <span className="h-px flex-1 border-t border-dashed border-[var(--accent-b)] opacity-40" />
@@ -1500,7 +1478,7 @@ export default function AnalyticsPage() {
                               <span className="pointer-events-none absolute inset-x-[15%] bottom-0 top-0 rounded-md bg-[var(--accent-b)] opacity-[0.07]" />
                             ) : null}
                             <span
-                              className={`spend-bar relative z-[1] flex w-full flex-col-reverse overflow-hidden ${
+                              className={`spend-bar relative z-[1] block w-full ${
                                 chartByMonth
                                   ? "max-w-[2rem]"
                                   : "max-w-[24px]"
@@ -1516,31 +1494,16 @@ export default function AnalyticsPage() {
                                       : "spend-bar-empty"
                               }`}
                               style={{ height: `${pct}%` }}
-                            >
-                              {hasSpend ? (
-                                <>
-                                  <span
-                                    className="spend-bar-spend min-h-0 w-full"
-                                    style={{
-                                      flexGrow: Math.max(
-                                        0,
-                                        b.expense - b.invested,
-                                      ),
-                                      flexBasis: 0,
-                                    }}
-                                  />
-                                  {b.invested > 0.001 ? (
-                                    <span
-                                      className="spend-bar-invest min-h-0 w-full"
-                                      style={{
-                                        flexGrow: b.invested,
-                                        flexBasis: 0,
-                                      }}
-                                    />
-                                  ) : null}
-                                </>
-                              ) : null}
-                            </span>
+                            />
+                            {b.gold > 0.001 ? (
+                              <span
+                                className="spend-bar-gold-mark z-[2]"
+                                style={{
+                                  bottom: `calc(${pct}% + 3px)`,
+                                }}
+                                aria-hidden
+                              />
+                            ) : null}
                           </button>
                         );
                       })}
@@ -1613,7 +1576,7 @@ export default function AnalyticsPage() {
                         className="h-2 w-2 rounded-full bg-[#d97706]"
                         aria-hidden
                       />
-                      {t("investBarLegend")}
+                      {t("goldBarLegend")}
                     </span>
                   </div>
                 ) : null}
