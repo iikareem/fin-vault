@@ -1,5 +1,10 @@
 import { setDefaultResultOrder } from "node:dns";
 import { NextRequest } from "next/server";
+import {
+  isWidgetSummary,
+  passthroughHeaders,
+  widgetServerError,
+} from "@/lib/widget-proxy";
 
 setDefaultResultOrder("verbatim");
 
@@ -64,12 +69,16 @@ async function proxy(
   try {
     upstream = await fetch(target, init);
   } catch (e) {
+    if (isWidgetSummary(path)) return widgetServerError();
     const reason = e instanceof Error ? e.message : String(e);
     return fail(target, reason);
   }
   const out = new Headers();
   const contentType = upstream.headers.get("content-type");
   if (contentType) out.set("content-type", contentType);
+  for (const [name, value] of passthroughHeaders(path, upstream.headers)) {
+    out.set(name, value);
+  }
   const cookies =
     typeof upstream.headers.getSetCookie === "function"
       ? upstream.headers.getSetCookie()

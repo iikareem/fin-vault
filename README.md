@@ -44,6 +44,7 @@ Fin Vault brings wallets, spending, income, savings goals, commitments, loans, m
 - **Private balances** — hide sensitive totals without leaving the page.
 - **Offline PWA** — install on supported phones; when offline, view the last-known balance and queue new spends that sync when you are back online.
 - **Bilingual interface** — English by default, with Arabic and RTL support.
+- **iPhone widget API** — a read-only, revocable key serves today's safe-to-spend amount and upcoming bills.
 - **Self-service accounts** — registration creates a ready-to-use personal workspace.
 - **Themes and appearance** — pick a visual theme and compact or privacy-minded UI prefs.
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangePasswordForm } from "@/components/ChangePasswordForm";
+import { WidgetTokenCard } from "@/components/WidgetTokenCard";
 import { useI18n } from "@/components/I18nProvider";
 import {
   SettingsCard,
@@ -13,6 +14,9 @@ export default function SecuritySettingsPage() {
     <SettingsPage title={t("securitySection")} hint={t("securitySectionHint")}>
       <SettingsCard>
         <ChangePasswordForm />
+      </SettingsCard>
+      <SettingsCard>
+        <WidgetTokenCard />
       </SettingsCard>
     </SettingsPage>
   );

@@ -168,6 +168,17 @@ model User {
   goldWatches       GoldWatch[]
   pushSubscriptions PushSubscription[]
   pushDeliveryLogs  PushDeliveryLog[]
+  widgetToken       WidgetToken?
+}
+
+/** Read-only iPhone widget key. Only the hash is stored; one per user. */
+model WidgetToken {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /** SHA-256 hex of the raw token. */
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
 }
 
 enum PushKind {

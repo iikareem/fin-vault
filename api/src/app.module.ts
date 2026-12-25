@@ -22,6 +22,7 @@ import { TravelsModule } from './travels/travels.module';
 import { MonthSoftLimitsModule } from './month-soft-limits/month-soft-limits.module';
 import { AdminModule } from './admin/admin.module';
 import { PushModule } from './push/push.module';
+import { WidgetModule } from './widget/widget.module';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -49,6 +50,7 @@ import { HealthController } from './health.controller';
     MonthSoftLimitsModule,
     AdminModule,
     PushModule,
+    WidgetModule,
   ],
   controllers: [HealthController],
 })
